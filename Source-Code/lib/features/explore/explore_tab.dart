@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system.dart';
+import '../../core/utils/orniva_search.dart';
 import '../../models/jewellery_item.dart';
 
 /// Explore tab — toggles seamlessly between the complete **2-column Jewellery
@@ -59,16 +60,13 @@ class _ExploreTabState extends State<ExploreTab> {
 
   List<JewelleryItem> get _filteredItems {
     final category = _categories[_selectedCategoryIndex];
-    final normalized = _query.trim().toLowerCase();
+    final normalized = _query.trim();
     final base = OrnivaCatalogue.itemsForCategory(category);
     if (normalized.isEmpty) return base;
-    return base.where((item) {
-      return item.name.toLowerCase().contains(normalized) ||
-          item.category.toLowerCase().contains(normalized) ||
-          item.origin.toLowerCase().contains(normalized) ||
-          item.craftTechnique.toLowerCase().contains(normalized) ||
-          item.description.toLowerCase().contains(normalized);
-    }).toList();
+    final matchedIds = OrnivaSearch.search(normalized)
+        .map((r) => r.item.id)
+        .toSet();
+    return base.where((item) => matchedIds.contains(item.id)).toList();
   }
 
   @override
@@ -149,8 +147,14 @@ class _ExploreTabState extends State<ExploreTab> {
                     const SizedBox(height: OrnivaSpacing.md),
                     OrnivaSearchBar(
                       controller: _searchController,
-                      hintText: 'Search ornaments, region, craft…',
+                      hintText: 'Search name, category, material, region…',
                       onChanged: (value) => setState(() => _query = value),
+                      onFilterTap: _query.trim().isNotEmpty
+                          ? () {
+                              _searchController.clear();
+                              setState(() => _query = '');
+                            }
+                          : null,
                     ),
                     const SizedBox(height: OrnivaSpacing.md),
                     OrnivaChipGroup(

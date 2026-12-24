@@ -10,6 +10,7 @@ import '../explore/explore_tab.dart';
 import '../home/home_tab.dart';
 import '../profile/profile_tab.dart';
 import '../saved/saved_tab.dart';
+import '../search/jewellery_search_screen.dart';
 import '../splash/splash_screen.dart';
 
 /// Root 5-tab navigation shell for **ORNIVA**.
@@ -132,6 +133,20 @@ class _MainShellScreenState extends State<MainShellScreen> {
     );
   }
 
+  void _openSearchScreen([String initialQuery = '']) {
+    Navigator.of(context).push(
+      ornivaSilkRoute<void>(
+        JewellerySearchScreen(
+          preferences: widget.preferences,
+          savedIds: _savedIds,
+          onToggleSave: _toggleSaved,
+          onOpenItem: _openItemDetail,
+          initialQuery: initialQuery,
+        ),
+      ),
+    );
+  }
+
   void _openExploreWithFilter({String? category, String? query}) {
     setState(() {
       _exploreExternalCategory = category;
@@ -155,8 +170,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             onToggleSave: _toggleSaved,
             onOpenItem: _openItemDetail,
             onClearRecentlyViewed: _clearRecentlyViewed,
-            onSearchSubmit: (query) =>
-                _openExploreWithFilter(category: 'All', query: query),
+            onSearchSubmit: _openSearchScreen,
             onSelectCategory: (category) =>
                 _openExploreWithFilter(category: category, query: ''),
             onOpenCategory: _openCategoryCollection,

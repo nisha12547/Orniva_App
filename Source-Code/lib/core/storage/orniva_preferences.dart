@@ -10,6 +10,7 @@ class OrnivaPreferences {
   static const String _onboardingCompletedKey = 'orniva_onboarding_completed';
   static const String _patronNameKey = 'orniva_patron_name';
   static const String _recentlyViewedKey = 'orniva_recently_viewed_ids';
+  static const String _recentSearchesKey = 'orniva_recent_searches';
 
   SharedPreferences? _prefs;
 
@@ -53,5 +54,17 @@ class OrnivaPreferences {
   Future<void> setRecentlyViewedIds(List<String> ids) async {
     final prefs = await _instance();
     await prefs.setStringList(_recentlyViewedKey, ids);
+  }
+
+  /// Returns saved recent jewellery search queries (most recent first).
+  Future<List<String>> getRecentSearches() async {
+    final prefs = await _instance();
+    return prefs.getStringList(_recentSearchesKey) ?? const <String>[];
+  }
+
+  /// Persists recent search queries locally.
+  Future<void> setRecentSearches(List<String> queries) async {
+    final prefs = await _instance();
+    await prefs.setStringList(_recentSearchesKey, queries);
   }
 }

@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orniva/app.dart';
 import 'package:orniva/core/design_system.dart';
 import 'package:orniva/core/storage/orniva_preferences.dart';
+import 'package:orniva/core/utils/orniva_search.dart';
 import 'package:orniva/features/design_system_showcase/design_system_showcase_screen.dart';
 import 'package:orniva/features/onboarding/onboarding_screen.dart';
+import 'package:orniva/features/search/jewellery_search_screen.dart';
 import 'package:orniva/features/shell/main_shell_screen.dart';
 import 'package:orniva/models/jewellery_item.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -461,5 +463,63 @@ void main() {
       scrollable: detailScroll,
     );
     expect(find.text('Similar Designs'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Search matches name, category, material, region with recent & clear',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'orniva_recent_searches': <String>['Polki'],
+    });
+    final prefs = OrnivaPreferences();
+
+    // Unit checks on OrnivaSearch multi-field matching
+    expect(
+      OrnivaSearch.search('Maharani', scope: SearchScope.name),
+      isNotEmpty,
+    );
+    expect(
+      OrnivaSearch.search('Anklets', scope: SearchScope.category),
+      isNotEmpty,
+    );
+    expect(
+      OrnivaSearch.search('Emerald', scope: SearchScope.material),
+      isNotEmpty,
+    );
+    expect(
+      OrnivaSearch.search('South India', scope: SearchScope.region),
+      isNotEmpty,
+    );
+    expect(OrnivaSearch.suggestionsFor('Eme'), isNotEmpty);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: JewellerySearchScreen(
+          preferences: prefs,
+          savedIds: const <String>{},
+          onToggleSave: (_) {},
+          onOpenItem: (_, {heroTag}) {},
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Recent search chip & popular suggestions appear before typing
+    expect(find.text('Recent Searches'), findsOneWidget);
+    expect(find.text('Polki'), findsOneWidget);
+    expect(find.text('Popular Searches'), findsOneWidget);
+
+    // Instant search by material
+    await tester.enterText(find.byType(TextField), 'Emerald');
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Results for "Emerald"'), findsOneWidget);
+    expect(find.text('Darbar Emerald Ring'), findsWidgets);
+
+    // Clear search button resets cleanly back to recent searches
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Recent Searches'), findsOneWidget);
+    expect(find.text('Results for "Emerald"'), findsNothing);
   });
 }

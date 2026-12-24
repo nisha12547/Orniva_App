@@ -54,7 +54,6 @@ class HomeTab extends StatefulWidget {
 }
 
 class _HomeTabState extends State<HomeTab> {
-  final TextEditingController _searchController = TextEditingController();
   final PageController _featuredController = PageController(
     viewportFraction: 0.90,
   );
@@ -74,11 +73,6 @@ class _HomeTabState extends State<HomeTab> {
       _factIndex = (_factIndex + 1) % OrnivaCatalogue.dailyFacts.length;
       _factSaved = false;
     });
-  }
-
-  void _submitSearch() {
-    final query = _searchController.text.trim();
-    widget.onSearchSubmit(query);
   }
 
   Future<void> _openNameEditor() async {
@@ -187,7 +181,6 @@ class _HomeTabState extends State<HomeTab> {
 
   @override
   void dispose() {
-    _searchController.dispose();
     _featuredController.dispose();
     super.dispose();
   }
@@ -318,9 +311,8 @@ class _HomeTabState extends State<HomeTab> {
                   ),
                   const SizedBox(height: OrnivaSpacing.lg),
                   _HomeSearchBar(
-                    controller: _searchController,
-                    onSubmitted: _submitSearch,
-                    onFilterTap: widget.onOpenExplore,
+                    onTap: () => widget.onSearchSubmit(''),
+                    onFilterTap: () => widget.onSearchSubmit(''),
                   ),
                   const SizedBox(height: OrnivaSpacing.xxl),
                   OrnivaSectionHeader(
@@ -670,73 +662,69 @@ class _HomeTabState extends State<HomeTab> {
 
 class _HomeSearchBar extends StatelessWidget {
   const _HomeSearchBar({
-    required this.controller,
-    required this.onSubmitted,
+    required this.onTap,
     required this.onFilterTap,
   });
 
-  final TextEditingController controller;
-  final VoidCallback onSubmitted;
+  final VoidCallback onTap;
   final VoidCallback onFilterTap;
 
   @override
   Widget build(BuildContext context) {
     final ext = context.ornivaColors;
-    return Container(
-      decoration: BoxDecoration(
-        color: ext.cardSurface,
-        borderRadius: OrnivaRadius.button,
-        border: Border.all(
-          color: ext.hairlineBorder,
-          width: OrnivaBorder.hairline,
+    return OrnivaScaleTap(
+      onTap: onTap,
+      pressedScale: 0.985,
+      child: Container(
+        decoration: BoxDecoration(
+          color: ext.cardSurface,
+          borderRadius: OrnivaRadius.button,
+          border: Border.all(
+            color: ext.hairlineBorder,
+            width: OrnivaBorder.hairline,
+          ),
+          boxShadow: OrnivaShadows.subtle(context),
         ),
-        boxShadow: OrnivaShadows.subtle(context),
-      ),
-      child: Row(
-        children: <Widget>[
-          const SizedBox(width: OrnivaSpacing.lg),
-          Icon(OrnivaIcons.search, size: 20, color: ext.goldText),
-          const SizedBox(width: OrnivaSpacing.sm + 2),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => onSubmitted(),
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: context.colorScheme.onSurface,
-              ),
-              cursorColor: ext.goldAccent,
-              decoration: const InputDecoration(
-                filled: false,
-                hintText: 'Search Kundan, Polki, jhumkas…',
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 14),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: OrnivaSpacing.sm),
-            child: OrnivaScaleTap(
-              onTap: onFilterTap,
-              pressedScale: 0.92,
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: ext.goldTint,
-                ),
-                child: Icon(
-                  OrnivaIcons.filter,
-                  size: 18,
-                  color: ext.goldText,
+        child: Row(
+          children: <Widget>[
+            const SizedBox(width: OrnivaSpacing.lg),
+            Icon(OrnivaIcons.search, size: 20, color: ext.goldText),
+            const SizedBox(width: OrnivaSpacing.sm + 2),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 15),
+                child: Text(
+                  'Search name, material, region…',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    color: ext.mutedText,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.only(right: OrnivaSpacing.sm),
+              child: OrnivaScaleTap(
+                onTap: onFilterTap,
+                pressedScale: 0.92,
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: ext.goldTint,
+                  ),
+                  child: Icon(
+                    OrnivaIcons.filter,
+                    size: 18,
+                    color: ext.goldText,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
