@@ -30,6 +30,7 @@ class HomeTab extends StatefulWidget {
     required this.onOpenCategory,
     required this.onOpenExplore,
     required this.onOpenStudio,
+    required this.onOpenRegional,
     required this.isDarkMode,
     required this.onToggleTheme,
   });
@@ -46,6 +47,7 @@ class HomeTab extends StatefulWidget {
   final ValueChanged<JewelleryCategory> onOpenCategory;
   final VoidCallback onOpenExplore;
   final VoidCallback onOpenStudio;
+  final VoidCallback onOpenRegional;
   final bool isDarkMode;
   final VoidCallback onToggleTheme;
 
@@ -501,7 +503,80 @@ class _HomeTabState extends State<HomeTab> {
             ),
           ),
 
-          // 5. Daily Jewellery Fact
+          // 5. Regional Jewellery Explorer Invitation Card
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              OrnivaSpacing.xl,
+              OrnivaSpacing.xxxl,
+              OrnivaSpacing.xl,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: OrnivaCard(
+                onTap: widget.onOpenRegional,
+                gradient: ext.heroGradient,
+                elevated: true,
+                borderColor: ext.goldAccent.withValues(alpha: 0.45),
+                borderRadius: OrnivaRadius.cardLarge,
+                padding: OrnivaSpacing.cardPaddingLarge,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Icon(
+                          Icons.public_outlined,
+                          size: 18,
+                          color: ext.goldText,
+                        ),
+                        const SizedBox(width: OrnivaSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            'REGIONAL JEWELLERY ATLAS',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: OrnivaTypography.overline(
+                              color: ext.goldText,
+                            ).copyWith(fontSize: 9.8),
+                          ),
+                        ),
+                        Icon(
+                          OrnivaIcons.arrowRight,
+                          size: 18,
+                          color: ext.goldText,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: OrnivaSpacing.xs + 2),
+                    Text(
+                      'Explore Across Indian States',
+                      style: context.textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Journey through Tamil Nadu temple gold, Rajasthani Kundan, Kerala 916 bangles, Maharashtrian naths & more.',
+                      style: context.textTheme.bodySmall?.copyWith(height: 1.48),
+                    ),
+                    const SizedBox(height: OrnivaSpacing.md),
+                    const Wrap(
+                      spacing: OrnivaSpacing.xs + 2,
+                      runSpacing: OrnivaSpacing.xs + 2,
+                      children: <Widget>[
+                        OrnivaBadge(label: 'Tamil Nadu'),
+                        OrnivaBadge(label: 'Rajasthan'),
+                        OrnivaBadge(label: 'Kerala'),
+                        OrnivaBadge(label: 'Karnataka'),
+                        OrnivaBadge(label: 'Maharashtra'),
+                        OrnivaBadge(label: 'West Bengal'),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // 6. Daily Jewellery Fact
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
               OrnivaSpacing.xl,

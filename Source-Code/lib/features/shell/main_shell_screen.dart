@@ -9,6 +9,7 @@ import '../design_studio/design_studio_tab.dart';
 import '../explore/explore_tab.dart';
 import '../home/home_tab.dart';
 import '../profile/profile_tab.dart';
+import '../regional/regional_explorer_screen.dart';
 import '../saved/saved_tab.dart';
 import '../search/jewellery_search_screen.dart';
 import '../splash/splash_screen.dart';
@@ -133,6 +134,18 @@ class _MainShellScreenState extends State<MainShellScreen> {
     );
   }
 
+  void _openRegionalExplorer() {
+    Navigator.of(context).push(
+      ornivaSilkRoute<void>(
+        RegionalExplorerScreen(
+          savedIds: _savedIds,
+          onToggleSave: _toggleSaved,
+          onOpenItem: _openItemDetail,
+        ),
+      ),
+    );
+  }
+
   void _openSearchScreen([String initialQuery = '']) {
     Navigator.of(context).push(
       ornivaSilkRoute<void>(
@@ -176,6 +189,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             onOpenCategory: _openCategoryCollection,
             onOpenExplore: () => _selectTab(1),
             onOpenStudio: () => _selectTab(2),
+            onOpenRegional: _openRegionalExplorer,
             isDarkMode: widget.isDarkMode,
             onToggleTheme: widget.onToggleTheme,
           ),
@@ -201,6 +215,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             onToggleTheme: widget.onToggleTheme,
             savedCount: _savedIds.length,
             patronName: _patronName,
+            onOpenRegional: _openRegionalExplorer,
           ),
         ],
       ),

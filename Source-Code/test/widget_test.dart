@@ -8,9 +8,11 @@ import 'package:orniva/core/utils/orniva_filters.dart';
 import 'package:orniva/core/utils/orniva_search.dart';
 import 'package:orniva/features/design_system_showcase/design_system_showcase_screen.dart';
 import 'package:orniva/features/onboarding/onboarding_screen.dart';
+import 'package:orniva/features/regional/regional_explorer_screen.dart';
 import 'package:orniva/features/search/jewellery_search_screen.dart';
 import 'package:orniva/features/shell/main_shell_screen.dart';
 import 'package:orniva/models/jewellery_item.dart';
+import 'package:orniva/models/regional_heritage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -146,11 +148,13 @@ void main() {
 
     // Daily Jewellery Fact interactive cycling
     await tester.scrollUntilVisible(
-      find.text('NEXT FACT'),
-      160,
+      find.text('Why Polki Glows Softly'),
+      200,
       scrollable: homeScrollable,
     );
     expect(find.text('Why Polki Glows Softly'), findsOneWidget);
+    await tester.drag(homeScrollable, const Offset(0, -140));
+    await tester.pump(const Duration(milliseconds: 250));
     await tester.tap(find.text('NEXT FACT'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -613,5 +617,59 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('FILTERS'), findsOneWidget);
     expect(find.text('13 creations'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Regional Jewellery Explorer covers all required states and opens state detail',
+      (WidgetTester tester) async {
+    final requiredStates = <String>[
+      'Tamil Nadu',
+      'Kerala',
+      'Karnataka',
+      'Rajasthan',
+      'Gujarat',
+      'Maharashtra',
+      'West Bengal',
+    ];
+    for (final state in requiredStates) {
+      expect(
+        OrnivaRegionalHeritage.states.any((s) => s.stateName == state),
+        isTrue,
+        reason: 'Missing state: $state',
+      );
+    }
+
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: RegionalExplorerScreen(
+          savedIds: const <String>{},
+          onToggleSave: (_) {},
+          onOpenItem: (_, {heroTag}) {},
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Zone filter updates state list cleanly
+    await tester.tap(find.text('West'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Rajasthan'), findsWidgets);
+    expect(find.text('Gujarat'), findsWidgets);
+    expect(find.text('Maharashtra'), findsWidgets);
+
+    // Open Rajasthan state detail page via spotlight button
+    await tester.tap(find.text('EXPLORE RAJASTHAN'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+
+    expect(find.text('REGIONAL HERITAGE'), findsOneWidget);
+    expect(find.text('Signature Ornaments'), findsOneWidget);
+    expect(find.text('Jaipur Kundan Choker'), findsOneWidget);
   });
 }

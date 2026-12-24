@@ -244,9 +244,13 @@ class OrnivaBadge extends StatelessWidget {
             Icon(icon, size: 11, color: fg),
             const SizedBox(width: 4),
           ],
-          Text(
-            label.toUpperCase(),
-            style: OrnivaTypography.hallmark(color: fg),
+          Flexible(
+            child: Text(
+              label.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: OrnivaTypography.hallmark(color: fg),
+            ),
           ),
         ],
       ),

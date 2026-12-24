@@ -16,6 +16,7 @@ class ProfileTab extends StatelessWidget {
     required this.onToggleTheme,
     required this.savedCount,
     this.patronName = 'Guest',
+    this.onOpenRegional,
   });
 
   final OrnivaPreferences preferences;
@@ -23,6 +24,7 @@ class ProfileTab extends StatelessWidget {
   final VoidCallback onToggleTheme;
   final int savedCount;
   final String patronName;
+  final VoidCallback? onOpenRegional;
 
   Future<void> _replayWelcomeFlow(BuildContext context) async {
     await preferences.setOnboardingCompleted(false);
@@ -222,6 +224,15 @@ class ProfileTab extends StatelessWidget {
               ),
               onTap: onToggleTheme,
             ),
+            if (onOpenRegional != null) ...<Widget>[
+              const SizedBox(height: OrnivaSpacing.md),
+              OrnivaInfoTile(
+                icon: Icons.public_outlined,
+                title: 'Regional Jewellery Explorer',
+                subtitle: 'Browse ornaments across 10 Indian heritage states.',
+                onTap: onOpenRegional,
+              ),
+            ],
             const SizedBox(height: OrnivaSpacing.md),
             OrnivaInfoTile(
               icon: OrnivaIcons.palette,
