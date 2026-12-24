@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system.dart';
+import '../../core/utils/orniva_filters.dart';
 import '../../core/utils/orniva_search.dart';
 import '../../models/jewellery_item.dart';
+import '../../widgets/orniva_filter_sheet.dart';
 
 /// Explore tab — toggles seamlessly between the complete **2-column Jewellery
-/// Catalogue** and all **9 traditional Jewellery Categories**, preserving
-/// search query, active filter, and view mode across tab switches.
+/// Catalogue** (with multi-select filters & sorting) and all **9 traditional
+/// Jewellery Categories**, preserving state across tab switches.
 class ExploreTab extends StatefulWidget {
   const ExploreTab({
     super.key,
@@ -33,6 +35,7 @@ class ExploreTab extends StatefulWidget {
 
 class _ExploreTabState extends State<ExploreTab> {
   final TextEditingController _searchController = TextEditingController();
+  OrnivaFilterState _filterState = const OrnivaFilterState();
   int _selectedCategoryIndex = 0;
   int _viewMode = 0; // 0 = Catalogue (2-col grid), 1 = Categories (9 cards)
   String _query = '';
@@ -58,15 +61,40 @@ class _ExploreTabState extends State<ExploreTab> {
     }
   }
 
-  List<JewelleryItem> get _filteredItems {
-    final category = _categories[_selectedCategoryIndex];
+  List<JewelleryItem> _computeResults(OrnivaFilterState state) {
+    final quickCategory = _categories[_selectedCategoryIndex];
     final normalized = _query.trim();
-    final base = OrnivaCatalogue.itemsForCategory(category);
-    if (normalized.isEmpty) return base;
-    final matchedIds = OrnivaSearch.search(normalized)
-        .map((r) => r.item.id)
-        .toSet();
-    return base.where((item) => matchedIds.contains(item.id)).toList();
+    var base = OrnivaCatalogue.itemsForCategory(quickCategory);
+    if (normalized.isNotEmpty) {
+      final matchedIds =
+          OrnivaSearch.search(normalized).map((r) => r.item.id).toSet();
+      base = base.where((item) => matchedIds.contains(item.id)).toList();
+    }
+    return state.apply(base);
+  }
+
+  void _openFilterSheet() {
+    showOrnivaFilterSheet(
+      context: context,
+      initialState: _filterState,
+      onChanged: (next) => setState(() => _filterState = next),
+      resultCountFor: (candidate) => _computeResults(candidate).length,
+    );
+  }
+
+  void _cycleSort() {
+    const options = OrnivaSortOption.values;
+    final nextIdx = (options.indexOf(_filterState.sort) + 1) % options.length;
+    setState(() => _filterState = _filterState.copyWith(sort: options[nextIdx]));
+  }
+
+  void _clearAllSelections() {
+    _searchController.clear();
+    setState(() {
+      _query = '';
+      _selectedCategoryIndex = 0;
+      _filterState = _filterState.clearAll();
+    });
   }
 
   @override
@@ -77,11 +105,11 @@ class _ExploreTabState extends State<ExploreTab> {
 
   @override
   Widget build(BuildContext context) {
-    final items = _filteredItems;
+    final items = _computeResults(_filterState);
     final ext = context.ornivaColors;
     final width = MediaQuery.sizeOf(context).width;
-    // Balanced 2-column aspect ratio tuned so card content never overflows
     final double cardAspectRatio = width < 400 ? 0.50 : 0.56;
+    final activeChipEntries = _buildActiveChips();
 
     return Scaffold(
       appBar: AppBar(
@@ -114,7 +142,7 @@ class _ExploreTabState extends State<ExploreTab> {
                   ),
                   const SizedBox(height: OrnivaSpacing.lg),
 
-                  // Sleek animated Catalogue / Categories switcher
+                  // Animated Catalogue / Categories switcher
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
@@ -149,12 +177,7 @@ class _ExploreTabState extends State<ExploreTab> {
                       controller: _searchController,
                       hintText: 'Search name, category, material, region…',
                       onChanged: (value) => setState(() => _query = value),
-                      onFilterTap: _query.trim().isNotEmpty
-                          ? () {
-                              _searchController.clear();
-                              setState(() => _query = '');
-                            }
-                          : null,
+                      onFilterTap: _openFilterSheet,
                     ),
                     const SizedBox(height: OrnivaSpacing.md),
                     OrnivaChipGroup(
@@ -163,6 +186,109 @@ class _ExploreTabState extends State<ExploreTab> {
                       onSelected: (index) =>
                           setState(() => _selectedCategoryIndex = index),
                     ),
+                    const SizedBox(height: OrnivaSpacing.md),
+
+                    // Filters & Sort toolbar
+                    Row(
+                      children: <Widget>[
+                        OrnivaScaleTap(
+                          onTap: _openFilterSheet,
+                          pressedScale: 0.96,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 13,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _filterState.hasActiveFilters
+                                  ? ext.goldTint
+                                  : ext.cardSurface,
+                              borderRadius: OrnivaRadius.chip,
+                              border: Border.all(
+                                color: _filterState.hasActiveFilters
+                                    ? ext.goldAccent
+                                    : ext.hairlineBorder,
+                                width: OrnivaBorder.hairline,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Icon(
+                                  OrnivaIcons.filter,
+                                  size: 15,
+                                  color: ext.goldText,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  _filterState.hasActiveFilters
+                                      ? 'FILTERS (${_filterState.activeFilterCount})'
+                                      : 'FILTERS',
+                                  style: OrnivaTypography.hallmark(
+                                    color: ext.goldText,
+                                  ).copyWith(fontSize: 9.8),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: OrnivaSpacing.sm),
+                        OrnivaScaleTap(
+                          onTap: _cycleSort,
+                          pressedScale: 0.96,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 13,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: ext.cardSurface,
+                              borderRadius: OrnivaRadius.chip,
+                              border: Border.all(
+                                color: ext.hairlineBorder,
+                                width: OrnivaBorder.hairline,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Icon(
+                                  Icons.swap_vert_rounded,
+                                  size: 15,
+                                  color: ext.secondaryText,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  _filterState.sort.label.toUpperCase(),
+                                  style: OrnivaTypography.hallmark(
+                                    color: ext.secondaryText,
+                                  ).copyWith(fontSize: 9.8),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        if (_filterState.hasActiveFilters ||
+                            _query.trim().isNotEmpty ||
+                            _selectedCategoryIndex != 0)
+                          OrnivaTextButton(
+                            label: 'Clear',
+                            onPressed: _clearAllSelections,
+                          ),
+                      ],
+                    ),
+
+                    // Removable active multi-filter pills
+                    if (activeChipEntries.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: OrnivaSpacing.sm),
+                      Wrap(
+                        spacing: OrnivaSpacing.xs + 2,
+                        runSpacing: OrnivaSpacing.xs + 2,
+                        children: activeChipEntries,
+                      ),
+                    ],
+
                     const SizedBox(height: OrnivaSpacing.md),
                     Row(
                       children: <Widget>[
@@ -211,7 +337,7 @@ class _ExploreTabState extends State<ExploreTab> {
                 },
               ),
             )
-          // View Mode 0: Empty search state
+          // View Mode 0: Empty filtered state
           else if (items.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
@@ -233,28 +359,22 @@ class _ExploreTabState extends State<ExploreTab> {
                       ),
                       const SizedBox(height: OrnivaSpacing.xs),
                       Text(
-                        'Try a different search term or reset your filter.',
+                        'Try adjusting your filters or clear all selections.',
                         style: context.textTheme.bodyMedium,
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: OrnivaSpacing.lg),
                       OrnivaSecondaryButton(
-                        label: 'Reset Filters',
+                        label: 'Clear All Filters',
                         expand: false,
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() {
-                            _query = '';
-                            _selectedCategoryIndex = 0;
-                          });
-                        },
+                        onPressed: _clearAllSelections,
                       ),
                     ],
                   ),
                 ),
               ),
             )
-          // View Mode 0: Complete attractive 2-column catalogue grid
+          // View Mode 0: Live-filtered & sorted 2-column catalogue grid
           else
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
@@ -292,6 +412,70 @@ class _ExploreTabState extends State<ExploreTab> {
         ],
       ),
     );
+  }
+
+  List<Widget> _buildActiveChips() {
+    final ext = context.ornivaColors;
+    final chips = <Widget>[];
+
+    void addChip(String label, VoidCallback onRemove) {
+      chips.add(
+        GestureDetector(
+          onTap: onRemove,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: ext.goldTint,
+              borderRadius: OrnivaRadius.chip,
+              border: Border.all(
+                color: ext.goldAccent.withValues(alpha: 0.45),
+                width: OrnivaBorder.hairline,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  label,
+                  style: context.textTheme.labelSmall?.copyWith(
+                    color: ext.goldText,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(OrnivaIcons.close, size: 12, color: ext.goldText),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    for (final c in _filterState.categories) {
+      addChip(
+        c,
+        () => setState(() => _filterState = _filterState.toggleCategory(c)),
+      );
+    }
+    for (final m in _filterState.materials) {
+      addChip(
+        m,
+        () => setState(() => _filterState = _filterState.toggleMaterial(m)),
+      );
+    }
+    for (final r in _filterState.regions) {
+      addChip(
+        r,
+        () => setState(() => _filterState = _filterState.toggleRegion(r)),
+      );
+    }
+    for (final o in _filterState.occasions) {
+      addChip(
+        o,
+        () => setState(() => _filterState = _filterState.toggleOccasion(o)),
+      );
+    }
+    return chips;
   }
 }
 

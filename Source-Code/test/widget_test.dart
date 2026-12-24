@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:orniva/app.dart';
 import 'package:orniva/core/design_system.dart';
 import 'package:orniva/core/storage/orniva_preferences.dart';
+import 'package:orniva/core/utils/orniva_filters.dart';
 import 'package:orniva/core/utils/orniva_search.dart';
 import 'package:orniva/features/design_system_showcase/design_system_showcase_screen.dart';
 import 'package:orniva/features/onboarding/onboarding_screen.dart';
@@ -407,6 +408,14 @@ void main() {
 
     // Verify 2-column catalogue card shows name, category, region
     expect(find.byType(OrnivaCatalogueCard), findsWidgets);
+    final exploreScroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Maharani Kundan Haar'),
+      200,
+      scrollable: exploreScroll,
+    );
+    await tester.drag(exploreScroll, const Offset(0, -180));
+    await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Maharani Kundan Haar'), findsOneWidget);
     expect(
       find.text('Jaipur, Rajasthan (Mughal-Rajput Tradition)'),
@@ -521,5 +530,88 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('Recent Searches'), findsOneWidget);
     expect(find.text('Results for "Emerald"'), findsNothing);
+  });
+
+  testWidgets(
+      'Multi-filters (category, material, region, occasion), sort and clear all work',
+      (WidgetTester tester) async {
+    // Unit verification of multi-filter + sort logic
+    const combined = OrnivaFilterState(
+      categories: <String>{'Necklaces'},
+      materials: <String>{'Emerald'},
+      regions: <String>{'North-West India'},
+      occasions: <String>{'Wedding'},
+    );
+    final matched = combined.apply(OrnivaCatalogue.items);
+    expect(matched.length, 1);
+    expect(matched.first.name, 'Maharani Kundan Haar');
+
+    final sortedAZ = const OrnivaFilterState(
+      sort: OrnivaSortOption.alphabeticalAZ,
+    ).apply(OrnivaCatalogue.items);
+    expect(sortedAZ.first.name, 'Arya Enamel Choker');
+
+    final sortedZA = const OrnivaFilterState(
+      sort: OrnivaSortOption.alphabeticalZA,
+    ).apply(OrnivaCatalogue.items);
+    expect(sortedZA.first.name, 'Thanjavur Royal Set');
+
+    final cleared = combined.clearAll();
+    expect(cleared.hasActiveFilters, isFalse);
+    expect(cleared.apply(OrnivaCatalogue.items).length, OrnivaCatalogue.items.length);
+
+    // Interactive sheet test inside ExploreTab
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'orniva_onboarding_completed': true,
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: MainShellScreen(
+          preferences: OrnivaPreferences(),
+          isDarkMode: false,
+          onToggleTheme: () {},
+          initialIndex: 1,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Toggle sort pill immediately from Recently Added -> A–Z
+    expect(find.text('RECENTLY ADDED'), findsOneWidget);
+    await tester.tap(find.text('RECENTLY ADDED'));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('A–Z'), findsOneWidget);
+
+    // Open Filters sheet, select 'Emerald', verify live count update
+    await tester.tap(find.text('FILTERS'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Filters & Sorting'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Emerald'),
+      160,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Emerald'));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    await tester.tap(find.textContaining('SHOW '));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('FILTERS (1)'), findsOneWidget);
+
+    // Clear all selections immediately restores all creations
+    await tester.tap(find.text('CLEAR'));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('FILTERS'), findsOneWidget);
+    expect(find.text('13 creations'), findsOneWidget);
   });
 }
