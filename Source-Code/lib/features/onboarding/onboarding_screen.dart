@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system.dart';
 import '../../core/storage/orniva_preferences.dart';
-import '../home/home_screen.dart';
+import '../shell/main_shell_screen.dart';
 import '../splash/splash_screen.dart';
 
 /// Editorial onboarding journey introducing **ORNIVA**'s three core pillars:
@@ -88,7 +88,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
       ornivaSilkRoute<void>(
-        HomeScreen(
+        MainShellScreen(
           preferences: widget.preferences,
           isDarkMode: widget.isDarkMode,
           onToggleTheme: widget.onToggleTheme,

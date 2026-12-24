@@ -126,10 +126,14 @@ class OrnivaFeatureCard extends StatelessWidget {
                       color: OrnivaColors.champagneLight,
                     ),
                     const SizedBox(width: OrnivaSpacing.sm),
-                    Text(
-                      overline.toUpperCase(),
-                      style: OrnivaTypography.overline(
-                        color: OrnivaColors.champagneLight,
+                    Expanded(
+                      child: Text(
+                        overline.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: OrnivaTypography.overline(
+                          color: OrnivaColors.champagneLight,
+                        ),
                       ),
                     ),
                   ],

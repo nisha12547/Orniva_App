@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system.dart';
 import '../../core/storage/orniva_preferences.dart';
-import '../home/home_screen.dart';
+import '../shell/main_shell_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 
 /// Builds a calm luxury silk fade-and-scale route transition.
@@ -163,7 +163,7 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
 
     final destination = completed
-        ? HomeScreen(
+        ? MainShellScreen(
             preferences: widget.preferences,
             isDarkMode: widget.isDarkMode,
             onToggleTheme: widget.onToggleTheme,
