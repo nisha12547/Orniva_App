@@ -192,7 +192,7 @@ void main() {
     // Switch to Explore and select 'Anklets' filter
     await tester.tap(find.text('Explore'));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Jewellery Categories'), findsOneWidget);
+    expect(find.text('Jewellery Catalogue'), findsOneWidget);
 
     await tester.tap(find.text('Anklets').first);
     await tester.pump(const Duration(milliseconds: 250));
@@ -361,6 +361,10 @@ void main() {
       );
     }
 
+    // Switch to Categories view inside Explore
+    await tester.tap(find.text('CATEGORIES'));
+    await tester.pump(const Duration(milliseconds: 300));
+
     // Tap 'Necklaces' category card -> navigates to CategoryCollectionScreen
     final necklacesCard = find.text('SIGNATURE HAARS');
     await tester.scrollUntilVisible(
@@ -372,7 +376,50 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
 
-    expect(find.text('NECKLACES'), findsOneWidget);
+    expect(find.text('NECKLACES'), findsWidgets);
     expect(find.text('4 creations in Necklaces'), findsOneWidget);
+  });
+
+  testWidgets('Catalogue two-column grid opens individual JewelleryDetailScreen',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'orniva_onboarding_completed': true,
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: MainShellScreen(
+          preferences: OrnivaPreferences(),
+          isDarkMode: false,
+          onToggleTheme: () {},
+          initialIndex: 1,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Verify 2-column catalogue card shows name, category, region
+    expect(find.byType(OrnivaCatalogueCard), findsWidgets);
+    expect(find.text('Maharani Kundan Haar'), findsOneWidget);
+    expect(find.text('Jaipur, Rajasthan'), findsOneWidget);
+
+    // Tap card -> navigates to full individual JewelleryDetailScreen
+    await tester.tap(find.text('Maharani Kundan Haar'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+
+    expect(find.text('HERITAGE & DESCRIPTION'), findsOneWidget);
+    expect(find.text('SPECIFICATIONS'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Kundan & Uncut Polki'),
+      160,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Kundan & Uncut Polki'), findsOneWidget);
   });
 }

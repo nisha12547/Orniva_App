@@ -17,7 +17,7 @@ class CategoryCollectionScreen extends StatefulWidget {
   final JewelleryCategory category;
   final Set<String> savedIds;
   final ValueChanged<String> onToggleSave;
-  final ValueChanged<JewelleryItem> onOpenItem;
+  final void Function(JewelleryItem item, {String? heroTag}) onOpenItem;
 
   @override
   State<CategoryCollectionScreen> createState() =>
@@ -208,34 +208,28 @@ class _CategoryCollectionScreenState extends State<CategoryCollectionScreen> {
                 OrnivaSpacing.xxxl,
               ),
               sliver: SliverGrid(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 260,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
                   mainAxisSpacing: OrnivaSpacing.md,
                   crossAxisSpacing: OrnivaSpacing.md,
-                  childAspectRatio: 0.67,
+                  childAspectRatio:
+                      MediaQuery.sizeOf(context).width < 400 ? 0.50 : 0.56,
                 ),
                 delegate: SliverChildBuilderDelegate(
                   (context, index) {
                     final item = items[index];
-                    return OrnivaJewelleryCard(
-                      name: item.name,
-                      category: item.origin,
-                      price: item.priceLabel,
-                      weightLabel: item.weightLabel,
-                      hallmark: item.hallmark,
-                      isWishlisted: widget.savedIds.contains(item.id),
+                    final prefix = 'cat_${widget.category.id}';
+                    return OrnivaCatalogueCard(
+                      item: item,
+                      heroPrefix: prefix,
+                      isSaved: widget.savedIds.contains(item.id),
                       onWishlistTap: () {
                         widget.onToggleSave(item.id);
                         setState(() {});
                       },
-                      onTap: () => widget.onOpenItem(item),
-                      artwork: OrnivaJewelleryImage(
-                        assetPath: item.imageAsset,
-                        borderRadius: OrnivaRadius.card,
-                        width: double.infinity,
-                        height: double.infinity,
-                        fallbackIconSize: 38,
-                        semanticLabel: item.name,
+                      onTap: () => widget.onOpenItem(
+                        item,
+                        heroTag: '${prefix}_${item.id}',
                       ),
                     );
                   },

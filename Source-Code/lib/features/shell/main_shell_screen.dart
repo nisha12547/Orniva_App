@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/design_system.dart';
 import '../../core/storage/orniva_preferences.dart';
 import '../../models/jewellery_item.dart';
-import '../../widgets/orniva_jewellery_detail_sheet.dart';
+import '../catalogue/jewellery_detail_screen.dart';
 import '../categories/category_collection_screen.dart';
 import '../design_studio/design_studio_tab.dart';
 import '../explore/explore_tab.dart';
@@ -102,14 +102,20 @@ class _MainShellScreenState extends State<MainShellScreen> {
     widget.preferences.setRecentlyViewedIds(const <String>[]);
   }
 
-  void _openItemDetail(JewelleryItem item) {
+  void _openItemDetail(JewelleryItem item, {String? heroTag}) {
     _recordRecentlyViewed(item.id);
-    showOrnivaJewelleryDetailSheet(
-      context: context,
-      item: item,
-      isSaved: _savedIds.contains(item.id),
-      onToggleSave: () => _toggleSaved(item.id),
-      onCustomizeInStudio: () => _selectTab(2),
+    Navigator.of(context).push(
+      ornivaSilkRoute<void>(
+        JewelleryDetailScreen(
+          item: item,
+          isSaved: _savedIds.contains(item.id),
+          savedIds: _savedIds,
+          onToggleSave: _toggleSaved,
+          onCustomizeInStudio: () => _selectTab(2),
+          onOpenRelated: (other) => _recordRecentlyViewed(other.id),
+          heroTag: heroTag,
+        ),
+      ),
     );
   }
 
@@ -172,6 +178,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           SavedTab(
             savedIds: _savedIds,
             onToggleSave: _toggleSaved,
+            onOpenItem: _openItemDetail,
             onOpenExplore: () => _selectTab(1),
           ),
           ProfileTab(

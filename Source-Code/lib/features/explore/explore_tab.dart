@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/design_system.dart';
 import '../../models/jewellery_item.dart';
 
-/// Explore tab — showcases all **9 ORNIVA jewellery categories** with genuine
-/// photographs and descriptions, plus live search and filter chips across the
-/// full curated collection.
+/// Explore tab — toggles seamlessly between the complete **2-column Jewellery
+/// Catalogue** and all **9 traditional Jewellery Categories**, preserving
+/// search query, active filter, and view mode across tab switches.
 class ExploreTab extends StatefulWidget {
   const ExploreTab({
     super.key,
@@ -20,7 +20,7 @@ class ExploreTab extends StatefulWidget {
 
   final Set<String> savedIds;
   final ValueChanged<String> onToggleSave;
-  final ValueChanged<JewelleryItem> onOpenItem;
+  final void Function(JewelleryItem item, {String? heroTag}) onOpenItem;
   final ValueChanged<JewelleryCategory> onOpenCategory;
   final String? externalCategory;
   final String? externalQuery;
@@ -33,6 +33,7 @@ class ExploreTab extends StatefulWidget {
 class _ExploreTabState extends State<ExploreTab> {
   final TextEditingController _searchController = TextEditingController();
   int _selectedCategoryIndex = 0;
+  int _viewMode = 0; // 0 = Catalogue (2-col grid), 1 = Categories (9 cards)
   String _query = '';
 
   static final List<String> _categories = <String>[
@@ -52,6 +53,7 @@ class _ExploreTabState extends State<ExploreTab> {
         _query = widget.externalQuery!;
         _searchController.text = _query;
       }
+      _viewMode = 0;
     }
   }
 
@@ -64,7 +66,8 @@ class _ExploreTabState extends State<ExploreTab> {
       return item.name.toLowerCase().contains(normalized) ||
           item.category.toLowerCase().contains(normalized) ||
           item.origin.toLowerCase().contains(normalized) ||
-          item.craftTechnique.toLowerCase().contains(normalized);
+          item.craftTechnique.toLowerCase().contains(normalized) ||
+          item.description.toLowerCase().contains(normalized);
     }).toList();
   }
 
@@ -78,8 +81,9 @@ class _ExploreTabState extends State<ExploreTab> {
   Widget build(BuildContext context) {
     final items = _filteredItems;
     final ext = context.ornivaColors;
-    final showCategoryDirectory =
-        _selectedCategoryIndex == 0 && _query.trim().isEmpty;
+    final width = MediaQuery.sizeOf(context).width;
+    // Balanced 2-column aspect ratio tuned so card content never overflows
+    final double cardAspectRatio = width < 400 ? 0.50 : 0.56;
 
     return Scaffold(
       appBar: AppBar(
@@ -100,40 +104,92 @@ class _ExploreTabState extends State<ExploreTab> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'CURATED ARCHIVE',
+                    'ORNIVA ARCHIVE',
                     style: OrnivaTypography.overline(color: ext.goldText),
                   ),
                   const SizedBox(height: OrnivaSpacing.xs),
                   Text(
-                    'Jewellery Categories',
+                    _viewMode == 0
+                        ? 'Jewellery Catalogue'
+                        : 'Jewellery Categories',
                     style: context.textTheme.headlineLarge,
                   ),
                   const SizedBox(height: OrnivaSpacing.lg),
-                  OrnivaSearchBar(
-                    controller: _searchController,
-                    hintText: 'Search necklaces, jhumkas, nath, anklets…',
-                    onChanged: (value) => setState(() => _query = value),
+
+                  // Sleek animated Catalogue / Categories switcher
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: ext.subtleSurface,
+                      borderRadius: OrnivaRadius.button,
+                      border: Border.all(
+                        color: ext.hairlineBorder,
+                        width: OrnivaBorder.hairline,
+                      ),
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        _ModePill(
+                          label: 'Catalogue',
+                          icon: OrnivaIcons.collection,
+                          selected: _viewMode == 0,
+                          onTap: () => setState(() => _viewMode = 0),
+                        ),
+                        _ModePill(
+                          label: 'Categories',
+                          icon: OrnivaIcons.gem,
+                          selected: _viewMode == 1,
+                          onTap: () => setState(() => _viewMode = 1),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: OrnivaSpacing.md),
-                  OrnivaChipGroup(
-                    items: _categories,
-                    selectedIndex: _selectedCategoryIndex,
-                    onSelected: (index) =>
-                        setState(() => _selectedCategoryIndex = index),
-                  ),
+
+                  if (_viewMode == 0) ...<Widget>[
+                    const SizedBox(height: OrnivaSpacing.md),
+                    OrnivaSearchBar(
+                      controller: _searchController,
+                      hintText: 'Search ornaments, region, craft…',
+                      onChanged: (value) => setState(() => _query = value),
+                    ),
+                    const SizedBox(height: OrnivaSpacing.md),
+                    OrnivaChipGroup(
+                      items: _categories,
+                      selectedIndex: _selectedCategoryIndex,
+                      onSelected: (index) =>
+                          setState(() => _selectedCategoryIndex = index),
+                    ),
+                    const SizedBox(height: OrnivaSpacing.md),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            _categories[_selectedCategoryIndex] == 'All'
+                                ? 'All Traditional Ornaments'
+                                : _categories[_selectedCategoryIndex],
+                            style: context.textTheme.titleSmall,
+                          ),
+                        ),
+                        Text(
+                          '${items.length} ${items.length == 1 ? 'creation' : 'creations'}',
+                          style: context.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
 
-          // All 9 clickable category showcase cards with real photos & copy
-          if (showCategoryDirectory)
+          // View Mode 1: All 9 clickable category showcase cards
+          if (_viewMode == 1)
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
                 OrnivaSpacing.xl,
                 OrnivaSpacing.xs,
                 OrnivaSpacing.xl,
-                OrnivaSpacing.xxl,
+                OrnivaSpacing.xxxl,
               ),
               sliver: SliverList.separated(
                 itemCount: OrnivaCatalogue.categories.length,
@@ -150,37 +206,9 @@ class _ExploreTabState extends State<ExploreTab> {
                   );
                 },
               ),
-            ),
-
-          // Section header above filtered creations grid
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              OrnivaSpacing.xl,
-              OrnivaSpacing.xs,
-              OrnivaSpacing.xl,
-              OrnivaSpacing.md,
-            ),
-            sliver: SliverToBoxAdapter(
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      showCategoryDirectory
-                          ? 'All Creations'
-                          : _categories[_selectedCategoryIndex],
-                      style: context.textTheme.headlineMedium,
-                    ),
-                  ),
-                  Text(
-                    '${items.length} ${items.length == 1 ? 'creation' : 'creations'}',
-                    style: context.textTheme.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          if (items.isEmpty)
+            )
+          // View Mode 0: Empty search state
+          else if (items.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
@@ -222,6 +250,7 @@ class _ExploreTabState extends State<ExploreTab> {
                 ),
               ),
             )
+          // View Mode 0: Complete attractive 2-column catalogue grid
           else
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
@@ -231,31 +260,24 @@ class _ExploreTabState extends State<ExploreTab> {
                 OrnivaSpacing.xxxl,
               ),
               sliver: SliverGrid(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 260,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
                   mainAxisSpacing: OrnivaSpacing.md,
                   crossAxisSpacing: OrnivaSpacing.md,
-                  childAspectRatio: 0.67,
+                  childAspectRatio: cardAspectRatio,
                 ),
                 delegate: SliverChildBuilderDelegate(
                   (context, index) {
                     final item = items[index];
-                    return OrnivaJewelleryCard(
-                      name: item.name,
-                      category: item.category,
-                      price: item.priceLabel,
-                      weightLabel: item.weightLabel,
-                      hallmark: item.hallmark,
-                      isWishlisted: widget.savedIds.contains(item.id),
+                    const prefix = 'explore_cat';
+                    return OrnivaCatalogueCard(
+                      item: item,
+                      heroPrefix: prefix,
+                      isSaved: widget.savedIds.contains(item.id),
                       onWishlistTap: () => widget.onToggleSave(item.id),
-                      onTap: () => widget.onOpenItem(item),
-                      artwork: OrnivaJewelleryImage(
-                        assetPath: item.imageAsset,
-                        borderRadius: OrnivaRadius.card,
-                        width: double.infinity,
-                        height: double.infinity,
-                        fallbackIconSize: 38,
-                        semanticLabel: item.name,
+                      onTap: () => widget.onOpenItem(
+                        item,
+                        heroTag: '${prefix}_${item.id}',
                       ),
                     );
                   },
@@ -264,6 +286,62 @@ class _ExploreTabState extends State<ExploreTab> {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _ModePill extends StatelessWidget {
+  const _ModePill({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ext = context.ornivaColors;
+    final fg = selected
+        ? (context.isDarkMode ? OrnivaColors.espresso : OrnivaColors.pureIvory)
+        : ext.secondaryText;
+
+    return Expanded(
+      child: OrnivaScaleTap(
+        onTap: onTap,
+        pressedScale: 0.97,
+        child: AnimatedContainer(
+          duration: OrnivaMotion.standard,
+          curve: OrnivaMotion.silkOut,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: selected
+                ? (context.isDarkMode
+                    ? OrnivaColors.darkChampagne
+                    : OrnivaColors.richBrown)
+                : Colors.transparent,
+            borderRadius: OrnivaRadius.button,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Icon(icon, size: 16, color: fg),
+              const SizedBox(width: 6),
+              Text(
+                label.toUpperCase(),
+                style: OrnivaTypography.hallmark(color: fg).copyWith(
+                  fontSize: 10.5,
+                  letterSpacing: 1.0,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

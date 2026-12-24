@@ -10,11 +10,13 @@ class SavedTab extends StatelessWidget {
     super.key,
     required this.savedIds,
     required this.onToggleSave,
+    required this.onOpenItem,
     required this.onOpenExplore,
   });
 
   final Set<String> savedIds;
   final ValueChanged<String> onToggleSave;
+  final void Function(JewelleryItem item, {String? heroTag}) onOpenItem;
   final VoidCallback onOpenExplore;
 
   @override
@@ -132,6 +134,7 @@ class SavedTab extends StatelessWidget {
                   const SizedBox(height: OrnivaSpacing.xl),
                   for (final item in savedItems) ...<Widget>[
                     OrnivaCard(
+                      onTap: () => onOpenItem(item),
                       padding: const EdgeInsets.all(OrnivaSpacing.md),
                       child: Row(
                         children: <Widget>[
