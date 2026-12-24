@@ -11,6 +11,7 @@ class OrnivaPreferences {
   static const String _patronNameKey = 'orniva_patron_name';
   static const String _recentlyViewedKey = 'orniva_recently_viewed_ids';
   static const String _recentSearchesKey = 'orniva_recent_searches';
+  static const String _favouritesKey = 'orniva_favourite_ids';
 
   SharedPreferences? _prefs;
 
@@ -66,5 +67,18 @@ class OrnivaPreferences {
   Future<void> setRecentSearches(List<String> queries) async {
     final prefs = await _instance();
     await prefs.setStringList(_recentSearchesKey, queries);
+  }
+
+  /// Returns persisted favourite ornament IDs, or `null` if never stored yet
+  /// (so an intentionally cleared list stays empty across app restarts).
+  Future<List<String>?> getFavouriteIds() async {
+    final prefs = await _instance();
+    return prefs.getStringList(_favouritesKey);
+  }
+
+  /// Persists favourite ornament IDs on-device across restarts.
+  Future<void> setFavouriteIds(List<String> ids) async {
+    final prefs = await _instance();
+    await prefs.setStringList(_favouritesKey, ids);
   }
 }

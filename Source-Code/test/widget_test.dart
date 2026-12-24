@@ -219,7 +219,7 @@ void main() {
     // Switch to Saved tab
     await tester.tap(find.text('Saved'));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('SAVED COLLECTION'), findsOneWidget);
+    expect(find.text('FAVOURITES COLLECTION'), findsOneWidget);
 
     // Switch to Profile tab
     await tester.tap(find.text('Profile'));
@@ -725,5 +725,59 @@ void main() {
     expect(find.text('Dogri Gold Jhumkas'), findsOneWidget);
     expect(find.text('ORIGIN & REGION'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'Favourites persist locally across restart, toggle Grid/List and show empty state',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'orniva_favourite_ids': <String>['maharani-haar', 'zoya-jhumkas'],
+    });
+    final prefs = OrnivaPreferences();
+    expect(
+      await prefs.getFavouriteIds(),
+      equals(<String>['maharani-haar', 'zoya-jhumkas']),
+    );
+
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: MainShellScreen(
+          preferences: prefs,
+          isDarkMode: false,
+          onToggleTheme: () {},
+          initialIndex: 3,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Persisted favourites hydrated cleanly
+    expect(find.text('Maharani Kundan Haar'), findsOneWidget);
+    expect(find.text('Dogri Gold Jhumkas'), findsOneWidget);
+    expect(find.text('2 pieces • Saved locally'), findsOneWidget);
+
+    // Switch List -> Grid view
+    await tester.tap(find.text('GRID'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(OrnivaCatalogueCard), findsNWidgets(2));
+
+    // Clear all -> confirms & saves empty list locally + shows helpful empty state
+    await tester.tap(find.text('CLEAR'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Clear All'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(await prefs.getFavouriteIds(), isEmpty);
+    expect(find.text('No Favourites Saved Yet'), findsOneWidget);
+    expect(find.text('EXPLORE CATALOGUE'), findsOneWidget);
+    expect(find.text('BROWSE BY INDIAN STATE'), findsOneWidget);
   });
 }

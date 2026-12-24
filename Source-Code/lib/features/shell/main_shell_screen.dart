@@ -41,8 +41,8 @@ class MainShellScreen extends StatefulWidget {
 class _MainShellScreenState extends State<MainShellScreen> {
   late int _currentIndex = widget.initialIndex;
 
-  // Shared offline state synced across Home, Explore, Saved & Profile.
-  final Set<String> _savedIds = <String>{'maharani-haar'};
+  // Shared offline state persisted locally & synced across all tabs.
+  Set<String> _savedIds = <String>{'maharani-haar'};
   List<String> _recentlyViewedIds = <String>[
     'noor-polki-pendant',
     'rajwada-choker',
@@ -63,11 +63,15 @@ class _MainShellScreenState extends State<MainShellScreen> {
   Future<void> _hydrateLocalState() async {
     final name = await widget.preferences.getPatronName();
     final recent = await widget.preferences.getRecentlyViewedIds();
+    final favourites = await widget.preferences.getFavouriteIds();
     if (!mounted) return;
     setState(() {
       _patronName = name;
       if (recent.isNotEmpty) {
         _recentlyViewedIds = recent;
+      }
+      if (favourites != null) {
+        _savedIds = favourites.toSet();
       }
     });
   }
@@ -78,11 +82,17 @@ class _MainShellScreenState extends State<MainShellScreen> {
   }
 
   void _toggleSaved(String itemId) {
-    setState(() {
-      if (!_savedIds.add(itemId)) {
-        _savedIds.remove(itemId);
-      }
-    });
+    final updated = Set<String>.from(_savedIds);
+    if (!updated.add(itemId)) {
+      updated.remove(itemId);
+    }
+    setState(() => _savedIds = updated);
+    widget.preferences.setFavouriteIds(updated.toList());
+  }
+
+  void _clearAllSaved() {
+    setState(() => _savedIds = <String>{});
+    widget.preferences.setFavouriteIds(const <String>[]);
   }
 
   void _updatePatronName(String name) {
@@ -136,7 +146,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
     );
   }
 
-  void _openComparison([JewelleryItem? firstItem]) {
+  void _openComparison([JewelleryItem? firstItem, JewelleryItem? secondItem]) {
     Navigator.of(context).push(
       ornivaSilkRoute<void>(
         JewelleryComparisonScreen(
@@ -144,6 +154,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           onToggleSave: _toggleSaved,
           onOpenItem: _openItemDetail,
           initialFirstItem: firstItem,
+          initialSecondItem: secondItem,
         ),
       ),
     );
@@ -222,8 +233,11 @@ class _MainShellScreenState extends State<MainShellScreen> {
           SavedTab(
             savedIds: _savedIds,
             onToggleSave: _toggleSaved,
+            onClearAll: _clearAllSaved,
             onOpenItem: _openItemDetail,
             onOpenExplore: () => _selectTab(1),
+            onOpenRegional: _openRegionalExplorer,
+            onComparePair: (first, second) => _openComparison(first, second),
           ),
           ProfileTab(
             preferences: widget.preferences,
