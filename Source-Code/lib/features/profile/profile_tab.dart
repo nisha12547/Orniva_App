@@ -17,6 +17,7 @@ class ProfileTab extends StatelessWidget {
     required this.savedCount,
     this.patronName = 'Guest',
     this.onOpenRegional,
+    this.onOpenComparison,
   });
 
   final OrnivaPreferences preferences;
@@ -25,6 +26,7 @@ class ProfileTab extends StatelessWidget {
   final int savedCount;
   final String patronName;
   final VoidCallback? onOpenRegional;
+  final VoidCallback? onOpenComparison;
 
   Future<void> _replayWelcomeFlow(BuildContext context) async {
     await preferences.setOnboardingCompleted(false);
@@ -231,6 +233,15 @@ class ProfileTab extends StatelessWidget {
                 title: 'Regional Jewellery Explorer',
                 subtitle: 'Browse ornaments across 10 Indian heritage states.',
                 onTap: onOpenRegional,
+              ),
+            ],
+            if (onOpenComparison != null) ...<Widget>[
+              const SizedBox(height: OrnivaSpacing.md),
+              OrnivaInfoTile(
+                icon: Icons.compare_arrows_rounded,
+                title: 'Compare Two Ornaments',
+                subtitle: 'Side-by-side material, origin & heritage matrix.',
+                onTap: onOpenComparison,
               ),
             ],
             const SizedBox(height: OrnivaSpacing.md),

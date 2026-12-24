@@ -5,6 +5,7 @@ import '../../core/storage/orniva_preferences.dart';
 import '../../models/jewellery_item.dart';
 import '../catalogue/jewellery_detail_screen.dart';
 import '../categories/category_collection_screen.dart';
+import '../comparison/jewellery_comparison_screen.dart';
 import '../design_studio/design_studio_tab.dart';
 import '../explore/explore_tab.dart';
 import '../home/home_tab.dart';
@@ -115,6 +116,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           onToggleSave: _toggleSaved,
           onCustomizeInStudio: () => _selectTab(2),
           onOpenRelated: (other) => _recordRecentlyViewed(other.id),
+          onCompare: _openComparison,
           heroTag: heroTag,
         ),
       ),
@@ -129,6 +131,19 @@ class _MainShellScreenState extends State<MainShellScreen> {
           savedIds: _savedIds,
           onToggleSave: _toggleSaved,
           onOpenItem: _openItemDetail,
+        ),
+      ),
+    );
+  }
+
+  void _openComparison([JewelleryItem? firstItem]) {
+    Navigator.of(context).push(
+      ornivaSilkRoute<void>(
+        JewelleryComparisonScreen(
+          savedIds: _savedIds,
+          onToggleSave: _toggleSaved,
+          onOpenItem: _openItemDetail,
+          initialFirstItem: firstItem,
         ),
       ),
     );
@@ -190,6 +205,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             onOpenExplore: () => _selectTab(1),
             onOpenStudio: () => _selectTab(2),
             onOpenRegional: _openRegionalExplorer,
+            onOpenComparison: () => _openComparison(),
             isDarkMode: widget.isDarkMode,
             onToggleTheme: widget.onToggleTheme,
           ),
@@ -216,6 +232,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             savedCount: _savedIds.length,
             patronName: _patronName,
             onOpenRegional: _openRegionalExplorer,
+            onOpenComparison: () => _openComparison(),
           ),
         ],
       ),

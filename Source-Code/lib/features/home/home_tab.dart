@@ -31,6 +31,7 @@ class HomeTab extends StatefulWidget {
     required this.onOpenExplore,
     required this.onOpenStudio,
     required this.onOpenRegional,
+    required this.onOpenComparison,
     required this.isDarkMode,
     required this.onToggleTheme,
   });
@@ -48,6 +49,7 @@ class HomeTab extends StatefulWidget {
   final VoidCallback onOpenExplore;
   final VoidCallback onOpenStudio;
   final VoidCallback onOpenRegional;
+  final VoidCallback onOpenComparison;
   final bool isDarkMode;
   final VoidCallback onToggleTheme;
 
@@ -710,7 +712,7 @@ class _HomeTabState extends State<HomeTab> {
             ),
           ),
 
-          // 8. Bespoke Studio Invitation Banner
+          // 8. Bespoke Studio & Comparison Invitation Banners
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
               OrnivaSpacing.xl,
@@ -719,13 +721,25 @@ class _HomeTabState extends State<HomeTab> {
               OrnivaSpacing.section,
             ),
             sliver: SliverToBoxAdapter(
-              child: OrnivaFeatureCard(
-                overline: 'Bespoke Atelier',
-                title: 'Create Your Own Heirloom',
-                description:
-                    'Compose silhouette, champagne gold tone, and heritage gemstones in the Design Studio.',
-                ctaLabel: 'Open Studio',
-                onPressed: widget.onOpenStudio,
+              child: Column(
+                children: <Widget>[
+                  OrnivaFeatureCard(
+                    overline: 'Bespoke Atelier',
+                    title: 'Create Your Own Heirloom',
+                    description:
+                        'Compose silhouette, champagne gold tone, and heritage gemstones in the Design Studio.',
+                    ctaLabel: 'Open Studio',
+                    onPressed: widget.onOpenStudio,
+                  ),
+                  const SizedBox(height: OrnivaSpacing.md),
+                  OrnivaInfoTile(
+                    icon: Icons.compare_arrows_rounded,
+                    title: 'Compare Two Ornaments',
+                    subtitle:
+                        'Place any two pieces side by side across origin, material & craft.',
+                    onTap: widget.onOpenComparison,
+                  ),
+                ],
               ),
             ),
           ),

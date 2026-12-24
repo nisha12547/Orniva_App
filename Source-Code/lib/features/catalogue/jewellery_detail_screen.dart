@@ -23,6 +23,7 @@ class JewelleryDetailScreen extends StatefulWidget {
     required this.onToggleSave,
     required this.onCustomizeInStudio,
     required this.onOpenRelated,
+    this.onCompare,
     this.heroTag,
   });
 
@@ -32,6 +33,7 @@ class JewelleryDetailScreen extends StatefulWidget {
   final ValueChanged<String> onToggleSave;
   final VoidCallback onCustomizeInStudio;
   final ValueChanged<JewelleryItem> onOpenRelated;
+  final ValueChanged<JewelleryItem>? onCompare;
   final String? heroTag;
 
   @override
@@ -136,6 +138,7 @@ class _JewelleryDetailScreenState extends State<JewelleryDetailScreen> {
           onToggleSave: widget.onToggleSave,
           onCustomizeInStudio: widget.onCustomizeInStudio,
           onOpenRelated: widget.onOpenRelated,
+          onCompare: widget.onCompare,
         ),
       ),
     );
@@ -178,6 +181,23 @@ class _JewelleryDetailScreenState extends State<JewelleryDetailScreen> {
               ),
             ),
             actions: <Widget>[
+              if (widget.onCompare != null)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: OrnivaSpacing.sm,
+                    bottom: OrnivaSpacing.sm,
+                    right: OrnivaSpacing.xs,
+                  ),
+                  child: OrnivaIconButton(
+                    size: 38,
+                    icon: Icons.compare_arrows_rounded,
+                    backgroundColor:
+                        OrnivaColors.pureIvory.withValues(alpha: 0.92),
+                    iconColor: OrnivaColors.espresso,
+                    tooltip: 'Compare piece',
+                    onPressed: () => widget.onCompare!(item),
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: OrnivaSpacing.sm),
                 child: OrnivaIconButton(

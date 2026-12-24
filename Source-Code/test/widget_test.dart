@@ -6,6 +6,7 @@ import 'package:orniva/core/design_system.dart';
 import 'package:orniva/core/storage/orniva_preferences.dart';
 import 'package:orniva/core/utils/orniva_filters.dart';
 import 'package:orniva/core/utils/orniva_search.dart';
+import 'package:orniva/features/comparison/jewellery_comparison_screen.dart';
 import 'package:orniva/features/design_system_showcase/design_system_showcase_screen.dart';
 import 'package:orniva/features/onboarding/onboarding_screen.dart';
 import 'package:orniva/features/regional/regional_explorer_screen.dart';
@@ -671,5 +672,58 @@ void main() {
     expect(find.text('REGIONAL HERITAGE'), findsOneWidget);
     expect(find.text('Signature Ornaments'), findsOneWidget);
     expect(find.text('Jaipur Kundan Choker'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Jewellery comparison displays side-by-side specs with selection & removal',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: JewelleryComparisonScreen(
+          savedIds: const <String>{},
+          onToggleSave: (_) {},
+          onOpenItem: (_, {heroTag}) {},
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Pre-loaded dual comparison
+    expect(find.text('Maharani Kundan Haar'), findsOneWidget);
+    expect(find.text('Devika Temple Haar'), findsOneWidget);
+    expect(find.text('ORIGIN & REGION'), findsOneWidget);
+    expect(find.text('MATERIALS'), findsOneWidget);
+    expect(find.text('DESIGN CHARACTERISTICS'), findsOneWidget);
+    expect(find.text('CULTURAL SIGNIFICANCE'), findsOneWidget);
+
+    // Remove Piece 2 -> empty slot prompt appears
+    await tester.tap(find.byTooltip('Remove PIECE 2'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Select two pieces to unlock comparison'), findsOneWidget);
+
+    // Open picker for Slot 2 and choose Dogri Gold Jhumkas
+    await tester.tap(find.text('PIECE 2'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Choose an Ornament'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Dogri Gold Jhumkas'),
+      160,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Dogri Gold Jhumkas'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Dogri Gold Jhumkas'), findsOneWidget);
+    expect(find.text('ORIGIN & REGION'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
