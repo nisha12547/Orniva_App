@@ -406,20 +406,60 @@ void main() {
     // Verify 2-column catalogue card shows name, category, region
     expect(find.byType(OrnivaCatalogueCard), findsWidgets);
     expect(find.text('Maharani Kundan Haar'), findsOneWidget);
-    expect(find.text('Jaipur, Rajasthan'), findsOneWidget);
+    expect(
+      find.text('Jaipur, Rajasthan (Mughal-Rajput Tradition)'),
+      findsOneWidget,
+    );
 
     // Tap card -> navigates to full individual JewelleryDetailScreen
     await tester.tap(find.text('Maharani Kundan Haar'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 800));
 
-    expect(find.text('HERITAGE & DESCRIPTION'), findsOneWidget);
-    expect(find.text('SPECIFICATIONS'), findsOneWidget);
+    final detailScroll = find.byType(Scrollable).last;
+    expect(find.text('TAP TO ZOOM'), findsOneWidget);
+    expect(find.text('ORIGIN, REGION & MATERIAL'), findsOneWidget);
+
     await tester.scrollUntilVisible(
-      find.text('Kundan & Uncut Polki'),
-      160,
-      scrollable: find.byType(Scrollable).last,
+      find.text('HISTORY'),
+      200,
+      scrollable: detailScroll,
     );
-    expect(find.text('Kundan & Uncut Polki'), findsOneWidget);
+    expect(find.text('HISTORY'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('CULTURAL SIGNIFICANCE'),
+      200,
+      scrollable: detailScroll,
+    );
+    expect(find.text('CULTURAL SIGNIFICANCE'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('TRADITIONAL USES & OCCASIONS'),
+      200,
+      scrollable: detailScroll,
+    );
+    expect(find.text('TRADITIONAL USES & OCCASIONS'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('INTERESTING FACTS'),
+      200,
+      scrollable: detailScroll,
+    );
+    expect(find.text('INTERESTING FACTS'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Related Jewellery'),
+      220,
+      scrollable: detailScroll,
+    );
+    expect(find.text('Related Jewellery'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Similar Designs'),
+      220,
+      scrollable: detailScroll,
+    );
+    expect(find.text('Similar Designs'), findsOneWidget);
   });
 }
