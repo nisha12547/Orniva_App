@@ -4,11 +4,13 @@ import '../../core/design_system.dart';
 import '../../core/storage/orniva_preferences.dart';
 import '../../models/jewellery_item.dart';
 import '../../widgets/orniva_jewellery_detail_sheet.dart';
+import '../categories/category_collection_screen.dart';
 import '../design_studio/design_studio_tab.dart';
 import '../explore/explore_tab.dart';
 import '../home/home_tab.dart';
 import '../profile/profile_tab.dart';
 import '../saved/saved_tab.dart';
+import '../splash/splash_screen.dart';
 
 /// Root 5-tab navigation shell for **ORNIVA**.
 ///
@@ -111,6 +113,19 @@ class _MainShellScreenState extends State<MainShellScreen> {
     );
   }
 
+  void _openCategoryCollection(JewelleryCategory category) {
+    Navigator.of(context).push(
+      ornivaSilkRoute<void>(
+        CategoryCollectionScreen(
+          category: category,
+          savedIds: _savedIds,
+          onToggleSave: _toggleSaved,
+          onOpenItem: _openItemDetail,
+        ),
+      ),
+    );
+  }
+
   void _openExploreWithFilter({String? category, String? query}) {
     setState(() {
       _exploreExternalCategory = category;
@@ -138,6 +153,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                 _openExploreWithFilter(category: 'All', query: query),
             onSelectCategory: (category) =>
                 _openExploreWithFilter(category: category, query: ''),
+            onOpenCategory: _openCategoryCollection,
             onOpenExplore: () => _selectTab(1),
             onOpenStudio: () => _selectTab(2),
             isDarkMode: widget.isDarkMode,
@@ -147,6 +163,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             savedIds: _savedIds,
             onToggleSave: _toggleSaved,
             onOpenItem: _openItemDetail,
+            onOpenCategory: _openCategoryCollection,
             externalCategory: _exploreExternalCategory,
             externalQuery: _exploreExternalQuery,
             filterRequestId: _exploreFilterRequestId,

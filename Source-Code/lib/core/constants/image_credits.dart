@@ -92,5 +92,45 @@ abstract final class OrnivaImageCredits {
       sourceUrl:
           'https://commons.wikimedia.org/wiki/File:Jasmine_bud_necklace,_late_19th_to_early_20_century,_Tamil_Nadu,_India,_gold_and_red_semiprecious_stones_-_Freer_Gallery_of_Art_-_DSC04487.jpg',
     ),
+    OrnivaImageCredit(
+      assetPath: 'assets/images/jewellery/mughal_ring.jpg',
+      title: 'Emerald & ruby ring, Mughal India, 18th c.',
+      author: 'Unknown author',
+      license: 'CC0',
+      sourceUrl:
+          'https://commons.wikimedia.org/wiki/File:Ring,_Mughal_India,_18th_century.jpg',
+    ),
+    OrnivaImageCredit(
+      assetPath: 'assets/images/jewellery/gold_anklet.jpg',
+      title: 'Anklet, 19th c. India (HAA)',
+      author: 'Hiart',
+      license: 'CC0',
+      sourceUrl:
+          'https://commons.wikimedia.org/wiki/File:Anklet_from_India,_19th_century,_silver_with_gold_wash,_HAA.JPG',
+    ),
+    OrnivaImageCredit(
+      assetPath: 'assets/images/jewellery/nath_nose_ring.jpg',
+      title: 'Nose ring, northern India, 20th c. (HAA)',
+      author: 'Hiart',
+      license: 'CC0',
+      sourceUrl:
+          'https://commons.wikimedia.org/wiki/File:Nose_ring,_northern_India,_early_20th_century,_gold,_rubies,_emeralds,_diamonds,_pearls_and_enamel,_HAA.JPG',
+    ),
+    OrnivaImageCredit(
+      assetPath: 'assets/images/jewellery/maang_tikka.jpg',
+      title: 'Head Ornament (Jhela), India (MET)',
+      author: 'Metropolitan Museum of Art',
+      license: 'CC0',
+      sourceUrl:
+          'https://commons.wikimedia.org/wiki/File:Head_Ornament_(Jhela)_MET_DP-14795-006.jpg',
+    ),
+    OrnivaImageCredit(
+      assetPath: 'assets/images/jewellery/waist_belt.jpg',
+      title: 'Traditional linked waist belt, India (AM)',
+      author: 'Unknown author',
+      license: 'CC BY 4.0',
+      sourceUrl:
+          'https://commons.wikimedia.org/wiki/File:Belt_(AM_1932.233-1).jpg',
+    ),
   ];
 }

@@ -7,6 +7,7 @@ import 'package:orniva/core/storage/orniva_preferences.dart';
 import 'package:orniva/features/design_system_showcase/design_system_showcase_screen.dart';
 import 'package:orniva/features/onboarding/onboarding_screen.dart';
 import 'package:orniva/features/shell/main_shell_screen.dart';
+import 'package:orniva/models/jewellery_item.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -188,12 +189,12 @@ void main() {
 
     expect(find.text('Featured Jewellery'), findsOneWidget);
 
-    // Switch to Explore and select 'Temple' filter
+    // Switch to Explore and select 'Anklets' filter
     await tester.tap(find.text('Explore'));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Traditional Collections'), findsOneWidget);
+    expect(find.text('Jewellery Categories'), findsOneWidget);
 
-    await tester.tap(find.text('Temple'));
+    await tester.tap(find.text('Anklets').first);
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('1 creation'), findsOneWidget);
 
@@ -311,5 +312,67 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.byType(OrnivaLogoEmblem), findsOneWidget);
+  });
+
+  testWidgets('All 9 jewellery categories exist and open their collection',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'orniva_onboarding_completed': true,
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: MainShellScreen(
+          preferences: OrnivaPreferences(),
+          isDarkMode: false,
+          onToggleTheme: () {},
+          initialIndex: 1,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final expectedNames = <String>[
+      'Necklaces',
+      'Earrings',
+      'Bangles',
+      'Rings',
+      'Anklets',
+      'Nose Rings',
+      'Maang Tikka',
+      'Waist Belts',
+      'Bridal Jewellery',
+    ];
+    for (final name in expectedNames) {
+      expect(
+        OrnivaCatalogue.categories.any((c) => c.name == name),
+        isTrue,
+        reason: 'Missing category: $name',
+      );
+      expect(
+        OrnivaCatalogue.itemsForCategory(name),
+        isNotEmpty,
+        reason: 'Category $name should have at least one piece',
+      );
+    }
+
+    // Tap 'Necklaces' category card -> navigates to CategoryCollectionScreen
+    final necklacesCard = find.text('SIGNATURE HAARS');
+    await tester.scrollUntilVisible(
+      necklacesCard,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(necklacesCard);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+
+    expect(find.text('NECKLACES'), findsOneWidget);
+    expect(find.text('4 creations in Necklaces'), findsOneWidget);
   });
 }

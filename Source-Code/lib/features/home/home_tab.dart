@@ -27,6 +27,7 @@ class HomeTab extends StatefulWidget {
     required this.onClearRecentlyViewed,
     required this.onSearchSubmit,
     required this.onSelectCategory,
+    required this.onOpenCategory,
     required this.onOpenExplore,
     required this.onOpenStudio,
     required this.isDarkMode,
@@ -42,6 +43,7 @@ class HomeTab extends StatefulWidget {
   final VoidCallback onClearRecentlyViewed;
   final ValueChanged<String> onSearchSubmit;
   final ValueChanged<String> onSelectCategory;
+  final ValueChanged<JewelleryCategory> onOpenCategory;
   final VoidCallback onOpenExplore;
   final VoidCallback onOpenStudio;
   final bool isDarkMode;
@@ -401,23 +403,23 @@ class _HomeTabState extends State<HomeTab> {
           ),
           SliverToBoxAdapter(
             child: SizedBox(
-              height: 112,
+              height: 120,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(
                   horizontal: OrnivaSpacing.xl,
                 ),
-                itemCount: OrnivaCatalogue.popularCategories.length,
+                itemCount: OrnivaCatalogue.categories.length,
                 separatorBuilder: (_, _) =>
                     const SizedBox(width: OrnivaSpacing.md + 2),
                 itemBuilder: (context, index) {
-                  final cat = OrnivaCatalogue.popularCategories[index];
+                  final cat = OrnivaCatalogue.categories[index];
                   return OrnivaScaleTap(
-                    onTap: () => widget.onSelectCategory(cat.filterKey),
+                    onTap: () => widget.onOpenCategory(cat),
                     pressedScale: 0.94,
                     child: SizedBox(
-                      width: 74,
+                      width: 80,
                       child: Column(
                         children: <Widget>[
                           Container(
@@ -445,9 +447,10 @@ class _HomeTabState extends State<HomeTab> {
                             cat.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
                             style: context.textTheme.labelSmall?.copyWith(
                               color: context.colorScheme.onSurface,
-                              letterSpacing: 0.4,
+                              letterSpacing: 0.2,
                             ),
                           ),
                         ],
@@ -490,8 +493,16 @@ class _HomeTabState extends State<HomeTab> {
                   final collection = OrnivaCatalogue.trendingCollections[index];
                   return _TrendingCollectionCard(
                     collection: collection,
-                    onTap: () =>
-                        widget.onSelectCategory(collection.categoryFilter),
+                    onTap: () {
+                      final cat = OrnivaCatalogue.findCategoryByName(
+                        collection.categoryName,
+                      );
+                      if (cat != null) {
+                        widget.onOpenCategory(cat);
+                      } else {
+                        widget.onSelectCategory(collection.categoryName);
+                      }
+                    },
                   );
                 },
               ),
