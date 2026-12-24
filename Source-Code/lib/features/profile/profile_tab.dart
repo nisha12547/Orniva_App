@@ -14,12 +14,14 @@ class ProfileTab extends StatelessWidget {
     required this.isDarkMode,
     required this.onToggleTheme,
     required this.savedCount,
+    this.patronName = 'Guest',
   });
 
   final OrnivaPreferences preferences;
   final bool isDarkMode;
   final VoidCallback onToggleTheme;
   final int savedCount;
+  final String patronName;
 
   Future<void> _replayWelcomeFlow(BuildContext context) async {
     await preferences.setOnboardingCompleted(false);
@@ -95,7 +97,9 @@ class ProfileTab extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'ORNIVA Patron',
+                          patronName == 'Guest'
+                              ? 'ORNIVA Patron'
+                              : patronName,
                           style: context.textTheme.headlineSmall,
                         ),
                         const SizedBox(height: 2),

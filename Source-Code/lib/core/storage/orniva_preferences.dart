@@ -2,12 +2,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Local, offline-first persistence for **ORNIVA** app preferences.
 ///
-/// Stores onboarding completion on-device using [SharedPreferences] with no
-/// remote backend or external service.
+/// Stores onboarding status, patron display name, and recently viewed piece IDs
+/// entirely on-device using [SharedPreferences] — no remote backend.
 class OrnivaPreferences {
   OrnivaPreferences([this._prefs]);
 
   static const String _onboardingCompletedKey = 'orniva_onboarding_completed';
+  static const String _patronNameKey = 'orniva_patron_name';
+  static const String _recentlyViewedKey = 'orniva_recently_viewed_ids';
 
   SharedPreferences? _prefs;
 
@@ -25,5 +27,31 @@ class OrnivaPreferences {
   Future<void> setOnboardingCompleted(bool value) async {
     final prefs = await _instance();
     await prefs.setBool(_onboardingCompletedKey, value);
+  }
+
+  /// Returns the saved patron display name, defaulting to `Guest`.
+  Future<String> getPatronName() async {
+    final prefs = await _instance();
+    final saved = prefs.getString(_patronNameKey)?.trim();
+    return (saved == null || saved.isEmpty) ? 'Guest' : saved;
+  }
+
+  /// Saves the patron's preferred display name locally.
+  Future<void> setPatronName(String name) async {
+    final prefs = await _instance();
+    final cleaned = name.trim();
+    await prefs.setString(_patronNameKey, cleaned.isEmpty ? 'Guest' : cleaned);
+  }
+
+  /// Returns recently viewed jewellery piece IDs (most recent first).
+  Future<List<String>> getRecentlyViewedIds() async {
+    final prefs = await _instance();
+    return prefs.getStringList(_recentlyViewedKey) ?? const <String>[];
+  }
+
+  /// Saves recently viewed jewellery piece IDs locally.
+  Future<void> setRecentlyViewedIds(List<String> ids) async {
+    final prefs = await _instance();
+    await prefs.setStringList(_recentlyViewedKey, ids);
   }
 }

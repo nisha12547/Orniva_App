@@ -11,10 +11,18 @@ class ExploreTab extends StatefulWidget {
     super.key,
     required this.savedIds,
     required this.onToggleSave,
+    required this.onOpenItem,
+    this.externalCategory,
+    this.externalQuery,
+    this.filterRequestId = 0,
   });
 
   final Set<String> savedIds;
   final ValueChanged<String> onToggleSave;
+  final ValueChanged<JewelleryItem> onOpenItem;
+  final String? externalCategory;
+  final String? externalQuery;
+  final int filterRequestId;
 
   @override
   State<ExploreTab> createState() => _ExploreTabState();
@@ -34,6 +42,21 @@ class _ExploreTabState extends State<ExploreTab> {
     'Bangles',
   ];
 
+  @override
+  void didUpdateWidget(covariant ExploreTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.filterRequestId != oldWidget.filterRequestId) {
+      if (widget.externalCategory != null) {
+        final idx = _categories.indexOf(widget.externalCategory!);
+        _selectedCategoryIndex = idx >= 0 ? idx : 0;
+      }
+      if (widget.externalQuery != null) {
+        _query = widget.externalQuery!;
+        _searchController.text = _query;
+      }
+    }
+  }
+
   List<JewelleryItem> get _filteredItems {
     final category = _categories[_selectedCategoryIndex];
     final normalized = _query.trim().toLowerCase();
@@ -41,7 +64,8 @@ class _ExploreTabState extends State<ExploreTab> {
       final matchesCategory = category == 'All' || item.category == category;
       final matchesQuery = normalized.isEmpty ||
           item.name.toLowerCase().contains(normalized) ||
-          item.category.toLowerCase().contains(normalized);
+          item.category.toLowerCase().contains(normalized) ||
+          item.origin.toLowerCase().contains(normalized);
       return matchesCategory && matchesQuery;
     }).toList();
   }
@@ -160,7 +184,7 @@ class _ExploreTabState extends State<ExploreTab> {
                   maxCrossAxisExtent: 260,
                   mainAxisSpacing: OrnivaSpacing.md,
                   crossAxisSpacing: OrnivaSpacing.md,
-                  childAspectRatio: 0.69,
+                  childAspectRatio: 0.67,
                 ),
                 delegate: SliverChildBuilderDelegate(
                   (context, index) {
@@ -173,6 +197,7 @@ class _ExploreTabState extends State<ExploreTab> {
                       hallmark: item.hallmark,
                       isWishlisted: widget.savedIds.contains(item.id),
                       onWishlistTap: () => widget.onToggleSave(item.id),
+                      onTap: () => widget.onOpenItem(item),
                       artwork: item.imageAsset != null
                           ? ClipRRect(
                               borderRadius: OrnivaRadius.card,
@@ -181,6 +206,15 @@ class _ExploreTabState extends State<ExploreTab> {
                                 fit: BoxFit.cover,
                                 width: double.infinity,
                                 height: double.infinity,
+                                errorBuilder: (_, _, _) => DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: ext.heroGradient,
+                                  ),
+                                  child: Icon(
+                                    OrnivaIcons.gem,
+                                    color: ext.goldAccent,
+                                  ),
+                                ),
                               ),
                             )
                           : null,

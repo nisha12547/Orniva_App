@@ -46,32 +46,28 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pump(const Duration(milliseconds: 800));
 
-    // Slide 1
     expect(find.text('Explore Traditional Jewellery'), findsOneWidget);
     expect(find.text('NEXT'), findsOneWidget);
     expect(find.text('SKIP'), findsWidgets);
 
-    // Advance to Slide 2 via Next
     await tester.tap(find.text('NEXT'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('Create Your Own Jewellery'), findsOneWidget);
 
-    // Advance to Slide 3 via Next
     await tester.tap(find.text('NEXT'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('Discover Indian Heritage'), findsOneWidget);
     expect(find.text('GET STARTED'), findsOneWidget);
 
-    // Complete onboarding via Get Started -> opens MainShellScreen
     await tester.tap(find.text('GET STARTED'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 800));
 
     expect(await prefs.isOnboardingCompleted(), isTrue);
     expect(find.byType(OrnivaBottomNavBar), findsOneWidget);
-    expect(find.text('WELCOME BACK • ORNIVA'), findsOneWidget);
+    expect(find.text('Welcome, Guest'), findsOneWidget);
   });
 
   testWidgets('Onboarding Skip persists completion locally and opens shell',
@@ -97,33 +93,79 @@ void main() {
 
     expect(await prefs.isOnboardingCompleted(), isTrue);
     expect(find.byType(OrnivaBottomNavBar), findsOneWidget);
-    expect(find.text('WELCOME BACK • ORNIVA'), findsOneWidget);
+    expect(find.text('Welcome, Guest'), findsOneWidget);
   });
 
-  testWidgets('Returning user skips onboarding and opens 5-tab MainShellScreen',
+  testWidgets('Home screen displays all premium sections and interacts cleanly',
       (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     SharedPreferences.setMockInitialValues(<String, Object>{
       'orniva_onboarding_completed': true,
+      'orniva_patron_name': 'Ananya',
     });
-    final prefs = OrnivaPreferences();
-
     await tester.pumpWidget(
-      OrnivaApp(
-        preferences: prefs,
-        splashDuration: const Duration(milliseconds: 150),
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: MainShellScreen(
+          preferences: OrnivaPreferences(),
+          isDarkMode: false,
+          onToggleTheme: () {},
+        ),
       ),
     );
+    await tester.pump(const Duration(milliseconds: 500));
 
-    await tester.pump(const Duration(milliseconds: 200));
-    await tester.pump(const Duration(milliseconds: 800));
+    // Personalized greeting & Featured Jewellery
+    expect(find.text('Welcome, Ananya'), findsOneWidget);
+    expect(find.text('Featured Jewellery'), findsOneWidget);
 
-    expect(find.text('Explore Traditional Jewellery'), findsNothing);
-    expect(find.byType(OrnivaBottomNavBar), findsOneWidget);
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Explore'), findsOneWidget);
-    expect(find.text('Design Studio'), findsOneWidget);
-    expect(find.text('Saved'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
+    // Scroll the main Home vertical CustomScrollView
+    final homeScrollable = find.byType(Scrollable).first;
+
+    await tester.scrollUntilVisible(
+      find.text('Popular Categories'),
+      200,
+      scrollable: homeScrollable,
+    );
+    expect(find.text('Popular Categories'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Trending Collections'),
+      200,
+      scrollable: homeScrollable,
+    );
+    expect(find.text('Trending Collections'), findsOneWidget);
+
+    // Daily Jewellery Fact interactive cycling
+    await tester.scrollUntilVisible(
+      find.text('NEXT FACT'),
+      160,
+      scrollable: homeScrollable,
+    );
+    expect(find.text('Why Polki Glows Softly'), findsOneWidget);
+    await tester.tap(find.text('NEXT FACT'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('The Secret of Kundan Foil'), findsOneWidget);
+
+    // Recently Viewed & Recommended Designs
+    await tester.scrollUntilVisible(
+      find.text('Recently Viewed'),
+      250,
+      scrollable: homeScrollable,
+    );
+    expect(find.text('Recently Viewed'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Recommended Designs'),
+      250,
+      scrollable: homeScrollable,
+    );
+    expect(find.text('Recommended Designs'), findsOneWidget);
   });
 
   testWidgets(
@@ -144,8 +186,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 500));
 
-    // Home tab visible
-    expect(find.text('The Royal Polki Edit'), findsOneWidget);
+    expect(find.text('Featured Jewellery'), findsOneWidget);
 
     // Switch to Explore and select 'Temple' filter
     await tester.tap(find.text('Explore'));
@@ -176,18 +217,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('ORNIVA Patron'), findsOneWidget);
 
-    // Return to Explore -> filter state MUST be preserved ('1 creation')
+    // Return to Explore -> filter state MUST be preserved
     await tester.tap(find.text('Explore'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('1 creation'), findsOneWidget);
 
-    // Return to Design Studio -> gemstone state MUST be preserved ('Ruby')
+    // Return to Design Studio -> gemstone state MUST be preserved
     await tester.tap(find.text('Design Studio'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Accent Stone: Ruby'), findsOneWidget);
   });
 
-  testWidgets('Bottom navigation renders cleanly on compact mobile viewport',
+  testWidgets('Home and bottom navigation render cleanly on 360x640 phone',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1.0;
@@ -209,6 +250,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 400));
 
+    expect(find.text('Featured Jewellery'), findsOneWidget);
     expect(find.text('Design Studio'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

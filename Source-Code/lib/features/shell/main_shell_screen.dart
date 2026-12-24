@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system.dart';
 import '../../core/storage/orniva_preferences.dart';
+import '../../models/jewellery_item.dart';
+import '../../widgets/orniva_jewellery_detail_sheet.dart';
 import '../design_studio/design_studio_tab.dart';
 import '../explore/explore_tab.dart';
 import '../home/home_tab.dart';
@@ -34,8 +36,36 @@ class MainShellScreen extends StatefulWidget {
 class _MainShellScreenState extends State<MainShellScreen> {
   late int _currentIndex = widget.initialIndex;
 
-  // Shared offline saved collection kept in sync across Home, Explore & Saved.
+  // Shared offline state synced across Home, Explore, Saved & Profile.
   final Set<String> _savedIds = <String>{'maharani-haar'};
+  List<String> _recentlyViewedIds = <String>[
+    'noor-polki-pendant',
+    'rajwada-choker',
+  ];
+  String _patronName = 'Guest';
+
+  // External filter request forwarded from Home -> Explore.
+  int _exploreFilterRequestId = 0;
+  String? _exploreExternalCategory;
+  String? _exploreExternalQuery;
+
+  @override
+  void initState() {
+    super.initState();
+    _hydrateLocalState();
+  }
+
+  Future<void> _hydrateLocalState() async {
+    final name = await widget.preferences.getPatronName();
+    final recent = await widget.preferences.getRecentlyViewedIds();
+    if (!mounted) return;
+    setState(() {
+      _patronName = name;
+      if (recent.isNotEmpty) {
+        _recentlyViewedIds = recent;
+      }
+    });
+  }
 
   void _selectTab(int index) {
     if (_currentIndex == index) return;
@@ -50,6 +80,46 @@ class _MainShellScreenState extends State<MainShellScreen> {
     });
   }
 
+  void _updatePatronName(String name) {
+    final cleaned = name.trim().isEmpty ? 'Guest' : name.trim();
+    setState(() => _patronName = cleaned);
+    widget.preferences.setPatronName(cleaned);
+  }
+
+  void _recordRecentlyViewed(String itemId) {
+    final updated = <String>[
+      itemId,
+      ..._recentlyViewedIds.where((id) => id != itemId),
+    ].take(6).toList();
+    setState(() => _recentlyViewedIds = updated);
+    widget.preferences.setRecentlyViewedIds(updated);
+  }
+
+  void _clearRecentlyViewed() {
+    setState(() => _recentlyViewedIds = <String>[]);
+    widget.preferences.setRecentlyViewedIds(const <String>[]);
+  }
+
+  void _openItemDetail(JewelleryItem item) {
+    _recordRecentlyViewed(item.id);
+    showOrnivaJewelleryDetailSheet(
+      context: context,
+      item: item,
+      isSaved: _savedIds.contains(item.id),
+      onToggleSave: () => _toggleSaved(item.id),
+      onCustomizeInStudio: () => _selectTab(2),
+    );
+  }
+
+  void _openExploreWithFilter({String? category, String? query}) {
+    setState(() {
+      _exploreExternalCategory = category;
+      _exploreExternalQuery = query;
+      _exploreFilterRequestId++;
+      _currentIndex = 1;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -57,8 +127,17 @@ class _MainShellScreenState extends State<MainShellScreen> {
         index: _currentIndex,
         children: <Widget>[
           HomeTab(
+            patronName: _patronName,
+            onUpdatePatronName: _updatePatronName,
             savedIds: _savedIds,
+            recentlyViewedIds: _recentlyViewedIds,
             onToggleSave: _toggleSaved,
+            onOpenItem: _openItemDetail,
+            onClearRecentlyViewed: _clearRecentlyViewed,
+            onSearchSubmit: (query) =>
+                _openExploreWithFilter(category: 'All', query: query),
+            onSelectCategory: (category) =>
+                _openExploreWithFilter(category: category, query: ''),
             onOpenExplore: () => _selectTab(1),
             onOpenStudio: () => _selectTab(2),
             isDarkMode: widget.isDarkMode,
@@ -67,6 +146,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
           ExploreTab(
             savedIds: _savedIds,
             onToggleSave: _toggleSaved,
+            onOpenItem: _openItemDetail,
+            externalCategory: _exploreExternalCategory,
+            externalQuery: _exploreExternalQuery,
+            filterRequestId: _exploreFilterRequestId,
           ),
           const DesignStudioTab(),
           SavedTab(
@@ -79,6 +162,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             isDarkMode: widget.isDarkMode,
             onToggleTheme: widget.onToggleTheme,
             savedCount: _savedIds.length,
+            patronName: _patronName,
           ),
         ],
       ),
