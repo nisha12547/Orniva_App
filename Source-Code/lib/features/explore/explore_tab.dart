@@ -198,26 +198,14 @@ class _ExploreTabState extends State<ExploreTab> {
                       isWishlisted: widget.savedIds.contains(item.id),
                       onWishlistTap: () => widget.onToggleSave(item.id),
                       onTap: () => widget.onOpenItem(item),
-                      artwork: item.imageAsset != null
-                          ? ClipRRect(
-                              borderRadius: OrnivaRadius.card,
-                              child: Image.asset(
-                                item.imageAsset!,
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                                height: double.infinity,
-                                errorBuilder: (_, _, _) => DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: ext.heroGradient,
-                                  ),
-                                  child: Icon(
-                                    OrnivaIcons.gem,
-                                    color: ext.goldAccent,
-                                  ),
-                                ),
-                              ),
-                            )
-                          : null,
+                      artwork: OrnivaJewelleryImage(
+                        assetPath: item.imageAsset,
+                        borderRadius: OrnivaRadius.card,
+                        width: double.infinity,
+                        height: double.infinity,
+                        fallbackIconSize: 38,
+                        semanticLabel: item.name,
+                      ),
                     );
                   },
                   childCount: items.length,

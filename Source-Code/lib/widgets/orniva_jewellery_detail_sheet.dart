@@ -106,20 +106,11 @@ class _JewelleryDetailSheetState extends State<_JewelleryDetailSheet> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: <Widget>[
-                      if (item.imageAsset != null)
-                        Image.asset(
-                          item.imageAsset!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => DecoratedBox(
-                            decoration: BoxDecoration(gradient: ext.heroGradient),
-                            child: Icon(OrnivaIcons.gem, size: 48, color: ext.goldAccent),
-                          ),
-                        )
-                      else
-                        DecoratedBox(
-                          decoration: BoxDecoration(gradient: ext.heroGradient),
-                          child: Icon(OrnivaIcons.gem, size: 48, color: ext.goldAccent),
-                        ),
+                      OrnivaJewelleryImage(
+                        assetPath: item.imageAsset,
+                        fallbackIconSize: 54,
+                        semanticLabel: item.name,
+                      ),
                       Positioned(
                         top: OrnivaSpacing.md,
                         left: OrnivaSpacing.md,

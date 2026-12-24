@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/constants/image_credits.dart';
 import '../../core/design_system.dart';
 import '../../core/storage/orniva_preferences.dart';
 import '../design_system_showcase/design_system_showcase_screen.dart';
@@ -45,6 +46,96 @@ class ProfileTab extends StatelessWidget {
           onToggleTheme: onToggleTheme,
         ),
       ),
+    );
+  }
+
+  void _openImageCredits(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final ext = sheetContext.ornivaColors;
+        return SafeArea(
+          top: false,
+          child: SizedBox(
+            height: MediaQuery.sizeOf(sheetContext).height * 0.72,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                OrnivaSpacing.xl,
+                OrnivaSpacing.sm,
+                OrnivaSpacing.xl,
+                OrnivaSpacing.lg,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'PHOTOGRAPH ATTRIBUTION',
+                    style: OrnivaTypography.overline(color: ext.goldText),
+                  ),
+                  const SizedBox(height: OrnivaSpacing.xs),
+                  Text(
+                    'Image Credits & Licences',
+                    style: sheetContext.textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: OrnivaSpacing.xs),
+                  Text(
+                    'Genuine photographs sourced from Wikimedia Commons & open museum archives.',
+                    style: sheetContext.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: OrnivaSpacing.md),
+                  Expanded(
+                    child: ListView.separated(
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: OrnivaImageCredits.all.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: OrnivaSpacing.sm),
+                      itemBuilder: (context, index) {
+                        final credit = OrnivaImageCredits.all[index];
+                        return OrnivaCard(
+                          padding: const EdgeInsets.all(OrnivaSpacing.md),
+                          child: Row(
+                            children: <Widget>[
+                              OrnivaJewelleryImage(
+                                assetPath: credit.assetPath,
+                                width: 48,
+                                height: 48,
+                                borderRadius: OrnivaRadius.input,
+                                fallbackIconSize: 22,
+                              ),
+                              const SizedBox(width: OrnivaSpacing.md),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      credit.title,
+                                      style: context.textTheme.titleSmall,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${credit.author} • ${credit.license}',
+                                      style: context.textTheme.bodySmall,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -146,6 +237,13 @@ class ProfileTab extends StatelessWidget {
               onTap: () => _replayWelcomeFlow(context),
             ),
             const SizedBox(height: OrnivaSpacing.xxl),
+            OrnivaInfoTile(
+              icon: OrnivaIcons.heirloom,
+              title: 'Image Credits & Licences',
+              subtitle: 'Wikimedia Commons & museum open-access sources.',
+              onTap: () => _openImageCredits(context),
+            ),
+            const SizedBox(height: OrnivaSpacing.md),
             const OrnivaInfoTile(
               icon: OrnivaIcons.lock,
               title: 'Offline-First Privacy',

@@ -135,26 +135,13 @@ class SavedTab extends StatelessWidget {
                       padding: const EdgeInsets.all(OrnivaSpacing.md),
                       child: Row(
                         children: <Widget>[
-                          ClipRRect(
+                          OrnivaJewelleryImage(
+                            assetPath: item.imageAsset,
+                            width: 72,
+                            height: 72,
                             borderRadius: OrnivaRadius.input,
-                            child: SizedBox(
-                              width: 72,
-                              height: 72,
-                              child: item.imageAsset != null
-                                  ? Image.asset(
-                                      item.imageAsset!,
-                                      fit: BoxFit.cover,
-                                    )
-                                  : DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        gradient: ext.heroGradient,
-                                      ),
-                                      child: Icon(
-                                        OrnivaIcons.gem,
-                                        color: ext.goldAccent,
-                                      ),
-                                    ),
-                            ),
+                            fallbackIconSize: 28,
+                            semanticLabel: item.name,
                           ),
                           const SizedBox(width: OrnivaSpacing.md),
                           Expanded(

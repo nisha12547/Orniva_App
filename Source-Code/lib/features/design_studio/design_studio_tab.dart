@@ -103,9 +103,9 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                       child: Stack(
                         fit: StackFit.expand,
                         children: <Widget>[
-                          Image.asset(
-                            'assets/images/onboarding_custom.jpg',
-                            fit: BoxFit.cover,
+                          const OrnivaJewelleryImage(
+                            assetPath: 'assets/images/onboarding/craft.jpg',
+                            semanticLabel: 'Traditional Indian goldsmith tools',
                           ),
                           DecoratedBox(
                             decoration: BoxDecoration(

@@ -433,18 +433,10 @@ class _HomeTabState extends State<HomeTab> {
                               boxShadow: OrnivaShadows.subtle(context),
                             ),
                             child: ClipOval(
-                              child: Image.asset(
-                                cat.imageAsset,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: ext.heroGradient,
-                                  ),
-                                  child: Icon(
-                                    OrnivaIcons.gem,
-                                    color: ext.goldAccent,
-                                  ),
-                                ),
+                              child: OrnivaJewelleryImage(
+                                assetPath: cat.imageAsset,
+                                fallbackIconSize: 28,
+                                semanticLabel: cat.name,
                               ),
                             ),
                           ),
@@ -625,26 +617,14 @@ class _HomeTabState extends State<HomeTab> {
                     isWishlisted: widget.savedIds.contains(item.id),
                     onWishlistTap: () => widget.onToggleSave(item.id),
                     onTap: () => widget.onOpenItem(item),
-                    artwork: item.imageAsset != null
-                        ? ClipRRect(
-                            borderRadius: OrnivaRadius.card,
-                            child: Image.asset(
-                              item.imageAsset!,
-                              fit: BoxFit.cover,
-                              width: double.infinity,
-                              height: double.infinity,
-                              errorBuilder: (_, _, _) => DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: ext.heroGradient,
-                                ),
-                                child: Icon(
-                                  OrnivaIcons.gem,
-                                  color: ext.goldAccent,
-                                ),
-                              ),
-                            ),
-                          )
-                        : null,
+                    artwork: OrnivaJewelleryImage(
+                      assetPath: item.imageAsset,
+                      borderRadius: OrnivaRadius.card,
+                      width: double.infinity,
+                      height: double.infinity,
+                      fallbackIconSize: 38,
+                      semanticLabel: item.name,
+                    ),
                   );
                 },
                 childCount: recommendedItems.length,
@@ -784,15 +764,11 @@ class _FeaturedPieceCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
-              if (item.imageAsset != null)
-                Image.asset(
-                  item.imageAsset!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => DecoratedBox(
-                    decoration: BoxDecoration(gradient: ext.heroGradient),
-                    child: Icon(OrnivaIcons.gem, size: 48, color: ext.goldAccent),
-                  ),
-                ),
+              OrnivaJewelleryImage(
+                assetPath: item.imageAsset,
+                fallbackIconSize: 48,
+                semanticLabel: item.name,
+              ),
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -953,14 +929,10 @@ class _TrendingCollectionCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: <Widget>[
-                Image.asset(
-                  collection.imageAsset,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: context.ornivaColors.heroGradient,
-                    ),
-                  ),
+                OrnivaJewelleryImage(
+                  assetPath: collection.imageAsset,
+                  fallbackIconSize: 40,
+                  semanticLabel: collection.title,
                 ),
                 DecoratedBox(
                   decoration: BoxDecoration(
@@ -1141,25 +1113,13 @@ class _RecentlyViewedCard extends StatelessWidget {
         width: 218,
         child: Row(
           children: <Widget>[
-            ClipRRect(
+            OrnivaJewelleryImage(
+              assetPath: item.imageAsset,
+              width: 78,
+              height: 78,
               borderRadius: OrnivaRadius.input,
-              child: SizedBox(
-                width: 78,
-                height: 78,
-                child: item.imageAsset != null
-                    ? Image.asset(
-                        item.imageAsset!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => DecoratedBox(
-                          decoration: BoxDecoration(gradient: ext.heroGradient),
-                          child: Icon(OrnivaIcons.gem, color: ext.goldAccent),
-                        ),
-                      )
-                    : DecoratedBox(
-                        decoration: BoxDecoration(gradient: ext.heroGradient),
-                        child: Icon(OrnivaIcons.gem, color: ext.goldAccent),
-                      ),
-              ),
+              fallbackIconSize: 28,
+              semanticLabel: item.name,
             ),
             const SizedBox(width: OrnivaSpacing.md),
             Expanded(

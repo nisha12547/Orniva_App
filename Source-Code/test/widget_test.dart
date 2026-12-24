@@ -288,4 +288,28 @@ void main() {
       OrnivaColors.darkScaffold,
     );
   });
+
+  testWidgets('OrnivaJewelleryImage shows luxury fallback for missing assets',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: const Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 120,
+              height: 120,
+              child: OrnivaJewelleryImage(
+                assetPath: 'assets/images/does_not_exist.jpg',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.byType(OrnivaLogoEmblem), findsOneWidget);
+  });
 }

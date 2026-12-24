@@ -37,7 +37,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   static const List<_OnboardingSlide> _slides = <_OnboardingSlide>[
     _OnboardingSlide(
-      imageAsset: 'assets/images/onboarding_traditional.jpg',
+      imageAsset: 'assets/images/onboarding/traditional.jpg',
       overline: '01 • SIGNATURE COLLECTIONS',
       title: 'Explore Traditional Jewellery',
       description:
@@ -46,7 +46,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       badgeIcon: OrnivaIcons.hallmark,
     ),
     _OnboardingSlide(
-      imageAsset: 'assets/images/onboarding_custom.jpg',
+      imageAsset: 'assets/images/onboarding/craft.jpg',
       overline: '02 • BESPOKE ATELIER',
       title: 'Create Your Own Jewellery',
       description:
@@ -55,7 +55,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       badgeIcon: OrnivaIcons.sparkle,
     ),
     _OnboardingSlide(
-      imageAsset: 'assets/images/onboarding_heritage.jpg',
+      imageAsset: 'assets/images/onboarding/heritage.jpg',
       overline: '03 • ROYAL ARCHIVES',
       title: 'Discover Indian Heritage',
       description:
@@ -455,21 +455,10 @@ class _EditorialPhotoFrame extends StatelessWidget {
                   scale: scale,
                   child: Transform.translate(
                     offset: Offset(delta * 18, 0),
-                    child: Image.asset(
-                      slide.imageAsset,
-                      fit: BoxFit.cover,
-                      filterQuality: FilterQuality.medium,
-                      errorBuilder: (context, error, stackTrace) {
-                        return DecoratedBox(
-                          decoration: BoxDecoration(gradient: ext.heroGradient),
-                          child: Center(
-                            child: OrnivaLogoEmblem(
-                              size: 96,
-                              color: ext.goldAccent,
-                            ),
-                          ),
-                        );
-                      },
+                    child: OrnivaJewelleryImage(
+                      assetPath: slide.imageAsset,
+                      fallbackIconSize: 88,
+                      semanticLabel: slide.title,
                     ),
                   ),
                 ),
