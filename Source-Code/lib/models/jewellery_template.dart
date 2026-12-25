@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/theme/orniva_colors.dart';
-
 /// Immutable editable template preset for **CREATE YOUR OWN JEWELLERY**.
 ///
 /// Every template describes layered vector parameters rendered live via
@@ -110,13 +108,83 @@ abstract final class OrnivaTemplates {
     ),
   ];
 
-  static const List<({String name, Color swatch, int addInr})> stones =
-      <({String name, Color swatch, int addInr})>[
-    (name: 'Uncut Polki', swatch: Color(0xFFF6F1E7), addInr: 48000),
-    (name: 'Ruby', swatch: OrnivaColors.rubyError, addInr: 36000),
-    (name: 'Emerald', swatch: OrnivaColors.emeraldSuccess, addInr: 42000),
-    (name: 'Sapphire', swatch: OrnivaColors.sapphireInfo, addInr: 44000),
-    (name: 'Pearl', swatch: Color(0xFFEAE2D4), addInr: 22000),
+  static const List<
+      ({
+        String name,
+        Color swatch,
+        List<({String label, Color color})> shades,
+        int addInr,
+      })> stones = <({
+    String name,
+    Color swatch,
+    List<({String label, Color color})> shades,
+    int addInr,
+  })>[
+    (
+      name: 'Ruby',
+      swatch: Color(0xFF9C2935),
+      shades: <({String label, Color color})>[
+        (label: 'Pigeon Blood', color: Color(0xFF9C2935)),
+        (label: 'Deep Crimson', color: Color(0xFF721C24)),
+        (label: 'Rose Ruby', color: Color(0xFFC45265)),
+      ],
+      addInr: 36000,
+    ),
+    (
+      name: 'Emerald',
+      swatch: Color(0xFF2B6B4F),
+      shades: <({String label, Color color})>[
+        (label: 'Royal Green', color: Color(0xFF2B6B4F)),
+        (label: 'Deep Forest', color: Color(0xFF1A4733)),
+        (label: 'Mint Beryl', color: Color(0xFF5FA387)),
+      ],
+      addInr: 42000,
+    ),
+    (
+      name: 'Sapphire',
+      swatch: Color(0xFF2D4F7C),
+      shades: <({String label, Color color})>[
+        (label: 'Royal Blue', color: Color(0xFF2D4F7C)),
+        (label: 'Midnight', color: Color(0xFF1A2F52)),
+        (label: 'Peacock', color: Color(0xFF2C7A8C)),
+      ],
+      addInr: 44000,
+    ),
+    (
+      name: 'Pearl',
+      swatch: Color(0xFFECE4D6),
+      shades: <({String label, Color color})>[
+        (label: 'Ivory', color: Color(0xFFECE4D6)),
+        (label: 'Champagne', color: Color(0xFFE4D0AF)),
+        (label: 'Blush', color: Color(0xFFEAD4CF)),
+      ],
+      addInr: 22000,
+    ),
+    (
+      name: 'Diamond',
+      swatch: Color(0xFFF3F6FA),
+      shades: <({String label, Color color})>[
+        (label: 'Pure White', color: Color(0xFFF3F6FA)),
+        (label: 'Champagne Ice', color: Color(0xFFF2E8D5)),
+        (label: 'Warm Rose', color: Color(0xFFF4E4E2)),
+      ],
+      addInr: 58000,
+    ),
+  ];
+
+  static const List<String> stonePlacements = <String>[
+    'All Around',
+    'Center Only',
+    'Alternating',
+    'Halo Cluster',
+  ];
+
+  static const List<({String label, double scale, int addInr})> stoneSizes =
+      <({String label, double scale, int addInr})>[
+    (label: 'Petite', scale: 0.76, addInr: 0),
+    (label: 'Classic', scale: 1.0, addInr: 8000),
+    (label: 'Royal', scale: 1.24, addInr: 18000),
+    (label: 'Statement', scale: 1.46, addInr: 32000),
   ];
 
   static const List<String> patterns = <String>[

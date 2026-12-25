@@ -1198,4 +1198,121 @@ void main() {
     expect(updatedCanvas.metalColor, OrnivaTemplates.metals[2].swatch);
     expect(find.text('Silver (925)'), findsOneWidget);
   });
+
+  testWidgets(
+      'Gemstone customization supports all 5 gems, colour shades, placement and sizes live',
+      (WidgetTester tester) async {
+    final requiredStones = <String>[
+      'Ruby',
+      'Emerald',
+      'Sapphire',
+      'Pearl',
+      'Diamond',
+    ];
+    expect(
+      OrnivaTemplates.stones.map((s) => s.name).toList(),
+      equals(requiredStones),
+    );
+    expect(
+      OrnivaTemplates.stonePlacements,
+      equals(<String>['All Around', 'Center Only', 'Alternating', 'Halo Cluster']),
+    );
+    expect(
+      OrnivaTemplates.stoneSizes.map((s) => s.label).toList(),
+      equals(<String>['Petite', 'Classic', 'Royal', 'Statement']),
+    );
+
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: MainShellScreen(
+          preferences: OrnivaPreferences(),
+          isDarkMode: false,
+          onToggleTheme: () {},
+          initialIndex: 2,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Verify all 5 gemstone options are visible when scrolling to Gemstone section
+    await tester.scrollUntilVisible(
+      find.text('Emerald'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    for (final gem in requiredStones) {
+      expect(find.text(gem), findsOneWidget);
+    }
+
+    // Select Emerald -> pick Deep Forest shade
+    await tester.tap(find.text('Emerald'));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.scrollUntilVisible(
+      find.text('Deep Forest'),
+      160,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Deep Forest'));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    // Select placement: Halo Cluster
+    await tester.scrollUntilVisible(
+      find.text('Halo Cluster'),
+      160,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Halo Cluster'));
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.tap(find.text('Halo Cluster'));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    // Select size: Statement
+    await tester.scrollUntilVisible(
+      find.text('Statement'),
+      160,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Statement'));
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.tap(find.text('Statement'));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    final mainCanvas = tester.widget<OrnivaDesignCanvas>(
+      find.byType(OrnivaDesignCanvas).first,
+    );
+    expect(
+      mainCanvas.stoneColor,
+      OrnivaTemplates.stones[1].shades[1].color,
+    );
+    expect(mainCanvas.stonePlacement, 'Halo Cluster');
+    expect(mainCanvas.stoneScale, OrnivaTemplates.stoneSizes[3].scale);
+    expect(find.text('Emerald • Statement'), findsOneWidget);
+
+    // Switch to Diamond -> Warm Rose shade updates canvas immediately
+    await tester.ensureVisible(find.text('Diamond'));
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.tap(find.text('Diamond'));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.ensureVisible(find.text('Warm Rose'));
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.tap(find.text('Warm Rose'));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    final updatedCanvas = tester.widget<OrnivaDesignCanvas>(
+      find.byType(OrnivaDesignCanvas).first,
+    );
+    expect(
+      updatedCanvas.stoneColor,
+      OrnivaTemplates.stones[4].shades[2].color,
+    );
+    expect(updatedCanvas.stonePlacement, 'Halo Cluster');
+    expect(updatedCanvas.stoneScale, OrnivaTemplates.stoneSizes[3].scale);
+  });
 }

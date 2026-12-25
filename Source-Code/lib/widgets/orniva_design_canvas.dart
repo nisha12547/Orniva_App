@@ -26,6 +26,8 @@ class OrnivaDesignCanvas extends StatelessWidget {
     this.metalHighlight,
     this.metalShadow,
     required this.stoneColor,
+    this.stonePlacement = 'All Around',
+    this.stoneScale = 1.0,
     required this.accentDrops,
     required this.dropCount,
     required this.ornateness,
@@ -43,6 +45,8 @@ class OrnivaDesignCanvas extends StatelessWidget {
   final Color? metalHighlight;
   final Color? metalShadow;
   final Color stoneColor;
+  final String stonePlacement;
+  final double stoneScale;
   final bool accentDrops;
   final int dropCount;
   final double ornateness; // 0.6 .. 1.35
@@ -138,6 +142,8 @@ class OrnivaDesignCanvas extends StatelessWidget {
                   customHighlight: metalHighlight,
                   customShadow: metalShadow,
                   stoneColor: stoneColor,
+                  stonePlacement: stonePlacement,
+                  stoneScale: stoneScale,
                   accentDrops: accentDrops,
                   dropCount: dropCount,
                   ornateness: compact ? ornateness * 0.72 : ornateness,
@@ -240,6 +246,8 @@ class _JewelleryPainter extends CustomPainter {
     this.customHighlight,
     this.customShadow,
     required this.stoneColor,
+    required this.stonePlacement,
+    required this.stoneScale,
     required this.accentDrops,
     required this.dropCount,
     required this.ornateness,
@@ -253,6 +261,8 @@ class _JewelleryPainter extends CustomPainter {
   final Color? customHighlight;
   final Color? customShadow;
   final Color stoneColor;
+  final String stonePlacement;
+  final double stoneScale;
   final bool accentDrops;
   final int dropCount;
   final double ornateness;
@@ -289,7 +299,9 @@ class _JewelleryPainter extends CustomPainter {
     return p;
   }
 
-  void _drawGem(Canvas canvas, Offset center, double radius, {bool square = false}) {
+  void _drawGem(Canvas canvas, Offset center, double baseRadius,
+      {bool square = false, bool isCenter = false}) {
+    final radius = baseRadius * stoneScale;
     final gemPaint = Paint()
       ..shader = RadialGradient(
         center: const Alignment(-0.3, -0.3),
@@ -305,6 +317,16 @@ class _JewelleryPainter extends CustomPainter {
       ..color = _metalHighlight
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6;
+
+    if (isCenter && stonePlacement == 'Halo Cluster') {
+      const haloDots = 8;
+      for (int i = 0; i < haloDots; i++) {
+        final a = (i / haloDots) * math.pi * 2;
+        final hx = center.dx + math.cos(a) * (radius + 5.2);
+        final hy = center.dy + math.sin(a) * (radius + 5.2);
+        _drawPearl(canvas, Offset(hx, hy), math.max(2.2, radius * 0.24));
+      }
+    }
 
     if (square || pattern == 'Geometric') {
       final path = Path()
@@ -390,15 +412,23 @@ class _JewelleryPainter extends CustomPainter {
       final angle = math.pi * (0.16 + t * 0.68);
       final px = arcRect.center.dx + math.cos(angle) * radiusX;
       final py = arcRect.center.dy + math.sin(angle) * radiusY;
-      _drawGem(
-        canvas,
-        Offset(px, py),
-        (5.4 + (i == stones ~/ 2 ? 2.4 : 0)) * ornateness,
-        square: pattern == 'Geometric' || templateIndex == 0,
-      );
+      final isMid = i == stones ~/ 2;
+      if (stonePlacement == 'Center Only' && !isMid) {
+        // Leave pure metal band with small bead accent
+      } else if (stonePlacement == 'Alternating' && i.isOdd) {
+        _drawPearl(canvas, Offset(px, py), 4.2 * ornateness * stoneScale);
+      } else {
+        _drawGem(
+          canvas,
+          Offset(px, py),
+          (5.4 + (isMid ? 2.4 : 0)) * ornateness,
+          square: pattern == 'Geometric' || templateIndex == 0,
+          isCenter: isMid,
+        );
+      }
 
       if (accentDrops && i < dropCount) {
-        final dropY = py + 14 * ornateness + (i == stones ~/ 2 ? 5 : 0);
+        final dropY = py + 14 * ornateness + (isMid ? 5 : 0);
         canvas.drawLine(
           Offset(px, py + 6),
           Offset(px, dropY - 4),
@@ -421,8 +451,9 @@ class _JewelleryPainter extends CustomPainter {
     _drawGem(
       canvas,
       pendantCenter,
-      (templateIndex == 1 ? 15.0 : 12.0) * ornateness,
+      (templateIndex == 1 ? 14.0 : 11.5) * ornateness,
       square: pattern == 'Peacock' || templateIndex == 0,
+      isCenter: true,
     );
   }
 
@@ -433,7 +464,17 @@ class _JewelleryPainter extends CustomPainter {
       final topY = c.dy - size.height * 0.28;
 
       // Top floral stud
-      _drawGem(canvas, Offset(x, topY), 9.5 * ornateness);
+      if (stonePlacement == 'Center Only') {
+        canvas.drawCircle(
+          Offset(x, topY),
+          6.2 * ornateness,
+          Paint()..color = _metalHighlight,
+        );
+      } else if (stonePlacement == 'Alternating') {
+        _drawPearl(canvas, Offset(x, topY), 7.8 * ornateness * stoneScale);
+      } else {
+        _drawGem(canvas, Offset(x, topY), 9.5 * ornateness);
+      }
 
       if (templateIndex == 1) {
         // Chandbali crescent
@@ -449,7 +490,7 @@ class _JewelleryPainter extends CustomPainter {
           false,
           _metalStroke(9 * ornateness, bounds),
         );
-        _drawGem(canvas, Offset(x, c.dy + 6), 7.5 * ornateness);
+        _drawGem(canvas, Offset(x, c.dy + 6), 7.5 * ornateness, isCenter: true);
       } else {
         // Bell Jhumka dome
         final dome = Path()
@@ -471,7 +512,7 @@ class _JewelleryPainter extends CustomPainter {
             ).createShader(bounds),
         );
         canvas.drawPath(dome, _metalStroke(1.8, bounds));
-        _drawGem(canvas, Offset(x, c.dy + 4), 6.2 * ornateness);
+        _drawGem(canvas, Offset(x, c.dy + 4), 6.2 * ornateness, isCenter: true);
       }
 
       if (accentDrops) {
@@ -518,8 +559,9 @@ class _JewelleryPainter extends CustomPainter {
     _drawGem(
       canvas,
       crown,
-      (templateIndex == 0 ? 19 : 16) * ornateness,
+      (templateIndex == 0 ? 17 : 15) * ornateness,
       square: templateIndex == 0 || pattern == 'Geometric',
+      isCenter: true,
     );
   }
 
@@ -541,8 +583,19 @@ class _JewelleryPainter extends CustomPainter {
         final a = (i / gems) * math.pi * 2;
         final gx = rect.center.dx + math.cos(a) * rx;
         final gy = rect.center.dy + math.sin(a) * ry;
-        if (i.isEven) {
-          _drawGem(canvas, Offset(gx, gy), 4.6 * ornateness);
+        final isTop = i == (gems * 3 ~/ 4);
+        if (stonePlacement == 'Center Only' && !isTop) {
+          continue;
+        }
+        if (stonePlacement == 'Alternating' && i.isOdd) {
+          _drawPearl(canvas, Offset(gx, gy), 3.8 * ornateness * stoneScale);
+        } else if (i.isEven || isTop || stonePlacement == 'All Around') {
+          _drawGem(
+            canvas,
+            Offset(gx, gy),
+            4.4 * ornateness,
+            isCenter: isTop,
+          );
         } else if (accentDrops) {
           _drawPearl(canvas, Offset(gx, gy), 3.6 * ornateness);
         }
@@ -561,7 +614,14 @@ class _JewelleryPainter extends CustomPainter {
       final t = i / (charms - 1);
       final x = c.dx + (t - 0.5) * size.width * 0.72;
       final y = (c.dy - 8) + (1 - (2 * t - 1) * (2 * t - 1)) * 28 * ornateness;
-      _drawGem(canvas, Offset(x, y), 4.4 * ornateness);
+      final isMid = i == charms ~/ 2;
+      if (stonePlacement == 'Center Only' && !isMid) {
+        // Pure metal drape around focal stone
+      } else if (stonePlacement == 'Alternating' && i.isOdd) {
+        _drawPearl(canvas, Offset(x, y), 3.8 * ornateness * stoneScale);
+      } else {
+        _drawGem(canvas, Offset(x, y), 4.2 * ornateness, isCenter: isMid);
+      }
       if (accentDrops) {
         _drawPearl(canvas, Offset(x, y + 14 * ornateness), 4.0 * ornateness);
       }
@@ -576,6 +636,8 @@ class _JewelleryPainter extends CustomPainter {
       old.customHighlight != customHighlight ||
       old.customShadow != customShadow ||
       old.stoneColor != stoneColor ||
+      old.stonePlacement != stonePlacement ||
+      old.stoneScale != stoneScale ||
       old.accentDrops != accentDrops ||
       old.dropCount != dropCount ||
       old.ornateness != ornateness ||

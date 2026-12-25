@@ -37,6 +37,9 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
       OrnivaTemplates.forType(_currentType).first;
   int _selectedMetal = 0;
   int _selectedStone = 0;
+  int _selectedStoneShade = 0;
+  int _selectedStonePlacement = 0;
+  int _selectedStoneSize = 1; // Classic
   int _selectedPattern = 0;
   int _selectedFinish = 0;
   bool _accentDrops = true;
@@ -59,6 +62,7 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
     };
     final raw = (OrnivaTemplates.metals[_selectedMetal].baseInr +
             OrnivaTemplates.stones[_selectedStone].addInr +
+            OrnivaTemplates.stoneSizes[_selectedStoneSize].addInr +
             (_accentDrops ? _dropCount * 1800 : 0)) *
         typeMultiplier *
         _ornateness;
@@ -72,6 +76,7 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
       _activeTemplate = tpl;
       _selectedMetal = tpl.metalIndex;
       _selectedStone = tpl.stoneIndex;
+      _selectedStoneShade = 0;
       _selectedPattern = tpl.patternIndex;
       _selectedFinish = tpl.finishIndex;
       _accentDrops = tpl.accentDrops;
@@ -111,6 +116,11 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
       _activeTemplate = pool[_random.nextInt(pool.length)];
       _selectedMetal = _random.nextInt(OrnivaTemplates.metals.length);
       _selectedStone = _random.nextInt(OrnivaTemplates.stones.length);
+      _selectedStoneShade =
+          _random.nextInt(OrnivaTemplates.stones[_selectedStone].shades.length);
+      _selectedStonePlacement =
+          _random.nextInt(OrnivaTemplates.stonePlacements.length);
+      _selectedStoneSize = _random.nextInt(OrnivaTemplates.stoneSizes.length);
       _selectedPattern = _random.nextInt(OrnivaTemplates.patterns.length);
       _selectedFinish = _random.nextInt(OrnivaTemplates.finishes.length);
       _accentDrops = _random.nextBool();
@@ -158,6 +168,11 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
     final ext = context.ornivaColors;
     final metal = OrnivaTemplates.metals[_selectedMetal];
     final stone = OrnivaTemplates.stones[_selectedStone];
+    final activeShade =
+        stone.shades[_selectedStoneShade.clamp(0, stone.shades.length - 1)];
+    final activePlacement =
+        OrnivaTemplates.stonePlacements[_selectedStonePlacement];
+    final activeSize = OrnivaTemplates.stoneSizes[_selectedStoneSize];
     final displayTitle = _nameController.text.trim().isNotEmpty
         ? _nameController.text.trim()
         : '${metal.name} ${_activeTemplate.name}';
@@ -218,7 +233,9 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
               metalColor: metal.swatch,
               metalHighlight: metal.highlight,
               metalShadow: metal.shadow,
-              stoneColor: stone.swatch,
+              stoneColor: activeShade.color,
+              stonePlacement: activePlacement,
+              stoneScale: activeSize.scale,
               accentDrops: _accentDrops,
               dropCount: _dropCount,
               ornateness: _ornateness,
@@ -227,7 +244,7 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
               backdrop: _backdrop,
               title: displayTitle,
               subtitle:
-                  '${metal.purity} ${metal.name} • ${stone.name} • ${OrnivaTemplates.finishes[_selectedFinish]}',
+                  '${metal.purity} ${metal.name} • ${stone.name} (${activeSize.label}) • $activePlacement',
             ),
             const SizedBox(height: OrnivaSpacing.sm),
 
@@ -490,10 +507,23 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             ),
             const SizedBox(height: OrnivaSpacing.xl),
 
-            // 5. Gemstone & Pattern
-            Text(
-              '04 • GEMSTONE',
-              style: OrnivaTypography.overline(color: ext.goldText),
+            // 5. Gemstone Customization (Ruby, Emerald, Sapphire, Pearl, Diamond)
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    '04 • GEMSTONE CUSTOMIZATION',
+                    style: OrnivaTypography.overline(color: ext.goldText),
+                  ),
+                ),
+                Text(
+                  '${stone.name} • ${activeSize.label}',
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: ext.goldText,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: OrnivaSpacing.sm),
             Wrap(
@@ -505,7 +535,10 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                   final item = OrnivaTemplates.stones[index];
                   final active = index == _selectedStone;
                   return OrnivaScaleTap(
-                    onTap: () => setState(() => _selectedStone = index),
+                    onTap: () => setState(() {
+                      _selectedStone = index;
+                      _selectedStoneShade = 0;
+                    }),
                     child: AnimatedContainer(
                       duration: OrnivaMotion.quick,
                       padding: const EdgeInsets.symmetric(
@@ -526,14 +559,14 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
                           Container(
-                            width: 12,
-                            height: 12,
+                            width: 13,
+                            height: 13,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: item.swatch,
                               border: Border.all(
-                                color: Colors.black12,
-                                width: 0.6,
+                                color: Colors.black26,
+                                width: 0.7,
                               ),
                             ),
                           ),
@@ -552,6 +585,98 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                   );
                 },
               ),
+            ),
+            const SizedBox(height: OrnivaSpacing.md),
+
+            // Gemstone colour shade selector
+            Text(
+              'GEM COLOUR SHADE',
+              style: OrnivaTypography.hallmark(color: ext.mutedText),
+            ),
+            const SizedBox(height: OrnivaSpacing.xs + 2),
+            Wrap(
+              spacing: OrnivaSpacing.sm,
+              runSpacing: OrnivaSpacing.sm,
+              children: List<Widget>.generate(
+                stone.shades.length,
+                (idx) {
+                  final shade = stone.shades[idx];
+                  final active = idx == _selectedStoneShade;
+                  return OrnivaScaleTap(
+                    onTap: () => setState(() => _selectedStoneShade = idx),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: active ? ext.goldTint : ext.cardSurface,
+                        borderRadius: OrnivaRadius.chip,
+                        border: Border.all(
+                          color: active ? ext.goldAccent : ext.hairlineBorder,
+                          width: active
+                              ? OrnivaBorder.medium
+                              : OrnivaBorder.hairline,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Container(
+                            width: 11,
+                            height: 11,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: shade.color,
+                              border: Border.all(
+                                color: Colors.black26,
+                                width: 0.6,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            shade.label,
+                            style: context.textTheme.labelSmall?.copyWith(
+                              color: active
+                                  ? ext.goldText
+                                  : context.colorScheme.onSurface,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: OrnivaSpacing.md),
+
+            // Gemstone placement selector
+            Text(
+              'PLACEMENT',
+              style: OrnivaTypography.hallmark(color: ext.mutedText),
+            ),
+            const SizedBox(height: OrnivaSpacing.xs + 2),
+            OrnivaChipGroup(
+              items: OrnivaTemplates.stonePlacements,
+              selectedIndex: _selectedStonePlacement,
+              onSelected: (idx) =>
+                  setState(() => _selectedStonePlacement = idx),
+            ),
+            const SizedBox(height: OrnivaSpacing.md),
+
+            // Supported gemstone sizes selector
+            Text(
+              'GEMSTONE SIZE',
+              style: OrnivaTypography.hallmark(color: ext.mutedText),
+            ),
+            const SizedBox(height: OrnivaSpacing.xs + 2),
+            OrnivaChipGroup(
+              items: OrnivaTemplates.stoneSizes.map((s) => s.label).toList(),
+              selectedIndex: _selectedStoneSize,
+              onSelected: (idx) => setState(() => _selectedStoneSize = idx),
             ),
             const SizedBox(height: OrnivaSpacing.xl),
 
