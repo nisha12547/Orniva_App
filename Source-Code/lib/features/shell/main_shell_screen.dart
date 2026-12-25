@@ -4,6 +4,7 @@ import '../../core/design_system.dart';
 import '../../core/storage/orniva_preferences.dart';
 import '../../models/jewellery_item.dart';
 import '../../models/personal_collection.dart';
+import '../../models/user_profile.dart';
 import '../../widgets/orniva_collection_picker_sheet.dart';
 import '../catalogue/jewellery_detail_screen.dart';
 import '../categories/category_collection_screen.dart';
@@ -49,6 +50,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
   Set<String> _savedIds = <String>{'maharani-haar'};
   List<PersonalCollection> _collections =
       PersonalCollection.starterCollections;
+  List<CreatedDesign> _createdDesigns = const <CreatedDesign>[];
+  OrnivaUserPreferences _userPreferences = const OrnivaUserPreferences();
+  QuizAchievements _quizAchievements = const QuizAchievements();
+  String? _profilePhotoBase64;
   List<String> _recentlyViewedIds = <String>[
     'noor-polki-pendant',
     'rajwada-choker',
@@ -71,6 +76,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
     final recent = await widget.preferences.getRecentlyViewedIds();
     final favourites = await widget.preferences.getFavouriteIds();
     final collections = await widget.preferences.getPersonalCollections();
+    final photo = await widget.preferences.getProfilePhotoBase64();
+    final userPrefs = await widget.preferences.getUserPreferences();
+    final designs = await widget.preferences.getCreatedDesigns();
+    final quiz = await widget.preferences.getQuizAchievements();
     if (!mounted) return;
     setState(() {
       _patronName = name;
@@ -83,7 +92,39 @@ class _MainShellScreenState extends State<MainShellScreen> {
       if (collections != null) {
         _collections = collections;
       }
+      _profilePhotoBase64 = photo;
+      _userPreferences = userPrefs;
+      _createdDesigns = designs;
+      _quizAchievements = quiz;
     });
+  }
+
+  void _updateProfilePhoto(String? base64Data) {
+    setState(() => _profilePhotoBase64 = base64Data);
+    widget.preferences.setProfilePhotoBase64(base64Data);
+  }
+
+  void _updateUserPreferences(OrnivaUserPreferences next) {
+    setState(() => _userPreferences = next);
+    widget.preferences.setUserPreferences(next);
+  }
+
+  void _saveCreatedDesign(CreatedDesign design) {
+    final updated = <CreatedDesign>[design, ..._createdDesigns];
+    setState(() => _createdDesigns = updated);
+    widget.preferences.setCreatedDesigns(updated);
+  }
+
+  void _deleteCreatedDesign(String id) {
+    final updated = _createdDesigns.where((d) => d.id != id).toList();
+    setState(() => _createdDesigns = updated);
+    widget.preferences.setCreatedDesigns(updated);
+  }
+
+  Future<void> _recordQuizCompleted(int score) async {
+    final updated = await widget.preferences.recordQuizResult(score);
+    if (!mounted) return;
+    setState(() => _quizAchievements = updated);
   }
 
   void _saveCollections(List<PersonalCollection> next) {
@@ -334,7 +375,9 @@ class _MainShellScreenState extends State<MainShellScreen> {
             externalQuery: _exploreExternalQuery,
             filterRequestId: _exploreFilterRequestId,
           ),
-          const DesignStudioTab(),
+          DesignStudioTab(
+            onSaveDesign: _saveCreatedDesign,
+          ),
           SavedTab(
             savedIds: _savedIds,
             collections: _collections,
@@ -354,8 +397,20 @@ class _MainShellScreenState extends State<MainShellScreen> {
             isDarkMode: widget.isDarkMode,
             onToggleTheme: widget.onToggleTheme,
             savedCount: _savedIds.length,
+            collectionsCount: _collections.length,
+            createdDesigns: _createdDesigns,
+            quizAchievements: _quizAchievements,
+            userPreferences: _userPreferences,
             viewedCount: _recentlyViewedIds.length,
             patronName: _patronName,
+            profilePhotoBase64: _profilePhotoBase64,
+            onUpdateName: _updatePatronName,
+            onUpdatePhoto: _updateProfilePhoto,
+            onUpdateUserPreferences: _updateUserPreferences,
+            onDeleteDesign: _deleteCreatedDesign,
+            onQuizCompleted: _recordQuizCompleted,
+            onOpenSaved: () => _selectTab(3),
+            onOpenStudio: () => _selectTab(2),
             onOpenHistory: _openRecentlyViewedHistory,
             onOpenRegional: _openRegionalExplorer,
             onOpenComparison: () => _openComparison(),

@@ -1,11 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system.dart';
+import '../../models/user_profile.dart';
 
 /// Design Studio tab — bespoke atelier configurator preserving the user's
 /// silhouette, metal tone, and gemstone selections across tab switches.
 class DesignStudioTab extends StatefulWidget {
-  const DesignStudioTab({super.key});
+  const DesignStudioTab({
+    super.key,
+    this.onSaveDesign,
+  });
+
+  final ValueChanged<CreatedDesign>? onSaveDesign;
 
   @override
   State<DesignStudioTab> createState() => _DesignStudioTabState();
@@ -42,13 +48,22 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
 
   void _saveConcept() {
     final silhouette = _silhouettes[_selectedSilhouette];
-    final metal = _metals[_selectedMetal].name;
+    final metal = _metals[_selectedMetal];
     final stone = _stones[_selectedStone].name;
+    final design = CreatedDesign(
+      id: 'dsn_${DateTime.now().microsecondsSinceEpoch}',
+      silhouette: silhouette,
+      metalName: metal.name,
+      purity: metal.purity,
+      stoneName: stone,
+      createdAtIso: DateTime.now().toIso8601String(),
+    );
+    widget.onSaveDesign?.call(design);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('Saved concept: $metal $silhouette with $stone'),
+          content: Text('Saved concept: ${metal.name} $silhouette with $stone'),
           duration: const Duration(seconds: 2),
         ),
       );

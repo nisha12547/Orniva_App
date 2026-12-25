@@ -945,4 +945,74 @@ void main() {
     expect(await prefs.getRecentlyViewedIds(), isEmpty);
     expect(find.text('No Recently Viewed Items'), findsOneWidget);
   });
+
+  testWidgets(
+      'User profile supports name edit, photo options, preferences, designs & quiz achievements',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'orniva_patron_name': 'Meera',
+      'orniva_quiz_completed_count': 1,
+      'orniva_quiz_best_score': 4,
+    });
+    final prefs = OrnivaPreferences();
+
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: MainShellScreen(
+          preferences: prefs,
+          isDarkMode: false,
+          onToggleTheme: () {},
+          initialIndex: 4,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Profile name & live stat cards
+    expect(find.text('Meera'), findsOneWidget);
+    expect(find.text('Favourites'), findsOneWidget);
+    expect(find.text('Collections'), findsOneWidget);
+    expect(find.text('Created Designs'), findsOneWidget);
+    expect(find.text('4/5'), findsOneWidget);
+    expect(find.text('GOLD CONNOISSEUR'), findsOneWidget);
+
+    // Edit Name saves locally
+    await tester.tap(find.byTooltip('Edit name'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.enterText(find.byType(TextField), 'Kavya');
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('Kavya'), findsOneWidget);
+    expect(await prefs.getPatronName(), 'Kavya');
+
+    // Open profile photo picker options sheet
+    await tester.tap(find.text('CHANGE PHOTO'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Choose from Gallery'), findsOneWidget);
+    expect(find.text('Take a Photograph'), findsOneWidget);
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    // Customize preference saves locally
+    final tamilNaduPref = find.text('Tamil Nadu');
+    await tester.scrollUntilVisible(
+      tamilNaduPref,
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(tamilNaduPref);
+    await tester.pump(const Duration(milliseconds: 250));
+    final savedPrefs = await prefs.getUserPreferences();
+    expect(savedPrefs.preferredRegion, 'Tamil Nadu');
+  });
 }

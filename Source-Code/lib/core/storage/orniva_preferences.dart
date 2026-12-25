@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/personal_collection.dart';
+import '../../models/user_profile.dart';
 
 /// Local, offline-first persistence for **ORNIVA** app preferences.
 ///
@@ -17,6 +18,11 @@ class OrnivaPreferences {
   static const String _recentSearchesKey = 'orniva_recent_searches';
   static const String _favouritesKey = 'orniva_favourite_ids';
   static const String _collectionsKey = 'orniva_personal_collections';
+  static const String _profilePhotoKey = 'orniva_profile_photo_base64';
+  static const String _userPrefsKey = 'orniva_user_preferences';
+  static const String _createdDesignsKey = 'orniva_created_designs';
+  static const String _quizBestScoreKey = 'orniva_quiz_best_score';
+  static const String _quizCompletedCountKey = 'orniva_quiz_completed_count';
 
   SharedPreferences? _prefs;
 
@@ -112,5 +118,85 @@ class OrnivaPreferences {
     final prefs = await _instance();
     final encoded = jsonEncode(collections.map((c) => c.toJson()).toList());
     await prefs.setString(_collectionsKey, encoded);
+  }
+
+  /// Returns the base64-encoded user profile photograph, if selected.
+  Future<String?> getProfilePhotoBase64() async {
+    final prefs = await _instance();
+    return prefs.getString(_profilePhotoKey);
+  }
+
+  /// Persists or clears the base64-encoded user profile photograph locally.
+  Future<void> setProfilePhotoBase64(String? base64Data) async {
+    final prefs = await _instance();
+    if (base64Data == null || base64Data.isEmpty) {
+      await prefs.remove(_profilePhotoKey);
+    } else {
+      await prefs.setString(_profilePhotoKey, base64Data);
+    }
+  }
+
+  /// Loads customized jewellery style, region & metal preferences.
+  Future<OrnivaUserPreferences> getUserPreferences() async {
+    final prefs = await _instance();
+    final raw = prefs.getString(_userPrefsKey);
+    if (raw == null) return const OrnivaUserPreferences();
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return OrnivaUserPreferences.fromJson(decoded);
+      }
+    } catch (_) {}
+    return const OrnivaUserPreferences();
+  }
+
+  /// Saves customized jewellery preferences locally.
+  Future<void> setUserPreferences(OrnivaUserPreferences value) async {
+    final prefs = await _instance();
+    await prefs.setString(_userPrefsKey, jsonEncode(value.toJson()));
+  }
+
+  /// Loads all custom designs saved from Design Studio.
+  Future<List<CreatedDesign>> getCreatedDesigns() async {
+    final prefs = await _instance();
+    final raw = prefs.getString(_createdDesignsKey);
+    if (raw == null) return const <CreatedDesign>[];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const <CreatedDesign>[];
+      return decoded
+          .whereType<Map<String, dynamic>>()
+          .map(CreatedDesign.fromJson)
+          .toList();
+    } catch (_) {
+      return const <CreatedDesign>[];
+    }
+  }
+
+  /// Saves custom Design Studio concepts locally.
+  Future<void> setCreatedDesigns(List<CreatedDesign> designs) async {
+    final prefs = await _instance();
+    final encoded = jsonEncode(designs.map((d) => d.toJson()).toList());
+    await prefs.setString(_createdDesignsKey, encoded);
+  }
+
+  /// Loads locally stored heritage quiz achievements.
+  Future<QuizAchievements> getQuizAchievements() async {
+    final prefs = await _instance();
+    return QuizAchievements(
+      quizzesCompleted: prefs.getInt(_quizCompletedCountKey) ?? 0,
+      bestScore: prefs.getInt(_quizBestScoreKey) ?? 0,
+    );
+  }
+
+  /// Records a completed heritage quiz score locally.
+  Future<QuizAchievements> recordQuizResult(int score) async {
+    final prefs = await _instance();
+    final completed = (prefs.getInt(_quizCompletedCountKey) ?? 0) + 1;
+    final previousBest = prefs.getInt(_quizBestScoreKey) ?? 0;
+    final best = score > previousBest ? score : previousBest;
+    await prefs.setInt(_quizCompletedCountKey, completed);
+    await prefs.setInt(_quizBestScoreKey, best);
+    return QuizAchievements(quizzesCompleted: completed, bestScore: best);
   }
 }
