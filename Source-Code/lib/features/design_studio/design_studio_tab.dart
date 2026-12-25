@@ -216,6 +216,8 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
               jewelleryType: _currentType,
               templateIndex: _activeTemplate.variantIndex,
               metalColor: metal.swatch,
+              metalHighlight: metal.highlight,
+              metalShadow: metal.shadow,
               stoneColor: stone.swatch,
               accentDrops: _accentDrops,
               dropCount: _dropCount,
@@ -346,6 +348,10 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                               templateIndex: tpl.variantIndex,
                               metalColor:
                                   OrnivaTemplates.metals[tpl.metalIndex].swatch,
+                              metalHighlight: OrnivaTemplates
+                                  .metals[tpl.metalIndex].highlight,
+                              metalShadow:
+                                  OrnivaTemplates.metals[tpl.metalIndex].shadow,
                               stoneColor:
                                   OrnivaTemplates.stones[tpl.stoneIndex].swatch,
                               accentDrops: tpl.accentDrops,
@@ -387,81 +393,99 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             ),
             const SizedBox(height: OrnivaSpacing.xl),
 
-            // 4. Metal Tone
-            Text(
-              '03 • METAL TONE',
-              style: OrnivaTypography.overline(color: ext.goldText),
+            // 4. Metal Color Customization (Yellow, Rose, Silver, Antique, White Gold)
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    '03 • METAL COLOR',
+                    style: OrnivaTypography.overline(color: ext.goldText),
+                  ),
+                ),
+                Text(
+                  '${metal.name} (${metal.purity})',
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: ext.goldText,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: OrnivaSpacing.sm),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              child: Row(
-                children: List<Widget>.generate(
-                  OrnivaTemplates.metals.length,
-                  (index) {
-                    final item = OrnivaTemplates.metals[index];
-                    final active = index == _selectedMetal;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: OrnivaSpacing.sm),
-                      child: OrnivaScaleTap(
-                        onTap: () => setState(() => _selectedMetal = index),
-                        child: AnimatedContainer(
-                          duration: OrnivaMotion.quick,
-                          width: 82,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: OrnivaSpacing.md,
-                            horizontal: OrnivaSpacing.xs,
-                          ),
-                          decoration: BoxDecoration(
-                            color: active ? ext.goldTint : ext.cardSurface,
-                            borderRadius: OrnivaRadius.input,
-                            border: Border.all(
-                              color:
-                                  active ? ext.goldAccent : ext.hairlineBorder,
-                              width: active
-                                  ? OrnivaBorder.medium
-                                  : OrnivaBorder.hairline,
-                            ),
-                          ),
-                          child: Column(
-                            children: <Widget>[
-                              Container(
-                                width: 24,
-                                height: 24,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: item.swatch,
-                                  border: Border.all(
-                                    color: Colors.black12,
-                                    width: 0.7,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: OrnivaSpacing.xs),
-                              Text(
-                                item.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: context.textTheme.labelSmall?.copyWith(
-                                  color: context.colorScheme.onSurface,
-                                  letterSpacing: 0.1,
-                                  fontSize: 10,
-                                ),
-                              ),
-                              Text(
-                                item.purity,
-                                style: context.textTheme.bodySmall?.copyWith(
-                                  fontSize: 9.5,
-                                ),
-                              ),
-                            ],
-                          ),
+            Wrap(
+              spacing: OrnivaSpacing.sm,
+              runSpacing: OrnivaSpacing.sm,
+              children: List<Widget>.generate(
+                OrnivaTemplates.metals.length,
+                (index) {
+                  final item = OrnivaTemplates.metals[index];
+                  final active = index == _selectedMetal;
+                  return OrnivaScaleTap(
+                    onTap: () => setState(() => _selectedMetal = index),
+                    child: AnimatedContainer(
+                      duration: OrnivaMotion.quick,
+                      width: 102,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: OrnivaSpacing.sm + 2,
+                        horizontal: OrnivaSpacing.xs + 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: active ? ext.goldTint : ext.cardSurface,
+                        borderRadius: OrnivaRadius.input,
+                        border: Border.all(
+                          color: active ? ext.goldAccent : ext.hairlineBorder,
+                          width: active
+                              ? OrnivaBorder.medium
+                              : OrnivaBorder.hairline,
                         ),
                       ),
-                    );
-                  },
-                ),
+                      child: Column(
+                        children: <Widget>[
+                          Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: <Color>[
+                                  item.highlight,
+                                  item.swatch,
+                                  item.shadow,
+                                ],
+                              ),
+                              border: Border.all(
+                                color: active
+                                    ? ext.goldAccent
+                                    : Colors.black12,
+                                width: active ? 1.2 : 0.7,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: OrnivaSpacing.xs),
+                          Text(
+                            item.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: context.textTheme.labelSmall?.copyWith(
+                              color: context.colorScheme.onSurface,
+                              letterSpacing: 0.1,
+                              fontSize: 10,
+                            ),
+                          ),
+                          Text(
+                            item.purity,
+                            style: context.textTheme.bodySmall?.copyWith(
+                              fontSize: 9.2,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
             const SizedBox(height: OrnivaSpacing.xl),

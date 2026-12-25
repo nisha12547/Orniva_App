@@ -23,6 +23,8 @@ class OrnivaDesignCanvas extends StatelessWidget {
     required this.jewelleryType,
     required this.templateIndex,
     required this.metalColor,
+    this.metalHighlight,
+    this.metalShadow,
     required this.stoneColor,
     required this.accentDrops,
     required this.dropCount,
@@ -38,6 +40,8 @@ class OrnivaDesignCanvas extends StatelessWidget {
   final String jewelleryType;
   final int templateIndex;
   final Color metalColor;
+  final Color? metalHighlight;
+  final Color? metalShadow;
   final Color stoneColor;
   final bool accentDrops;
   final int dropCount;
@@ -131,6 +135,8 @@ class OrnivaDesignCanvas extends StatelessWidget {
                   jewelleryType: jewelleryType,
                   templateIndex: templateIndex,
                   metalColor: metalColor,
+                  customHighlight: metalHighlight,
+                  customShadow: metalShadow,
                   stoneColor: stoneColor,
                   accentDrops: accentDrops,
                   dropCount: dropCount,
@@ -231,6 +237,8 @@ class _JewelleryPainter extends CustomPainter {
     required this.jewelleryType,
     required this.templateIndex,
     required this.metalColor,
+    this.customHighlight,
+    this.customShadow,
     required this.stoneColor,
     required this.accentDrops,
     required this.dropCount,
@@ -242,6 +250,8 @@ class _JewelleryPainter extends CustomPainter {
   final String jewelleryType;
   final int templateIndex;
   final Color metalColor;
+  final Color? customHighlight;
+  final Color? customShadow;
   final Color stoneColor;
   final bool accentDrops;
   final int dropCount;
@@ -250,10 +260,10 @@ class _JewelleryPainter extends CustomPainter {
   final String pattern;
 
   Color get _metalHighlight =>
-      Color.lerp(metalColor, const Color(0xFFFFF8E8), 0.42)!;
+      customHighlight ?? Color.lerp(metalColor, const Color(0xFFFFF8E8), 0.42)!;
 
   Color get _metalShadow =>
-      Color.lerp(metalColor, const Color(0xFF2B1C10), 0.46)!;
+      customShadow ?? Color.lerp(metalColor, const Color(0xFF2B1C10), 0.46)!;
 
   Paint _metalStroke(double width, Rect bounds) {
     final p = Paint()
@@ -559,5 +569,16 @@ class _JewelleryPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _JewelleryPainter old) => true;
+  bool shouldRepaint(covariant _JewelleryPainter old) =>
+      old.jewelleryType != jewelleryType ||
+      old.templateIndex != templateIndex ||
+      old.metalColor != metalColor ||
+      old.customHighlight != customHighlight ||
+      old.customShadow != customShadow ||
+      old.stoneColor != stoneColor ||
+      old.accentDrops != accentDrops ||
+      old.dropCount != dropCount ||
+      old.ornateness != ornateness ||
+      old.finish != finish ||
+      old.pattern != pattern;
 }

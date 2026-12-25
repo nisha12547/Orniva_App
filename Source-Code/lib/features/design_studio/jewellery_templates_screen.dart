@@ -162,6 +162,8 @@ class _TemplateCard extends StatelessWidget {
                   jewelleryType: template.jewelleryType,
                   templateIndex: template.variantIndex,
                   metalColor: metal.swatch,
+                  metalHighlight: metal.highlight,
+                  metalShadow: metal.shadow,
                   stoneColor: stone.swatch,
                   accentDrops: template.accentDrops,
                   dropCount: template.dropCount,

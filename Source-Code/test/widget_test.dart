@@ -1065,6 +1065,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
 
     // Switch backdrop to Blueprint
+    await tester.ensureVisible(find.text('BLUEPRINT'));
+    await tester.pump(const Duration(milliseconds: 150));
     await tester.tap(find.text('BLUEPRINT'));
     await tester.pump(const Duration(milliseconds: 200));
 
@@ -1137,5 +1139,63 @@ void main() {
 
     expect(find.text('SEED FRINGE'), findsOneWidget);
     expect(find.textContaining('Loaded "Pearl Satlada"'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Metal color customization supports all 5 metals and updates live canvas immediately',
+      (WidgetTester tester) async {
+    final requiredMetals = <String>[
+      'Yellow Gold',
+      'Rose Gold',
+      'Silver',
+      'Antique Gold',
+      'White Gold',
+    ];
+    expect(
+      OrnivaTemplates.metals.map((m) => m.name).toList(),
+      equals(requiredMetals),
+    );
+
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: MainShellScreen(
+          preferences: OrnivaPreferences(),
+          isDarkMode: false,
+          onToggleTheme: () {},
+          initialIndex: 2,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Tap 'White Gold' and verify canvas metalColor updates immediately
+    await tester.ensureVisible(find.text('White Gold'));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.text('White Gold'));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    final mainCanvas = tester.widget<OrnivaDesignCanvas>(
+      find.byType(OrnivaDesignCanvas).first,
+    );
+    expect(mainCanvas.metalColor, OrnivaTemplates.metals[4].swatch);
+    expect(find.text('White Gold (18K)'), findsOneWidget);
+
+    // Tap 'Silver' and verify immediate canvas update
+    await tester.ensureVisible(find.text('Silver'));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.text('Silver'));
+    await tester.pump(const Duration(milliseconds: 250));
+    final updatedCanvas = tester.widget<OrnivaDesignCanvas>(
+      find.byType(OrnivaDesignCanvas).first,
+    );
+    expect(updatedCanvas.metalColor, OrnivaTemplates.metals[2].swatch);
+    expect(find.text('Silver (925)'), findsOneWidget);
   });
 }

@@ -52,37 +52,61 @@ abstract final class OrnivaTemplates {
     'Anklets',
   ];
 
-  static const List<({String name, String purity, Color swatch, int baseInr})>
-      metals = <({String name, String purity, Color swatch, int baseInr})>[
-    (
-      name: 'Champagne',
-      purity: '22K',
-      swatch: OrnivaColors.champagneGold,
-      baseInr: 145000,
-    ),
+  static const List<
+      ({
+        String name,
+        String purity,
+        Color swatch,
+        Color highlight,
+        Color shadow,
+        int baseInr,
+      })> metals = <({
+    String name,
+    String purity,
+    Color swatch,
+    Color highlight,
+    Color shadow,
+    int baseInr,
+  })>[
     (
       name: 'Yellow Gold',
       purity: '22K',
       swatch: Color(0xFFD9AE48),
-      baseInr: 142000,
+      highlight: Color(0xFFFFF1B8),
+      shadow: Color(0xFF7C5A16),
+      baseInr: 145000,
     ),
     (
       name: 'Rose Gold',
       purity: '18K',
-      swatch: Color(0xFFC99B8A),
-      baseInr: 118000,
+      swatch: Color(0xFFC98C7E),
+      highlight: Color(0xFFF5D6CE),
+      shadow: Color(0xFF6E3F35),
+      baseInr: 122000,
     ),
     (
-      name: 'Antique',
+      name: 'Silver',
+      purity: '925',
+      swatch: Color(0xFFC4C9CE),
+      highlight: Color(0xFFF4F7FA),
+      shadow: Color(0xFF5D646B),
+      baseInr: 48000,
+    ),
+    (
+      name: 'Antique Gold',
       purity: '22K',
-      swatch: OrnivaColors.antiqueGold,
+      swatch: Color(0xFF9A7435),
+      highlight: Color(0xFFDFC07F),
+      shadow: Color(0xFF422E12),
       baseInr: 156000,
     ),
     (
-      name: 'Silver Wash',
-      purity: '925',
-      swatch: Color(0xFFC2BEB7),
-      baseInr: 48000,
+      name: 'White Gold',
+      purity: '18K',
+      swatch: Color(0xFFDFE3E8),
+      highlight: Color(0xFFFFFFFF),
+      shadow: Color(0xFF737A82),
+      baseInr: 138000,
     ),
   ];
 
