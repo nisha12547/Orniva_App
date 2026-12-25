@@ -14,7 +14,9 @@ import 'package:orniva/features/search/jewellery_search_screen.dart';
 import 'package:orniva/features/shell/main_shell_screen.dart';
 import 'package:orniva/models/jewellery_item.dart';
 import 'package:orniva/core/utils/orniva_design_exporter.dart';
+import 'package:orniva/features/guess_game/guess_jewellery_screen.dart';
 import 'package:orniva/features/quiz/jewellery_quiz_screen.dart';
+import 'package:orniva/models/guess_jewellery_game.dart';
 import 'package:orniva/models/jewellery_quiz.dart';
 import 'package:orniva/models/jewellery_template.dart';
 import 'package:orniva/models/user_profile.dart';
@@ -1783,5 +1785,104 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(returnedScore, 4);
+  });
+
+  testWidgets(
+      'Guess the Jewellery uses real photos, 4 options, 3 difficulties, feedback, progress and results page',
+      (WidgetTester tester) async {
+    expect(OrnivaGuessGameBank.all.length, 17);
+    for (final level in GuessDifficulty.values) {
+      final rounds = OrnivaGuessGameBank.forDifficulty(level);
+      expect(rounds.length, greaterThanOrEqualTo(5));
+      for (final r in rounds) {
+        expect(r.imageAsset.startsWith('assets/images/'), isTrue);
+        expect(r.options.length, 4);
+        expect(r.fact.trim(), isNotEmpty);
+      }
+    }
+
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: const GuessJewelleryScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // All 3 difficulty levels visible cleanly at 360x640
+    expect(find.text('Easy'), findsOneWidget);
+    expect(find.text('Medium'), findsOneWidget);
+    expect(find.text('Hard'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Select Hard (close-up zoom challenge) and start
+    await tester.ensureVisible(find.text('Hard'));
+    await tester.tap(find.text('Hard'));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.ensureVisible(find.text('START HARD GAME'));
+    await tester.tap(find.text('START HARD GAME'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final rounds = OrnivaGuessGameBank.forDifficulty(GuessDifficulty.hard);
+    expect(find.text('ROUND 1 OF 6'), findsOneWidget);
+    expect(find.text('SCORE 0'), findsOneWidget);
+    expect(find.text('CLOSE-UP CROP'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+    // Toggle hint pill cleanly
+    await tester.ensureVisible(find.text('SHOW HINT'));
+    await tester.tap(find.text('SHOW HINT'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text(rounds[0].hint), findsOneWidget);
+
+    // Answer Round 1 correctly -> instant feedback & score 1
+    await tester.ensureVisible(
+      find.text(rounds[0].options[rounds[0].correctIndex]),
+    );
+    await tester.tap(find.text(rounds[0].options[rounds[0].correctIndex]));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Correct! Great eye.'), findsOneWidget);
+    expect(find.text('SCORE 1'), findsOneWidget);
+    await tester.ensureVisible(find.text('NEXT PHOTO'));
+    await tester.tap(find.text('NEXT PHOTO'));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    // Answer Round 2 incorrectly -> instant feedback reveals correct answer
+    final wrongIdx = (rounds[1].correctIndex + 1) % 4;
+    await tester.ensureVisible(find.text(rounds[1].options[wrongIdx]));
+    await tester.tap(find.text(rounds[1].options[wrongIdx]));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.textContaining('Incorrect — It is '), findsOneWidget);
+    await tester.ensureVisible(find.text('NEXT PHOTO'));
+    await tester.tap(find.text('NEXT PHOTO'));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    // Complete remaining rounds correctly
+    for (int i = 2; i < rounds.length; i++) {
+      await tester.ensureVisible(
+        find.text(rounds[i].options[rounds[i].correctIndex]),
+      );
+      await tester.tap(find.text(rounds[i].options[rounds[i].correctIndex]));
+      await tester.pump(const Duration(milliseconds: 200));
+      final btn =
+          i == rounds.length - 1 ? 'VIEW FINAL RESULTS' : 'NEXT PHOTO';
+      await tester.ensureVisible(find.text(btn));
+      await tester.tap(find.text(btn));
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+
+    // Final results page
+    expect(find.text('5/6'), findsOneWidget);
+    expect(find.text('83%'), findsWidgets);
+    expect(find.text('Heritage Spotter'), findsOneWidget);
+    expect(find.text('Round Review'), findsOneWidget);
+    expect(find.text('PLAY AGAIN'), findsOneWidget);
+    expect(find.text('LEVELS'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

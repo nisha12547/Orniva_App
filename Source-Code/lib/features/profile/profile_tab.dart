@@ -9,6 +9,7 @@ import '../../core/design_system.dart';
 import '../../core/storage/orniva_preferences.dart';
 import '../../models/user_profile.dart';
 import '../design_system_showcase/design_system_showcase_screen.dart';
+import '../guess_game/guess_jewellery_screen.dart';
 import '../splash/splash_screen.dart';
 import 'heritage_quiz_sheet.dart';
 
@@ -224,6 +225,14 @@ class _ProfileTabState extends State<ProfileTab> {
           ),
         );
     }
+  }
+
+  void _launchGuessGame() {
+    Navigator.of(context).push(
+      ornivaSilkRoute<int>(
+        const GuessJewelleryScreen(),
+      ),
+    );
   }
 
   Future<void> _replayWelcomeFlow() async {
@@ -585,6 +594,12 @@ class _ProfileTabState extends State<ProfileTab> {
                         : 'Retake Heritage Quiz',
                     icon: OrnivaIcons.sparkle,
                     onPressed: _launchQuiz,
+                  ),
+                  const SizedBox(height: OrnivaSpacing.sm),
+                  OrnivaSecondaryButton(
+                    label: 'Play Guess the Jewellery',
+                    icon: Icons.photo_camera_outlined,
+                    onPressed: _launchGuessGame,
                   ),
                 ],
               ),
