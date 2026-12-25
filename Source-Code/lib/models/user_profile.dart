@@ -10,12 +10,22 @@ class CreatedDesign {
     required this.purity,
     required this.stoneName,
     required this.createdAtIso,
+    this.templateId = '',
     this.templateName = 'Signature',
+    this.enamelName = 'None',
+    this.stoneShadeLabel = '',
+    this.stonePlacement = 'All Around',
+    this.stoneSizeLabel = 'Classic',
     this.finish = 'High Polish',
     this.pattern = 'Floral',
     this.customName = '',
     this.estimatedPriceInr = 0,
     this.hasPearlDrops = true,
+    this.dropCount = 7,
+    this.filigreeTrim = false,
+    this.kundanBeads = true,
+    this.ornateness = 1.0,
+    this.backdropName = 'Velvet',
   });
 
   final String id;
@@ -24,12 +34,22 @@ class CreatedDesign {
   final String purity;
   final String stoneName;
   final String createdAtIso;
+  final String templateId;
   final String templateName;
+  final String enamelName;
+  final String stoneShadeLabel;
+  final String stonePlacement;
+  final String stoneSizeLabel;
   final String finish;
   final String pattern;
   final String customName;
   final int estimatedPriceInr;
   final bool hasPearlDrops;
+  final int dropCount;
+  final bool filigreeTrim;
+  final bool kundanBeads;
+  final double ornateness;
+  final String backdropName;
 
   String get title => customName.trim().isNotEmpty
       ? customName.trim()
@@ -42,28 +62,48 @@ class CreatedDesign {
         'purity': purity,
         'stoneName': stoneName,
         'createdAtIso': createdAtIso,
+        'templateId': templateId,
         'templateName': templateName,
+        'enamelName': enamelName,
+        'stoneShadeLabel': stoneShadeLabel,
+        'stonePlacement': stonePlacement,
+        'stoneSizeLabel': stoneSizeLabel,
         'finish': finish,
         'pattern': pattern,
         'customName': customName,
         'estimatedPriceInr': estimatedPriceInr,
         'hasPearlDrops': hasPearlDrops,
+        'dropCount': dropCount,
+        'filigreeTrim': filigreeTrim,
+        'kundanBeads': kundanBeads,
+        'ornateness': ornateness,
+        'backdropName': backdropName,
       };
 
   factory CreatedDesign.fromJson(Map<String, dynamic> json) {
     return CreatedDesign(
       id: json['id'] as String? ?? '',
       silhouette: json['silhouette'] as String? ?? 'Necklace',
-      metalName: json['metalName'] as String? ?? 'Champagne',
+      metalName: json['metalName'] as String? ?? 'Yellow Gold',
       purity: json['purity'] as String? ?? '22K',
-      stoneName: json['stoneName'] as String? ?? 'Uncut Polki',
+      stoneName: json['stoneName'] as String? ?? 'Ruby',
       createdAtIso: json['createdAtIso'] as String? ?? '',
+      templateId: json['templateId'] as String? ?? '',
       templateName: json['templateName'] as String? ?? 'Signature',
+      enamelName: json['enamelName'] as String? ?? 'None',
+      stoneShadeLabel: json['stoneShadeLabel'] as String? ?? '',
+      stonePlacement: json['stonePlacement'] as String? ?? 'All Around',
+      stoneSizeLabel: json['stoneSizeLabel'] as String? ?? 'Classic',
       finish: json['finish'] as String? ?? 'High Polish',
       pattern: json['pattern'] as String? ?? 'Floral',
       customName: json['customName'] as String? ?? '',
       estimatedPriceInr: json['estimatedPriceInr'] as int? ?? 0,
       hasPearlDrops: json['hasPearlDrops'] as bool? ?? true,
+      dropCount: json['dropCount'] as int? ?? 7,
+      filigreeTrim: json['filigreeTrim'] as bool? ?? false,
+      kundanBeads: json['kundanBeads'] as bool? ?? true,
+      ornateness: (json['ornateness'] as num?)?.toDouble() ?? 1.0,
+      backdropName: json['backdropName'] as String? ?? 'Velvet',
     );
   }
 }

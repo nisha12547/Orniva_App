@@ -13,7 +13,11 @@ import 'package:orniva/features/regional/regional_explorer_screen.dart';
 import 'package:orniva/features/search/jewellery_search_screen.dart';
 import 'package:orniva/features/shell/main_shell_screen.dart';
 import 'package:orniva/models/jewellery_item.dart';
+import 'package:orniva/core/utils/orniva_design_exporter.dart';
+import 'package:orniva/features/quiz/jewellery_quiz_screen.dart';
+import 'package:orniva/models/jewellery_quiz.dart';
 import 'package:orniva/models/jewellery_template.dart';
+import 'package:orniva/models/user_profile.dart';
 import 'package:orniva/models/regional_heritage.dart';
 import 'package:orniva/widgets/orniva_design_canvas.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1486,5 +1490,298 @@ void main() {
       'Peacock',
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'My Designs gallery saves, views, exports PNG, reopens to edit in place, and deletes locally',
+      (WidgetTester tester) async {
+    // 1. Verify full CreatedDesign round-trip + filename sanitization
+    const full = CreatedDesign(
+      id: 'dsn_test_1',
+      silhouette: 'Necklace',
+      metalName: 'Rose Gold',
+      purity: '18K',
+      stoneName: 'Emerald',
+      templateId: 'tpl-royal-choker',
+      templateName: 'Royal Choker',
+      enamelName: 'Peacock Teal',
+      stoneShadeLabel: 'Deep Forest',
+      stonePlacement: 'Halo Cluster',
+      stoneSizeLabel: 'Royal',
+      finish: 'Antique Patina',
+      pattern: 'Peacock',
+      customName: 'Ananya Bridal Haar',
+      estimatedPriceInr: 245000,
+      hasPearlDrops: true,
+      dropCount: 9,
+      filigreeTrim: true,
+      kundanBeads: true,
+      ornateness: 1.12,
+      backdropName: 'Blueprint',
+      createdAtIso: '2026-12-25T11:30:00Z',
+    );
+    final decoded = CreatedDesign.fromJson(full.toJson());
+    expect(decoded.templateId, 'tpl-royal-choker');
+    expect(decoded.enamelName, 'Peacock Teal');
+    expect(decoded.stoneShadeLabel, 'Deep Forest');
+    expect(decoded.stonePlacement, 'Halo Cluster');
+    expect(decoded.stoneSizeLabel, 'Royal');
+    expect(decoded.filigreeTrim, isTrue);
+    expect(decoded.dropCount, 9);
+    expect(decoded.backdropName, 'Blueprint');
+    expect(
+      OrnivaDesignExporter.buildFileName('Ananya Bridal Haar!'),
+      'orniva_ananya_bridal_haar.png',
+    );
+
+    // 2. Verify high-res PNG capture helper produces valid PNG bytes
+    final boundaryKey = GlobalKey();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 240,
+              height: 296,
+              child: RepaintBoundary(
+                key: boundaryKey,
+                child: const OrnivaDesignCanvas(
+                  jewelleryType: 'Necklace',
+                  templateIndex: 0,
+                  metalColor: Color(0xFFD9AE48),
+                  stoneColor: Color(0xFF2B6B4F),
+                  accentDrops: true,
+                  dropCount: 7,
+                  ornateness: 1.0,
+                  finish: 'High Polish',
+                  pattern: 'Peacock',
+                  backdrop: StudioBackdrop.velvet,
+                  title: 'Test Haar',
+                  subtitle: '22K Gold',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    final pngBytes = await tester.runAsync(
+      () => OrnivaDesignExporter.captureBoundaryAsPng(
+        boundaryKey,
+        pixelRatio: 2.0,
+      ),
+    );
+    expect(pngBytes, isNotNull);
+    expect(pngBytes!.length, greaterThan(100));
+    // PNG magic bytes: 89 50 4E 47
+    expect(pngBytes.sublist(0, 4), equals(<int>[0x89, 0x50, 0x4E, 0x47]));
+
+    // 3. Full My Designs gallery flow inside MainShellScreen
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final prefs = OrnivaPreferences();
+    await prefs.setCreatedDesigns(<CreatedDesign>[full]);
+
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: MainShellScreen(
+          preferences: prefs,
+          isDarkMode: false,
+          onToggleTheme: () {},
+          initialIndex: 2,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Open My Designs gallery from Design Studio
+    await tester.tap(find.textContaining('MY DESIGNS'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+
+    expect(find.text('My Designs'), findsOneWidget);
+    expect(find.text('Ananya Bridal Haar'), findsOneWidget);
+
+    // Tap card to open preview & export sheet
+    await tester.tap(find.text('Ananya Bridal Haar'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('EXPORT & SHARE PNG'), findsOneWidget);
+    expect(find.text('PEACOCK TEAL'), findsOneWidget);
+    expect(find.text('FILIGREE TRIM'), findsOneWidget);
+
+    // Reopen design in Design Studio for editing
+    await tester.tap(find.text('EDIT').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+
+    expect(
+      find.text('Editing saved design — Save updates it in My Designs.'),
+      findsOneWidget,
+    );
+    expect(find.text('Ananya Bridal Haar'), findsWidgets);
+
+    // Save updates existing design in place (no duplicate created)
+    await tester.scrollUntilVisible(
+      find.text('UPDATE SAVED DESIGN'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('UPDATE SAVED DESIGN'));
+    await tester.pump(const Duration(milliseconds: 300));
+    final afterUpdate = await prefs.getCreatedDesigns();
+    expect(afterUpdate.length, 1);
+    expect(afterUpdate.first.id, 'dsn_test_1');
+
+    // Reopen gallery and delete with confirmation
+    await tester.scrollUntilVisible(
+      find.textContaining('MY DESIGNS'),
+      -250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.textContaining('MY DESIGNS'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+
+    await tester.tap(find.byTooltip('Delete design'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('Delete Design?'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(await prefs.getCreatedDesigns(), isEmpty);
+    expect(find.text('No Saved Designs Yet'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'Jewellery Quiz supports 3 difficulties, 4 options, instant feedback, progress and results page',
+      (WidgetTester tester) async {
+    // 1. Validate bank structure across all difficulties & topics
+    expect(OrnivaQuizBank.all.length, 15);
+    for (final level in QuizDifficulty.values) {
+      final qs = OrnivaQuizBank.forDifficulty(level);
+      expect(qs.length, 5);
+      for (final q in qs) {
+        expect(q.options.length, 4);
+        expect(q.explanation.trim(), isNotEmpty);
+      }
+    }
+    final topics = OrnivaQuizBank.all.map((q) => q.topic).toSet();
+    expect(
+      topics,
+      containsAll(<String>[
+        'Traditional Jewellery',
+        'Materials',
+        'History',
+        'Regional Styles',
+      ]),
+    );
+
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    int? returnedScore;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () async {
+                  returnedScore = await Navigator.of(context).push<int>(
+                    MaterialPageRoute<int>(
+                      builder: (_) => const JewelleryQuizScreen(),
+                    ),
+                  );
+                },
+                child: const Text('OPEN QUIZ'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('OPEN QUIZ'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Difficulty picker renders all 3 levels cleanly at 360x640
+    expect(find.text('Beginner'), findsOneWidget);
+    expect(find.text('Intermediate'), findsOneWidget);
+    expect(find.text('Connoisseur'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Choose Intermediate & start
+    await tester.ensureVisible(find.text('Intermediate'));
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.tap(find.text('Intermediate'));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.ensureVisible(find.text('START INTERMEDIATE QUIZ'));
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.tap(find.text('START INTERMEDIATE QUIZ'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final questions = OrnivaQuizBank.forDifficulty(QuizDifficulty.intermediate);
+    expect(find.text('QUESTION 1 OF 5'), findsOneWidget);
+    expect(find.text('SCORE 0'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+    // Answer Q1 correctly -> instant feedback & score 1
+    await tester.tap(find.text(questions[0].options[questions[0].correctIndex]));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Correct! Well done.'), findsOneWidget);
+    expect(find.text('SCORE 1'), findsOneWidget);
+    await tester.ensureVisible(find.text('NEXT QUESTION'));
+    await tester.tap(find.text('NEXT QUESTION'));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    // Answer Q2 incorrectly -> instant feedback shows explanation
+    final wrongIdx = (questions[1].correctIndex + 1) % 4;
+    await tester.tap(find.text(questions[1].options[wrongIdx]));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.textContaining('Incorrect — Correct answer:'), findsOneWidget);
+    await tester.ensureVisible(find.text('NEXT QUESTION'));
+    await tester.tap(find.text('NEXT QUESTION'));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    // Answer Q3..Q5 correctly
+    for (int i = 2; i < questions.length; i++) {
+      await tester.tap(
+        find.text(questions[i].options[questions[i].correctIndex]),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      final btnLabel =
+          i == questions.length - 1 ? 'VIEW FINAL RESULTS' : 'NEXT QUESTION';
+      await tester.ensureVisible(find.text(btnLabel));
+      await tester.tap(find.text(btnLabel));
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+
+    // Final results page
+    expect(find.text('4/5'), findsOneWidget);
+    expect(find.text('80%'), findsWidgets);
+    expect(find.text('Gold Connoisseur'), findsOneWidget);
+    expect(find.text('Question Review'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Finish & return score to caller
+    await tester.ensureVisible(find.text('DONE & SAVE SCORE'));
+    await tester.tap(find.text('DONE & SAVE SCORE'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(returnedScore, 4);
   });
 }

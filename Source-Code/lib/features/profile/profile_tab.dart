@@ -39,6 +39,8 @@ class ProfileTab extends StatefulWidget {
     this.onQuizCompleted,
     this.onOpenSaved,
     this.onOpenStudio,
+    this.onOpenMyDesigns,
+    this.onEditDesign,
     this.onOpenHistory,
     this.onOpenRegional,
     this.onOpenComparison,
@@ -62,6 +64,8 @@ class ProfileTab extends StatefulWidget {
   final ValueChanged<int>? onQuizCompleted;
   final VoidCallback? onOpenSaved;
   final VoidCallback? onOpenStudio;
+  final VoidCallback? onOpenMyDesigns;
+  final ValueChanged<CreatedDesign>? onEditDesign;
   final VoidCallback? onOpenHistory;
   final VoidCallback? onOpenRegional;
   final VoidCallback? onOpenComparison;
@@ -512,7 +516,7 @@ class _ProfileTabState extends State<ProfileTab> {
                     icon: OrnivaIcons.sparkle,
                     value: '${widget.createdDesigns.length}',
                     label: 'Created Designs',
-                    onTap: widget.onOpenStudio,
+                    onTap: widget.onOpenMyDesigns ?? widget.onOpenStudio,
                   ),
                 ),
                 const SizedBox(width: OrnivaSpacing.md),
@@ -592,15 +596,21 @@ class _ProfileTabState extends State<ProfileTab> {
               OrnivaSectionHeader(
                 overline: 'Design Studio',
                 title: 'Created Designs',
-                actionLabel: 'New',
-                onAction: widget.onOpenStudio,
+                actionLabel: widget.onOpenMyDesigns != null
+                    ? 'My Designs'
+                    : 'New',
+                onAction: widget.onOpenMyDesigns ?? widget.onOpenStudio,
               ),
               const SizedBox(height: OrnivaSpacing.md),
               for (final design in widget.createdDesigns) ...<Widget>[
                 OrnivaInfoTile(
                   icon: OrnivaIcons.sparkle,
                   title: design.title,
-                  subtitle: '${design.purity} • ${design.stoneName}',
+                  subtitle:
+                      '${design.purity} • ${design.stoneName} • ${design.pattern}',
+                  onTap: widget.onEditDesign != null
+                      ? () => widget.onEditDesign!(design)
+                      : widget.onOpenMyDesigns,
                   trailing: widget.onDeleteDesign != null
                       ? OrnivaIconButton(
                           size: 30,

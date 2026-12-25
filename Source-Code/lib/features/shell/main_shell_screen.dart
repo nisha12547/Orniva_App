@@ -11,6 +11,7 @@ import '../categories/category_collection_screen.dart';
 import '../collections/personal_collection_detail_screen.dart';
 import '../comparison/jewellery_comparison_screen.dart';
 import '../design_studio/design_studio_tab.dart';
+import '../design_studio/my_designs_gallery_screen.dart';
 import '../explore/explore_tab.dart';
 import '../history/recently_viewed_screen.dart';
 import '../home/home_tab.dart';
@@ -65,6 +66,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
   String? _exploreExternalCategory;
   String? _exploreExternalQuery;
 
+  // Saved design reopen request forwarded from My Designs -> Design Studio.
+  CreatedDesign? _designToEdit;
+  int _designEditRequestId = 0;
+
   @override
   void initState() {
     super.initState();
@@ -110,9 +115,37 @@ class _MainShellScreenState extends State<MainShellScreen> {
   }
 
   void _saveCreatedDesign(CreatedDesign design) {
-    final updated = <CreatedDesign>[design, ..._createdDesigns];
+    final existingIdx = _createdDesigns.indexWhere((d) => d.id == design.id);
+    final updated = <CreatedDesign>[
+      design,
+      if (existingIdx >= 0)
+        ..._createdDesigns.where((d) => d.id != design.id)
+      else
+        ..._createdDesigns,
+    ];
     setState(() => _createdDesigns = updated);
     widget.preferences.setCreatedDesigns(updated);
+  }
+
+  void _reopenDesignForEdit(CreatedDesign design) {
+    setState(() {
+      _designToEdit = design;
+      _designEditRequestId++;
+      _currentIndex = 2;
+    });
+  }
+
+  void _openMyDesignsGallery() {
+    Navigator.of(context).push(
+      ornivaSilkRoute<void>(
+        MyDesignsGalleryScreen(
+          getDesigns: () => _createdDesigns,
+          onEditDesign: _reopenDesignForEdit,
+          onDeleteDesign: _deleteCreatedDesign,
+          onCreateNew: () => _selectTab(2),
+        ),
+      ),
+    );
   }
 
   void _deleteCreatedDesign(String id) {
@@ -377,6 +410,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
           ),
           DesignStudioTab(
             onSaveDesign: _saveCreatedDesign,
+            onOpenMyDesigns: _openMyDesignsGallery,
+            myDesignsCount: _createdDesigns.length,
+            designToEdit: _designToEdit,
+            editRequestId: _designEditRequestId,
           ),
           SavedTab(
             savedIds: _savedIds,
@@ -411,6 +448,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
             onQuizCompleted: _recordQuizCompleted,
             onOpenSaved: () => _selectTab(3),
             onOpenStudio: () => _selectTab(2),
+            onOpenMyDesigns: _openMyDesignsGallery,
+            onEditDesign: _reopenDesignForEdit,
             onOpenHistory: _openRecentlyViewedHistory,
             onOpenRegional: _openRegionalExplorer,
             onOpenComparison: () => _openComparison(),

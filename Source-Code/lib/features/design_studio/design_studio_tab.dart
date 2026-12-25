@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system.dart';
+import '../../core/utils/orniva_design_exporter.dart';
 import '../../models/jewellery_item.dart';
 import '../../models/jewellery_template.dart';
 import '../../models/user_profile.dart';
@@ -178,9 +179,17 @@ class DesignStudioTab extends StatefulWidget {
   const DesignStudioTab({
     super.key,
     this.onSaveDesign,
+    this.onOpenMyDesigns,
+    this.myDesignsCount = 0,
+    this.designToEdit,
+    this.editRequestId = 0,
   });
 
   final ValueChanged<CreatedDesign>? onSaveDesign;
+  final VoidCallback? onOpenMyDesigns;
+  final int myDesignsCount;
+  final CreatedDesign? designToEdit;
+  final int editRequestId;
 
   @override
   State<DesignStudioTab> createState() => _DesignStudioTabState();
@@ -189,6 +198,7 @@ class DesignStudioTab extends StatefulWidget {
 class _DesignStudioTabState extends State<DesignStudioTab> {
   static const int _maxHistory = 40;
 
+  final GlobalKey _canvasBoundaryKey = GlobalKey();
   final TextEditingController _nameController = TextEditingController();
   final math.Random _random = math.Random();
 
@@ -199,6 +209,76 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
   _EditorSnapshot? _dragStartSnapshot;
   final List<_EditorSnapshot> _undoStack = <_EditorSnapshot>[];
   final List<_EditorSnapshot> _redoStack = <_EditorSnapshot>[];
+  String? _editingDesignId;
+  bool _isExporting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.designToEdit != null) {
+      _loadSavedDesign(widget.designToEdit!, notify: false);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant DesignStudioTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.editRequestId != oldWidget.editRequestId &&
+        widget.designToEdit != null) {
+      _loadSavedDesign(widget.designToEdit!, notify: true);
+    }
+  }
+
+  void _loadSavedDesign(CreatedDesign design, {required bool notify}) {
+    final resolved = ResolvedDesignProps.fromDesign(design);
+    final loaded = _EditorSnapshot(
+      typeIndex: resolved.typeIndex,
+      template: resolved.template,
+      metalIndex: resolved.metalIndex,
+      enamelIndex: resolved.enamelIndex,
+      stoneIndex: resolved.stoneIndex,
+      stoneShadeIndex: resolved.stoneShadeIndex,
+      stonePlacementIndex: resolved.stonePlacementIndex,
+      stoneSizeIndex: resolved.stoneSizeIndex,
+      patternIndex: resolved.patternIndex,
+      finishIndex: resolved.finishIndex,
+      accentDrops: design.hasPearlDrops,
+      dropCount: design.dropCount,
+      filigreeTrim: design.filigreeTrim,
+      kundanBeads: design.kundanBeads,
+      ornateness: design.ornateness,
+      backdrop: resolved.backdrop,
+      customName: design.customName,
+    );
+    _editingDesignId = design.id;
+    _state = loaded;
+    _savedBaseline = loaded;
+    _undoStack.clear();
+    _redoStack.clear();
+    _syncNameController(loaded.customName);
+    if (notify) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _showToast('Opened "${design.title}" for editing');
+      });
+    }
+  }
+
+  void _startNewDesign() {
+    final fresh = _EditorSnapshot.fromTemplate(
+      OrnivaTemplates.forType(_currentType).first,
+      backdrop: _state.backdrop,
+    );
+    setState(() {
+      _editingDesignId = null;
+      _state = fresh;
+      _savedBaseline = fresh;
+      _undoStack.clear();
+      _redoStack.clear();
+    });
+    _syncNameController('');
+    _showToast('Started a fresh design canvas');
+  }
 
   String get _currentType => OrnivaTemplates.types[_state.typeIndex];
   List<JewelleryTemplate> get _currentTemplates =>
@@ -356,26 +436,75 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
 
   void _saveDesign() {
     final metal = OrnivaTemplates.metals[_state.metalIndex];
+    final enamel = OrnivaTemplates.enamelAccents[_state.enamelIndex];
     final stone = OrnivaTemplates.stones[_state.stoneIndex];
+    final shade =
+        stone.shades[_state.stoneShadeIndex.clamp(0, stone.shades.length - 1)];
+    final placement =
+        OrnivaTemplates.stonePlacements[_state.stonePlacementIndex];
+    final size = OrnivaTemplates.stoneSizes[_state.stoneSizeIndex];
+    final isUpdate = _editingDesignId != null;
     final design = CreatedDesign(
-      id: 'dsn_${DateTime.now().microsecondsSinceEpoch}',
+      id: _editingDesignId ?? 'dsn_${DateTime.now().microsecondsSinceEpoch}',
       silhouette: _currentType,
       metalName: metal.name,
       purity: metal.purity,
       stoneName: stone.name,
+      templateId: _state.template.id,
       templateName: _state.template.name,
+      enamelName: enamel.name,
+      stoneShadeLabel: shade.label,
+      stonePlacement: placement,
+      stoneSizeLabel: size.label,
       finish: OrnivaTemplates.finishes[_state.finishIndex],
       pattern: OrnivaTemplates.patterns[_state.patternIndex],
       customName: _state.customName.trim(),
       estimatedPriceInr: _estimatedPriceInr,
       hasPearlDrops: _state.accentDrops,
+      dropCount: _state.dropCount,
+      filigreeTrim: _state.filigreeTrim,
+      kundanBeads: _state.kundanBeads,
+      ornateness: _state.ornateness,
+      backdropName: _state.backdrop.label,
       createdAtIso: DateTime.now().toIso8601String(),
     );
     widget.onSaveDesign?.call(design);
     setState(() {
+      _editingDesignId = design.id;
       _savedBaseline = _state;
     });
-    _showToast('Saved "${design.title}" to your Profile');
+    _showToast(
+      isUpdate
+          ? 'Updated "${design.title}" in My Designs'
+          : 'Saved "${design.title}" to My Designs',
+    );
+  }
+
+  Future<void> _exportCurrentPng() async {
+    if (_isExporting) return;
+    setState(() => _isExporting = true);
+    final metal = OrnivaTemplates.metals[_state.metalIndex];
+    final stone = OrnivaTemplates.stones[_state.stoneIndex];
+    final activeSize = OrnivaTemplates.stoneSizes[_state.stoneSizeIndex];
+    final title = _state.customName.trim().isNotEmpty
+        ? _state.customName.trim()
+        : '${metal.name} ${_state.template.name}';
+    try {
+      await OrnivaDesignExporter.exportAndShare(
+        context: context,
+        boundaryKey: _canvasBoundaryKey,
+        title: title,
+        summary:
+            '${metal.purity} ${metal.name} • ${stone.name} (${activeSize.label}) • ${OrnivaTemplates.patterns[_state.patternIndex]} • ${OrnivaTemplates.finishes[_state.finishIndex]}',
+        estimatedPriceInr: _estimatedPriceInr,
+        pixelRatio: 3.0,
+      );
+      if (mounted) _showToast('Prepared high-res PNG for "$title"');
+    } catch (_) {
+      if (mounted) _showToast('Unable to export PNG on this device right now');
+    } finally {
+      if (mounted) setState(() => _isExporting = false);
+    }
   }
 
   void _showToast(String message) {
@@ -459,28 +588,69 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             ),
             const SizedBox(height: OrnivaSpacing.lg),
 
-            // 1. Live Interactive Drafting Canvas
-            OrnivaDesignCanvas(
-              jewelleryType: _currentType,
-              templateIndex: _state.template.variantIndex,
-              metalColor: metal.swatch,
-              metalHighlight: metal.highlight,
-              metalShadow: metal.shadow,
-              enamelColor: enamel.color,
-              stoneColor: activeShade.color,
-              stonePlacement: activePlacement,
-              stoneScale: activeSize.scale,
-              accentDrops: _state.accentDrops,
-              dropCount: _state.dropCount,
-              filigreeTrim: _state.filigreeTrim,
-              kundanBeads: _state.kundanBeads,
-              ornateness: _state.ornateness,
-              finish: OrnivaTemplates.finishes[_state.finishIndex],
-              pattern: OrnivaTemplates.patterns[_state.patternIndex],
-              backdrop: _state.backdrop,
-              title: displayTitle,
-              subtitle:
-                  '${metal.purity} ${metal.name} • ${stone.name} (${activeSize.label}) • ${OrnivaTemplates.patterns[_state.patternIndex]}',
+            if (_editingDesignId != null) ...<Widget>[
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: OrnivaSpacing.md),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: OrnivaSpacing.md,
+                  vertical: OrnivaSpacing.sm,
+                ),
+                decoration: BoxDecoration(
+                  color: ext.goldTint,
+                  borderRadius: OrnivaRadius.input,
+                  border: Border.all(
+                    color: ext.goldAccent.withValues(alpha: 0.5),
+                    width: OrnivaBorder.hairline,
+                  ),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Icon(Icons.edit_outlined, size: 15, color: ext.goldText),
+                    const SizedBox(width: OrnivaSpacing.xs + 2),
+                    Expanded(
+                      child: Text(
+                        'Editing saved design — Save updates it in My Designs.',
+                        style: context.textTheme.bodySmall?.copyWith(
+                          color: ext.goldText,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    OrnivaTextButton(
+                      label: 'New',
+                      onPressed: _startNewDesign,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+
+            // 1. Live Interactive Drafting Canvas (wrapped for 3x PNG export)
+            RepaintBoundary(
+              key: _canvasBoundaryKey,
+              child: OrnivaDesignCanvas(
+                jewelleryType: _currentType,
+                templateIndex: _state.template.variantIndex,
+                metalColor: metal.swatch,
+                metalHighlight: metal.highlight,
+                metalShadow: metal.shadow,
+                enamelColor: enamel.color,
+                stoneColor: activeShade.color,
+                stonePlacement: activePlacement,
+                stoneScale: activeSize.scale,
+                accentDrops: _state.accentDrops,
+                dropCount: _state.dropCount,
+                filigreeTrim: _state.filigreeTrim,
+                kundanBeads: _state.kundanBeads,
+                ornateness: _state.ornateness,
+                finish: OrnivaTemplates.finishes[_state.finishIndex],
+                pattern: OrnivaTemplates.patterns[_state.patternIndex],
+                backdrop: _state.backdrop,
+                title: displayTitle,
+                subtitle:
+                    '${metal.purity} ${metal.name} • ${stone.name} (${activeSize.label}) • ${OrnivaTemplates.patterns[_state.patternIndex]}',
+              ),
             ),
             const SizedBox(height: OrnivaSpacing.sm),
 
@@ -587,6 +757,32 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                 ),
               ],
             ),
+
+            // Quick My Designs Gallery & PNG Export row
+            if (widget.onOpenMyDesigns != null) ...<Widget>[
+              const SizedBox(height: OrnivaSpacing.sm),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: OrnivaSecondaryButton(
+                      label: widget.myDesignsCount > 0
+                          ? 'My Designs (${widget.myDesignsCount})'
+                          : 'My Designs',
+                      icon: Icons.collections_bookmark_outlined,
+                      onPressed: widget.onOpenMyDesigns,
+                    ),
+                  ),
+                  const SizedBox(width: OrnivaSpacing.sm),
+                  Expanded(
+                    child: OrnivaSecondaryButton(
+                      label: _isExporting ? 'Exporting…' : 'Export PNG',
+                      icon: Icons.share_outlined,
+                      onPressed: _isExporting ? null : _exportCurrentPng,
+                    ),
+                  ),
+                ],
+              ),
+            ],
 
             // Active editable vector layers bar
             const SizedBox(height: OrnivaSpacing.md),
@@ -1230,15 +1426,23 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                   ),
                   const SizedBox(height: OrnivaSpacing.lg),
                   OrnivaGoldButton(
-                    label: 'Save Design to Profile',
+                    label: _editingDesignId != null
+                        ? 'Update Saved Design'
+                        : 'Save Design to Profile',
                     icon: OrnivaIcons.sparkle,
                     onPressed: _saveDesign,
                   ),
                   const SizedBox(height: OrnivaSpacing.sm),
-                  OrnivaSecondaryButton(
-                    label: 'Cancel Changes',
-                    icon: Icons.close_rounded,
-                    onPressed: _hasUnsavedChanges ? _cancelChanges : null,
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: OrnivaSecondaryButton(
+                          label: 'Cancel Changes',
+                          icon: Icons.close_rounded,
+                          onPressed: _hasUnsavedChanges ? _cancelChanges : null,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
