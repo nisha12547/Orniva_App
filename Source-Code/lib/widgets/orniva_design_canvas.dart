@@ -1,0 +1,558 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../core/design_system.dart';
+
+/// Canvas backdrop mode in the **CREATE YOUR OWN JEWELLERY** workspace.
+enum StudioBackdrop {
+  velvet('Velvet'),
+  ivory('Ivory'),
+  blueprint('Blueprint');
+
+  const StudioBackdrop(this.label);
+  final String label;
+}
+
+/// Live vector **CustomPainter** canvas rendering editable Indian jewellery
+/// templates (`Necklace`, `Earrings`, `Rings`, `Bangles`, `Anklets`) with
+/// real-time metal tone, gemstone color, pearl drops, pattern, finish & scale.
+class OrnivaDesignCanvas extends StatelessWidget {
+  const OrnivaDesignCanvas({
+    super.key,
+    required this.jewelleryType,
+    required this.templateIndex,
+    required this.metalColor,
+    required this.stoneColor,
+    required this.accentDrops,
+    required this.dropCount,
+    required this.ornateness,
+    required this.finish,
+    required this.pattern,
+    required this.backdrop,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final String jewelleryType;
+  final int templateIndex;
+  final Color metalColor;
+  final Color stoneColor;
+  final bool accentDrops;
+  final int dropCount;
+  final double ornateness; // 0.6 .. 1.35
+  final String finish;
+  final String pattern;
+  final StudioBackdrop backdrop;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bgGradient, gridColor, titleColor, subColor) = switch (backdrop) {
+      StudioBackdrop.velvet => (
+          const RadialGradient(
+            center: Alignment(0, -0.15),
+            radius: 1.05,
+            colors: <Color>[
+              Color(0xFF3E2B1E),
+              Color(0xFF21160F),
+              Color(0xFF140D09),
+            ],
+          ),
+          OrnivaColors.champagneGold.withValues(alpha: 0.08),
+          OrnivaColors.pureIvory,
+          OrnivaColors.champagneLight,
+        ),
+      StudioBackdrop.ivory => (
+          const RadialGradient(
+            center: Alignment(0, -0.2),
+            radius: 1.1,
+            colors: <Color>[
+              Color(0xFFFFFDF9),
+              Color(0xFFF4ECDC),
+              Color(0xFFE7DAC2),
+            ],
+          ),
+          OrnivaColors.antiqueGold.withValues(alpha: 0.11),
+          OrnivaColors.espresso,
+          OrnivaColors.antiqueGold,
+        ),
+      StudioBackdrop.blueprint => (
+          const RadialGradient(
+            center: Alignment(0, -0.15),
+            radius: 1.1,
+            colors: <Color>[
+              Color(0xFF243342),
+              Color(0xFF1A2530),
+              Color(0xFF131B24),
+            ],
+          ),
+          const Color(0xFFBBD3E8).withValues(alpha: 0.13),
+          const Color(0xFFF3F7FA),
+          OrnivaColors.champagneLight,
+        ),
+    };
+
+    return Container(
+      height: 296,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: bgGradient,
+        borderRadius: OrnivaRadius.cardLarge,
+        border: Border.all(
+          color: OrnivaColors.champagneGold.withValues(alpha: 0.48),
+          width: OrnivaBorder.thin,
+        ),
+        boxShadow: OrnivaShadows.elevated(context),
+      ),
+      child: ClipRRect(
+        borderRadius: OrnivaRadius.cardLarge,
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            // Subtle atelier drafting grid
+            CustomPaint(
+              painter: _DraftingGridPainter(
+                color: gridColor,
+                showCrosshair: backdrop == StudioBackdrop.blueprint,
+              ),
+            ),
+
+            // Live jewellery ornament artwork
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 30, 24, 62),
+              child: CustomPaint(
+                painter: _JewelleryPainter(
+                  jewelleryType: jewelleryType,
+                  templateIndex: templateIndex,
+                  metalColor: metalColor,
+                  stoneColor: stoneColor,
+                  accentDrops: accentDrops,
+                  dropCount: dropCount,
+                  ornateness: ornateness,
+                  finish: finish,
+                  pattern: pattern,
+                ),
+              ),
+            ),
+
+            // Live engraved studio plaque at bottom
+            Positioned(
+              left: OrnivaSpacing.lg,
+              right: OrnivaSpacing.lg,
+              bottom: OrnivaSpacing.md,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Container(
+                    height: 0.7,
+                    width: 110,
+                    color: OrnivaColors.champagneGold.withValues(alpha: 0.55),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.headlineSmall?.copyWith(
+                      color: titleColor,
+                      fontSize: 18,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: OrnivaTypography.hallmark(color: subColor)
+                        .copyWith(fontSize: 8.8, letterSpacing: 1.4),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DraftingGridPainter extends CustomPainter {
+  _DraftingGridPainter({
+    required this.color,
+    required this.showCrosshair,
+  });
+
+  final Color color;
+  final bool showCrosshair;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = 0.6;
+    const step = 28.0;
+    for (double x = 0; x < size.width; x += step) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), p);
+    }
+    for (double y = 0; y < size.height; y += step) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
+    }
+    if (showCrosshair) {
+      final axis = Paint()
+        ..color = color.withValues(alpha: 0.35)
+        ..strokeWidth = 1.0;
+      canvas.drawLine(
+        Offset(size.width / 2, 0),
+        Offset(size.width / 2, size.height),
+        axis,
+      );
+      canvas.drawLine(
+        Offset(0, size.height * 0.44),
+        Offset(size.width, size.height * 0.44),
+        axis,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DraftingGridPainter old) =>
+      old.color != color || old.showCrosshair != showCrosshair;
+}
+
+class _JewelleryPainter extends CustomPainter {
+  _JewelleryPainter({
+    required this.jewelleryType,
+    required this.templateIndex,
+    required this.metalColor,
+    required this.stoneColor,
+    required this.accentDrops,
+    required this.dropCount,
+    required this.ornateness,
+    required this.finish,
+    required this.pattern,
+  });
+
+  final String jewelleryType;
+  final int templateIndex;
+  final Color metalColor;
+  final Color stoneColor;
+  final bool accentDrops;
+  final int dropCount;
+  final double ornateness;
+  final String finish;
+  final String pattern;
+
+  Color get _metalHighlight =>
+      Color.lerp(metalColor, const Color(0xFFFFF8E8), 0.42)!;
+
+  Color get _metalShadow =>
+      Color.lerp(metalColor, const Color(0xFF2B1C10), 0.46)!;
+
+  Paint _metalStroke(double width, Rect bounds) {
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    if (finish == 'Matte Brushed') {
+      p.color = Color.lerp(metalColor, _metalHighlight, 0.14)!;
+    } else if (finish == 'Antique Patina') {
+      p.shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: <Color>[_metalShadow, metalColor, _metalShadow],
+      ).createShader(bounds);
+    } else {
+      p.shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: <Color>[_metalHighlight, metalColor, _metalShadow, _metalHighlight],
+      ).createShader(bounds);
+    }
+    return p;
+  }
+
+  void _drawGem(Canvas canvas, Offset center, double radius, {bool square = false}) {
+    final gemPaint = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(-0.3, -0.3),
+        radius: 0.9,
+        colors: <Color>[
+          Color.lerp(stoneColor, Colors.white, 0.45)!,
+          stoneColor,
+          Color.lerp(stoneColor, Colors.black, 0.35)!,
+        ],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+
+    final bezel = Paint()
+      ..color = _metalHighlight
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+
+    if (square || pattern == 'Geometric') {
+      final path = Path()
+        ..moveTo(center.dx, center.dy - radius)
+        ..lineTo(center.dx + radius * 0.85, center.dy)
+        ..lineTo(center.dx, center.dy + radius)
+        ..lineTo(center.dx - radius * 0.85, center.dy)
+        ..close();
+      canvas.drawPath(path, gemPaint);
+      canvas.drawPath(path, bezel);
+    } else {
+      canvas.drawCircle(center, radius, gemPaint);
+      canvas.drawCircle(center, radius, bezel);
+    }
+
+    // Specular glint
+    canvas.drawCircle(
+      Offset(center.dx - radius * 0.28, center.dy - radius * 0.28),
+      math.max(1.2, radius * 0.22),
+      Paint()..color = Colors.white.withValues(alpha: 0.65),
+    );
+  }
+
+  void _drawPearl(Canvas canvas, Offset center, double radius) {
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-0.35, -0.35),
+          colors: <Color>[
+            Color(0xFFFFFFFF),
+            Color(0xFFF3ECE0),
+            Color(0xFFCBBBA4),
+          ],
+        ).createShader(Rect.fromCircle(center: center, radius: radius)),
+    );
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final bounds = Offset.zero & size;
+
+    switch (jewelleryType) {
+      case 'Necklace':
+        _paintNecklace(canvas, size, c, bounds);
+      case 'Earrings':
+        _paintEarrings(canvas, size, c, bounds);
+      case 'Rings':
+        _paintRing(canvas, size, c, bounds);
+      case 'Bangles':
+        _paintBangle(canvas, size, c, bounds);
+      case 'Anklets':
+        _paintAnklet(canvas, size, c, bounds);
+      default:
+        _paintNecklace(canvas, size, c, bounds);
+    }
+  }
+
+  void _paintNecklace(Canvas canvas, Size size, Offset c, Rect bounds) {
+    final radiusX = size.width * (0.34 + templateIndex * 0.035);
+    final radiusY = size.height * (0.38 + templateIndex * 0.04);
+    final strokeW = 9.0 * ornateness + (templateIndex == 2 ? 4 : 0);
+
+    final arcRect = Rect.fromCenter(
+      center: Offset(c.dx, c.dy - size.height * 0.14),
+      width: radiusX * 2,
+      height: radiusY * 2,
+    );
+
+    canvas.drawArc(
+      arcRect,
+      math.pi * 0.12,
+      math.pi * 0.76,
+      false,
+      _metalStroke(strokeW, bounds),
+    );
+
+    final stones = (5 + dropCount ~/ 2).clamp(5, 9);
+    for (int i = 0; i < stones; i++) {
+      final t = i / (stones - 1);
+      final angle = math.pi * (0.16 + t * 0.68);
+      final px = arcRect.center.dx + math.cos(angle) * radiusX;
+      final py = arcRect.center.dy + math.sin(angle) * radiusY;
+      _drawGem(
+        canvas,
+        Offset(px, py),
+        (5.4 + (i == stones ~/ 2 ? 2.4 : 0)) * ornateness,
+        square: pattern == 'Geometric' || templateIndex == 0,
+      );
+
+      if (accentDrops && i < dropCount) {
+        final dropY = py + 14 * ornateness + (i == stones ~/ 2 ? 5 : 0);
+        canvas.drawLine(
+          Offset(px, py + 6),
+          Offset(px, dropY - 4),
+          _metalStroke(1.2, bounds),
+        );
+        _drawPearl(canvas, Offset(px, dropY), 4.0 * ornateness);
+      }
+    }
+
+    // Center pendant
+    final pendantCenter = Offset(
+      arcRect.center.dx,
+      arcRect.center.dy + radiusY + 24 * ornateness,
+    );
+    canvas.drawLine(
+      Offset(pendantCenter.dx, arcRect.center.dy + radiusY + 4),
+      Offset(pendantCenter.dx, pendantCenter.dy - 10),
+      _metalStroke(2.6, bounds),
+    );
+    _drawGem(
+      canvas,
+      pendantCenter,
+      (templateIndex == 1 ? 15.0 : 12.0) * ornateness,
+      square: pattern == 'Peacock' || templateIndex == 0,
+    );
+  }
+
+  void _paintEarrings(Canvas canvas, Size size, Offset c, Rect bounds) {
+    final spacing = size.width * 0.23;
+    for (final side in <double>[-1, 1]) {
+      final x = c.dx + side * spacing;
+      final topY = c.dy - size.height * 0.28;
+
+      // Top floral stud
+      _drawGem(canvas, Offset(x, topY), 9.5 * ornateness);
+
+      if (templateIndex == 1) {
+        // Chandbali crescent
+        final crescentRect = Rect.fromCenter(
+          center: Offset(x, c.dy + 6),
+          width: 62 * ornateness,
+          height: 62 * ornateness,
+        );
+        canvas.drawArc(
+          crescentRect,
+          math.pi * 0.12,
+          math.pi * 0.76,
+          false,
+          _metalStroke(9 * ornateness, bounds),
+        );
+        _drawGem(canvas, Offset(x, c.dy + 6), 7.5 * ornateness);
+      } else {
+        // Bell Jhumka dome
+        final dome = Path()
+          ..moveTo(x - 28 * ornateness, c.dy + 22 * ornateness)
+          ..quadraticBezierTo(
+            x,
+            topY + 18 * ornateness,
+            x + 28 * ornateness,
+            c.dy + 22 * ornateness,
+          )
+          ..close();
+        canvas.drawPath(
+          dome,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: <Color>[_metalHighlight, metalColor, _metalShadow],
+            ).createShader(bounds),
+        );
+        canvas.drawPath(dome, _metalStroke(1.8, bounds));
+        _drawGem(canvas, Offset(x, c.dy + 4), 6.2 * ornateness);
+      }
+
+      if (accentDrops) {
+        final drops = math.max(3, (dropCount / 2).round()).clamp(3, 7);
+        for (int i = 0; i < drops; i++) {
+          final t = i / (drops - 1);
+          final dx = x + (t - 0.5) * 48 * ornateness;
+          _drawPearl(
+            canvas,
+            Offset(dx, c.dy + (templateIndex == 1 ? 42 : 31) * ornateness),
+            3.6 * ornateness,
+          );
+        }
+      }
+    }
+  }
+
+  void _paintRing(Canvas canvas, Size size, Offset c, Rect bounds) {
+    final ringRadius = math.min(size.width, size.height) * 0.28;
+    final bandCenter = Offset(c.dx, c.dy + 16);
+    canvas.drawCircle(
+      bandCenter,
+      ringRadius,
+      _metalStroke(11.0 * ornateness, bounds),
+    );
+
+    final crown = Offset(c.dx, bandCenter.dy - ringRadius - 2);
+    // Halo pearls
+    if (accentDrops) {
+      final haloCount = math.max(6, dropCount);
+      for (int i = 0; i < haloCount; i++) {
+        final a = (i / haloCount) * math.pi * 2;
+        _drawPearl(
+          canvas,
+          Offset(
+            crown.dx + math.cos(a) * 26 * ornateness,
+            crown.dy + math.sin(a) * 22 * ornateness,
+          ),
+          3.4 * ornateness,
+        );
+      }
+    }
+
+    _drawGem(
+      canvas,
+      crown,
+      (templateIndex == 0 ? 19 : 16) * ornateness,
+      square: templateIndex == 0 || pattern == 'Geometric',
+    );
+  }
+
+  void _paintBangle(Canvas canvas, Size size, Offset c, Rect bounds) {
+    final rx = math.min(size.width, size.height) * 0.34;
+    final ry = rx * 0.62;
+    final count = templateIndex == 1 ? 2 : 1;
+
+    for (int idx = 0; idx < count; idx++) {
+      final rect = Rect.fromCenter(
+        center: Offset(c.dx, c.dy + (idx - (count - 1) / 2) * 24),
+        width: rx * 2,
+        height: ry * 2,
+      );
+      canvas.drawOval(rect, _metalStroke(12.0 * ornateness, bounds));
+
+      final gems = math.max(4, dropCount).clamp(4, 10);
+      for (int i = 0; i < gems; i++) {
+        final a = (i / gems) * math.pi * 2;
+        final gx = rect.center.dx + math.cos(a) * rx;
+        final gy = rect.center.dy + math.sin(a) * ry;
+        if (i.isEven) {
+          _drawGem(canvas, Offset(gx, gy), 4.6 * ornateness);
+        } else if (accentDrops) {
+          _drawPearl(canvas, Offset(gx, gy), 3.6 * ornateness);
+        }
+      }
+    }
+  }
+
+  void _paintAnklet(Canvas canvas, Size size, Offset c, Rect bounds) {
+    final p = Path()
+      ..moveTo(c.dx - size.width * 0.38, c.dy - 8)
+      ..quadraticBezierTo(c.dx, c.dy + 48 * ornateness, c.dx + size.width * 0.38, c.dy - 8);
+    canvas.drawPath(p, _metalStroke(8.0 * ornateness, bounds));
+
+    final charms = math.max(5, dropCount).clamp(5, 11);
+    for (int i = 0; i < charms; i++) {
+      final t = i / (charms - 1);
+      final x = c.dx + (t - 0.5) * size.width * 0.72;
+      final y = (c.dy - 8) + (1 - (2 * t - 1) * (2 * t - 1)) * 28 * ornateness;
+      _drawGem(canvas, Offset(x, y), 4.4 * ornateness);
+      if (accentDrops) {
+        _drawPearl(canvas, Offset(x, y + 14 * ornateness), 4.0 * ornateness);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _JewelleryPainter old) => true;
+}

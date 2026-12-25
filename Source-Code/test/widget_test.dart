@@ -209,12 +209,12 @@ void main() {
     // Switch to Design Studio and choose 'Ruby'
     await tester.tap(find.text('Design Studio'));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Craft Your Own Piece'), findsOneWidget);
+    expect(find.text('Create Your Own Jewellery'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Ruby'));
     await tester.tap(find.text('Ruby'));
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('Accent Stone: Ruby'), findsOneWidget);
+    expect(find.textContaining('RUBY'), findsWidgets);
 
     // Switch to Saved tab
     await tester.tap(find.text('Saved'));
@@ -234,7 +234,7 @@ void main() {
     // Return to Design Studio -> gemstone state MUST be preserved
     await tester.tap(find.text('Design Studio'));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Accent Stone: Ruby'), findsOneWidget);
+    expect(find.textContaining('RUBY'), findsWidgets);
   });
 
   testWidgets('Home and bottom navigation render cleanly on 360x640 phone',
@@ -1014,5 +1014,79 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     final savedPrefs = await prefs.getUserPreferences();
     expect(savedPrefs.preferredRegion, 'Tamil Nadu');
+  });
+
+  testWidgets(
+      'CREATE YOUR OWN JEWELLERY supports all 5 types, templates and saving locally',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final prefs = OrnivaPreferences();
+
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: MainShellScreen(
+          preferences: prefs,
+          isDarkMode: false,
+          onToggleTheme: () {},
+          initialIndex: 2,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Create Your Own Jewellery'), findsOneWidget);
+    for (final type in <String>[
+      'Necklace',
+      'Earrings',
+      'Rings',
+      'Bangles',
+      'Anklets',
+    ]) {
+      expect(find.text(type), findsOneWidget);
+    }
+
+    // Switch to Earrings -> templates update to Bell Jhumka / Chandbali Drop
+    await tester.tap(find.text('Earrings'));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Bell Jhumka'), findsOneWidget);
+    expect(find.text('Chandbali Drop'), findsOneWidget);
+
+    await tester.tap(find.text('Chandbali Drop'));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    // Switch backdrop to Blueprint
+    await tester.tap(find.text('BLUEPRINT'));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // Enter custom title & save design locally to Profile
+    final nameField = find.byType(TextFormField);
+    await tester.scrollUntilVisible(
+      nameField,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.enterText(nameField, 'Priya Chandbalis');
+    await tester.pump(const Duration(milliseconds: 200));
+
+    final saveBtn = find.text('SAVE DESIGN TO PROFILE');
+    await tester.scrollUntilVisible(
+      saveBtn,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(saveBtn);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final savedDesigns = await prefs.getCreatedDesigns();
+    expect(savedDesigns, isNotEmpty);
+    expect(savedDesigns.first.title, 'Priya Chandbalis');
+    expect(savedDesigns.first.silhouette, 'Earrings');
+    expect(savedDesigns.first.templateName, 'Chandbali Drop');
   });
 }

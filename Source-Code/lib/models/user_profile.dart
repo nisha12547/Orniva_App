@@ -10,6 +10,12 @@ class CreatedDesign {
     required this.purity,
     required this.stoneName,
     required this.createdAtIso,
+    this.templateName = 'Signature',
+    this.finish = 'High Polish',
+    this.pattern = 'Floral',
+    this.customName = '',
+    this.estimatedPriceInr = 0,
+    this.hasPearlDrops = true,
   });
 
   final String id;
@@ -18,8 +24,16 @@ class CreatedDesign {
   final String purity;
   final String stoneName;
   final String createdAtIso;
+  final String templateName;
+  final String finish;
+  final String pattern;
+  final String customName;
+  final int estimatedPriceInr;
+  final bool hasPearlDrops;
 
-  String get title => '$metalName $silhouette';
+  String get title => customName.trim().isNotEmpty
+      ? customName.trim()
+      : '$metalName $templateName $silhouette';
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'id': id,
@@ -28,16 +42,28 @@ class CreatedDesign {
         'purity': purity,
         'stoneName': stoneName,
         'createdAtIso': createdAtIso,
+        'templateName': templateName,
+        'finish': finish,
+        'pattern': pattern,
+        'customName': customName,
+        'estimatedPriceInr': estimatedPriceInr,
+        'hasPearlDrops': hasPearlDrops,
       };
 
   factory CreatedDesign.fromJson(Map<String, dynamic> json) {
     return CreatedDesign(
       id: json['id'] as String? ?? '',
-      silhouette: json['silhouette'] as String? ?? 'Choker',
+      silhouette: json['silhouette'] as String? ?? 'Necklace',
       metalName: json['metalName'] as String? ?? 'Champagne',
       purity: json['purity'] as String? ?? '22K',
       stoneName: json['stoneName'] as String? ?? 'Uncut Polki',
       createdAtIso: json['createdAtIso'] as String? ?? '',
+      templateName: json['templateName'] as String? ?? 'Signature',
+      finish: json['finish'] as String? ?? 'High Polish',
+      pattern: json['pattern'] as String? ?? 'Floral',
+      customName: json['customName'] as String? ?? '',
+      estimatedPriceInr: json['estimatedPriceInr'] as int? ?? 0,
+      hasPearlDrops: json['hasPearlDrops'] as bool? ?? true,
     );
   }
 }
