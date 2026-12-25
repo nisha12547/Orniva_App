@@ -10,12 +10,170 @@ import '../../widgets/orniva_design_canvas.dart';
 import '../splash/splash_screen.dart';
 import 'jewellery_templates_screen.dart';
 
+/// Immutable snapshot of all editable fields in the Interactive Design Editor.
+///
+/// Used to power multi-step **Undo**, **Redo**, **Reset**, **Save**, and
+/// **Cancel** (discard unsaved edits back to the saved baseline).
+@immutable
+class _EditorSnapshot {
+  const _EditorSnapshot({
+    required this.typeIndex,
+    required this.template,
+    required this.metalIndex,
+    required this.enamelIndex,
+    required this.stoneIndex,
+    required this.stoneShadeIndex,
+    required this.stonePlacementIndex,
+    required this.stoneSizeIndex,
+    required this.patternIndex,
+    required this.finishIndex,
+    required this.accentDrops,
+    required this.dropCount,
+    required this.filigreeTrim,
+    required this.kundanBeads,
+    required this.ornateness,
+    required this.backdrop,
+    required this.customName,
+  });
+
+  final int typeIndex;
+  final JewelleryTemplate template;
+  final int metalIndex;
+  final int enamelIndex;
+  final int stoneIndex;
+  final int stoneShadeIndex;
+  final int stonePlacementIndex;
+  final int stoneSizeIndex;
+  final int patternIndex;
+  final int finishIndex;
+  final bool accentDrops;
+  final int dropCount;
+  final bool filigreeTrim;
+  final bool kundanBeads;
+  final double ornateness;
+  final StudioBackdrop backdrop;
+  final String customName;
+
+  factory _EditorSnapshot.fromTemplate(
+    JewelleryTemplate tpl, {
+    StudioBackdrop backdrop = StudioBackdrop.velvet,
+    String customName = '',
+  }) {
+    final typeIdx = OrnivaTemplates.types.indexOf(tpl.jewelleryType);
+    return _EditorSnapshot(
+      typeIndex: typeIdx >= 0 ? typeIdx : 0,
+      template: tpl,
+      metalIndex: tpl.metalIndex,
+      enamelIndex: 0,
+      stoneIndex: tpl.stoneIndex,
+      stoneShadeIndex: 0,
+      stonePlacementIndex: 0,
+      stoneSizeIndex: 1, // Classic
+      patternIndex: tpl.patternIndex,
+      finishIndex: tpl.finishIndex,
+      accentDrops: tpl.accentDrops,
+      dropCount: tpl.dropCount,
+      filigreeTrim: false,
+      kundanBeads: true,
+      ornateness: tpl.ornateness,
+      backdrop: backdrop,
+      customName: customName,
+    );
+  }
+
+  _EditorSnapshot copyWith({
+    int? typeIndex,
+    JewelleryTemplate? template,
+    int? metalIndex,
+    int? enamelIndex,
+    int? stoneIndex,
+    int? stoneShadeIndex,
+    int? stonePlacementIndex,
+    int? stoneSizeIndex,
+    int? patternIndex,
+    int? finishIndex,
+    bool? accentDrops,
+    int? dropCount,
+    bool? filigreeTrim,
+    bool? kundanBeads,
+    double? ornateness,
+    StudioBackdrop? backdrop,
+    String? customName,
+  }) {
+    return _EditorSnapshot(
+      typeIndex: typeIndex ?? this.typeIndex,
+      template: template ?? this.template,
+      metalIndex: metalIndex ?? this.metalIndex,
+      enamelIndex: enamelIndex ?? this.enamelIndex,
+      stoneIndex: stoneIndex ?? this.stoneIndex,
+      stoneShadeIndex: stoneShadeIndex ?? this.stoneShadeIndex,
+      stonePlacementIndex: stonePlacementIndex ?? this.stonePlacementIndex,
+      stoneSizeIndex: stoneSizeIndex ?? this.stoneSizeIndex,
+      patternIndex: patternIndex ?? this.patternIndex,
+      finishIndex: finishIndex ?? this.finishIndex,
+      accentDrops: accentDrops ?? this.accentDrops,
+      dropCount: dropCount ?? this.dropCount,
+      filigreeTrim: filigreeTrim ?? this.filigreeTrim,
+      kundanBeads: kundanBeads ?? this.kundanBeads,
+      ornateness: ornateness ?? this.ornateness,
+      backdrop: backdrop ?? this.backdrop,
+      customName: customName ?? this.customName,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is _EditorSnapshot &&
+        other.typeIndex == typeIndex &&
+        other.template.id == template.id &&
+        other.metalIndex == metalIndex &&
+        other.enamelIndex == enamelIndex &&
+        other.stoneIndex == stoneIndex &&
+        other.stoneShadeIndex == stoneShadeIndex &&
+        other.stonePlacementIndex == stonePlacementIndex &&
+        other.stoneSizeIndex == stoneSizeIndex &&
+        other.patternIndex == patternIndex &&
+        other.finishIndex == finishIndex &&
+        other.accentDrops == accentDrops &&
+        other.dropCount == dropCount &&
+        other.filigreeTrim == filigreeTrim &&
+        other.kundanBeads == kundanBeads &&
+        (other.ornateness - ornateness).abs() < 0.001 &&
+        other.backdrop == backdrop &&
+        other.customName == customName;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        typeIndex,
+        template.id,
+        metalIndex,
+        enamelIndex,
+        stoneIndex,
+        stoneShadeIndex,
+        stonePlacementIndex,
+        stoneSizeIndex,
+        patternIndex,
+        finishIndex,
+        accentDrops,
+        dropCount,
+        filigreeTrim,
+        kundanBeads,
+        (ornateness * 1000).round(),
+        backdrop,
+        customName,
+      );
+}
+
 /// Signature highlight feature of **ORNIVA**: **CREATE YOUR OWN JEWELLERY**.
 ///
-/// Interactive bespoke design workspace supporting **Necklace**, **Earrings**,
+/// Full interactive editing workspace supporting **Necklace**, **Earrings**,
 /// **Rings**, **Bangles**, and **Anklets**, **20 editable layered vector
-/// templates** (4 per type), live `CustomPainter` canvas preview, customizable
-/// layers, artisan estimate calculation, and local persistence to Profile.
+/// templates**, live metal/enamel colour customization, gemstones (shade,
+/// placement, size), decorative elements (pearl drops, filigree halo trim,
+/// kundan granulation beads), patterns, finishes, **Undo / Redo**, **Reset**,
+/// **Save**, and **Cancel**.
 class DesignStudioTab extends StatefulWidget {
   const DesignStudioTab({
     super.key,
@@ -29,27 +187,25 @@ class DesignStudioTab extends StatefulWidget {
 }
 
 class _DesignStudioTabState extends State<DesignStudioTab> {
+  static const int _maxHistory = 40;
+
   final TextEditingController _nameController = TextEditingController();
   final math.Random _random = math.Random();
 
-  int _selectedTypeIndex = 0;
-  late JewelleryTemplate _activeTemplate =
-      OrnivaTemplates.forType(_currentType).first;
-  int _selectedMetal = 0;
-  int _selectedStone = 0;
-  int _selectedStoneShade = 0;
-  int _selectedStonePlacement = 0;
-  int _selectedStoneSize = 1; // Classic
-  int _selectedPattern = 0;
-  int _selectedFinish = 0;
-  bool _accentDrops = true;
-  int _dropCount = 7;
-  double _ornateness = 1.0;
-  StudioBackdrop _backdrop = StudioBackdrop.velvet;
+  late _EditorSnapshot _state = _EditorSnapshot.fromTemplate(
+    OrnivaTemplates.forType(OrnivaTemplates.types.first).first,
+  );
+  late _EditorSnapshot _savedBaseline = _state;
+  _EditorSnapshot? _dragStartSnapshot;
+  final List<_EditorSnapshot> _undoStack = <_EditorSnapshot>[];
+  final List<_EditorSnapshot> _redoStack = <_EditorSnapshot>[];
 
-  String get _currentType => OrnivaTemplates.types[_selectedTypeIndex];
+  String get _currentType => OrnivaTemplates.types[_state.typeIndex];
   List<JewelleryTemplate> get _currentTemplates =>
       OrnivaTemplates.forType(_currentType);
+  bool get _hasUnsavedChanges => _state != _savedBaseline;
+  bool get _canUndo => _undoStack.isNotEmpty;
+  bool get _canRedo => _redoStack.isNotEmpty;
 
   int get _estimatedPriceInr {
     final typeMultiplier = switch (_currentType) {
@@ -60,35 +216,102 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
       'Anklets' => 0.65,
       _ => 1.0,
     };
-    final raw = (OrnivaTemplates.metals[_selectedMetal].baseInr +
-            OrnivaTemplates.stones[_selectedStone].addInr +
-            OrnivaTemplates.stoneSizes[_selectedStoneSize].addInr +
-            (_accentDrops ? _dropCount * 1800 : 0)) *
+    final raw = (OrnivaTemplates.metals[_state.metalIndex].baseInr +
+            OrnivaTemplates.enamelAccents[_state.enamelIndex].addInr +
+            OrnivaTemplates.stones[_state.stoneIndex].addInr +
+            OrnivaTemplates.stoneSizes[_state.stoneSizeIndex].addInr +
+            (_state.accentDrops ? _state.dropCount * 1800 : 0) +
+            (_state.filigreeTrim ? 8500 : 0) +
+            (_state.kundanBeads ? 4500 : 0)) *
         typeMultiplier *
-        _ornateness;
+        _state.ornateness;
     return (raw / 500).round() * 500;
   }
 
-  void _loadTemplate(JewelleryTemplate tpl) {
-    final typeIdx = OrnivaTemplates.types.indexOf(tpl.jewelleryType);
+  void _syncNameController(String value) {
+    if (_nameController.text != value) {
+      _nameController.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
+    }
+  }
+
+  void _pushUndo(_EditorSnapshot previous) {
+    _undoStack.add(previous);
+    if (_undoStack.length > _maxHistory) {
+      _undoStack.removeAt(0);
+    }
+    _redoStack.clear();
+  }
+
+  void _commit(_EditorSnapshot next) {
+    if (next == _state) return;
     setState(() {
-      if (typeIdx >= 0) _selectedTypeIndex = typeIdx;
-      _activeTemplate = tpl;
-      _selectedMetal = tpl.metalIndex;
-      _selectedStone = tpl.stoneIndex;
-      _selectedStoneShade = 0;
-      _selectedPattern = tpl.patternIndex;
-      _selectedFinish = tpl.finishIndex;
-      _accentDrops = tpl.accentDrops;
-      _dropCount = tpl.dropCount;
-      _ornateness = tpl.ornateness;
+      _pushUndo(_state);
+      _state = next;
     });
+    _syncNameController(next.customName);
+  }
+
+  void _undo() {
+    if (!_canUndo) return;
+    setState(() {
+      _redoStack.add(_state);
+      _state = _undoStack.removeLast();
+    });
+    _syncNameController(_state.customName);
+  }
+
+  void _redo() {
+    if (!_canRedo) return;
+    setState(() {
+      _undoStack.add(_state);
+      _state = _redoStack.removeLast();
+    });
+    _syncNameController(_state.customName);
+  }
+
+  void _resetToTemplate() {
+    final resetState = _EditorSnapshot.fromTemplate(
+      _state.template,
+      backdrop: _state.backdrop,
+    );
+    if (resetState == _state) {
+      _showToast('Already at default template settings');
+      return;
+    }
+    _commit(resetState);
+    _showToast('Reset "${_state.template.name}" to defaults');
+  }
+
+  void _cancelChanges() {
+    if (!_hasUnsavedChanges) {
+      _showToast('No unsaved changes to discard');
+      return;
+    }
+    final previous = _state;
+    setState(() {
+      _pushUndo(previous);
+      _state = _savedBaseline;
+    });
+    _syncNameController(_state.customName);
+    _showToast('Unsaved changes discarded');
+  }
+
+  void _loadTemplate(JewelleryTemplate tpl) {
+    _commit(
+      _EditorSnapshot.fromTemplate(
+        tpl,
+        backdrop: _state.backdrop,
+      ),
+    );
   }
 
   void _selectType(int index) {
-    if (index == _selectedTypeIndex) return;
-    _selectedTypeIndex = index;
-    _loadTemplate(OrnivaTemplates.forType(_currentType).first);
+    if (index == _state.typeIndex) return;
+    final nextType = OrnivaTemplates.types[index];
+    _loadTemplate(OrnivaTemplates.forType(nextType).first);
   }
 
   Future<void> _openTemplatesGallery() async {
@@ -99,59 +322,68 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
     );
     if (chosen != null && mounted) {
       _loadTemplate(chosen);
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text('Loaded "${chosen.name}" template into editor'),
-            duration: const Duration(seconds: 2),
-          ),
-        );
+      _showToast('Loaded "${chosen.name}" template into editor');
     }
   }
 
   void _randomize() {
     final pool = _currentTemplates;
-    setState(() {
-      _activeTemplate = pool[_random.nextInt(pool.length)];
-      _selectedMetal = _random.nextInt(OrnivaTemplates.metals.length);
-      _selectedStone = _random.nextInt(OrnivaTemplates.stones.length);
-      _selectedStoneShade =
-          _random.nextInt(OrnivaTemplates.stones[_selectedStone].shades.length);
-      _selectedStonePlacement =
-          _random.nextInt(OrnivaTemplates.stonePlacements.length);
-      _selectedStoneSize = _random.nextInt(OrnivaTemplates.stoneSizes.length);
-      _selectedPattern = _random.nextInt(OrnivaTemplates.patterns.length);
-      _selectedFinish = _random.nextInt(OrnivaTemplates.finishes.length);
-      _accentDrops = _random.nextBool();
-      _dropCount = 4 + _random.nextInt(8);
-      _ornateness = 0.8 + _random.nextDouble() * 0.42;
-    });
+    final stoneIdx = _random.nextInt(OrnivaTemplates.stones.length);
+    _commit(
+      _EditorSnapshot(
+        typeIndex: _state.typeIndex,
+        template: pool[_random.nextInt(pool.length)],
+        metalIndex: _random.nextInt(OrnivaTemplates.metals.length),
+        enamelIndex: _random.nextInt(OrnivaTemplates.enamelAccents.length),
+        stoneIndex: stoneIdx,
+        stoneShadeIndex:
+            _random.nextInt(OrnivaTemplates.stones[stoneIdx].shades.length),
+        stonePlacementIndex:
+            _random.nextInt(OrnivaTemplates.stonePlacements.length),
+        stoneSizeIndex: _random.nextInt(OrnivaTemplates.stoneSizes.length),
+        patternIndex: _random.nextInt(OrnivaTemplates.patterns.length),
+        finishIndex: _random.nextInt(OrnivaTemplates.finishes.length),
+        accentDrops: _random.nextBool(),
+        dropCount: 4 + _random.nextInt(8),
+        filigreeTrim: _random.nextBool(),
+        kundanBeads: _random.nextBool(),
+        ornateness: 0.8 + _random.nextDouble() * 0.42,
+        backdrop: _state.backdrop,
+        customName: _state.customName,
+      ),
+    );
   }
 
   void _saveDesign() {
-    final metal = OrnivaTemplates.metals[_selectedMetal];
-    final stone = OrnivaTemplates.stones[_selectedStone];
+    final metal = OrnivaTemplates.metals[_state.metalIndex];
+    final stone = OrnivaTemplates.stones[_state.stoneIndex];
     final design = CreatedDesign(
       id: 'dsn_${DateTime.now().microsecondsSinceEpoch}',
       silhouette: _currentType,
       metalName: metal.name,
       purity: metal.purity,
       stoneName: stone.name,
-      templateName: _activeTemplate.name,
-      finish: OrnivaTemplates.finishes[_selectedFinish],
-      pattern: OrnivaTemplates.patterns[_selectedPattern],
-      customName: _nameController.text.trim(),
+      templateName: _state.template.name,
+      finish: OrnivaTemplates.finishes[_state.finishIndex],
+      pattern: OrnivaTemplates.patterns[_state.patternIndex],
+      customName: _state.customName.trim(),
       estimatedPriceInr: _estimatedPriceInr,
-      hasPearlDrops: _accentDrops,
+      hasPearlDrops: _state.accentDrops,
       createdAtIso: DateTime.now().toIso8601String(),
     );
     widget.onSaveDesign?.call(design);
+    setState(() {
+      _savedBaseline = _state;
+    });
+    _showToast('Saved "${design.title}" to your Profile');
+  }
+
+  void _showToast(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('Saved "${design.title}" to your Profile'),
+          content: Text(message),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -166,16 +398,17 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
   @override
   Widget build(BuildContext context) {
     final ext = context.ornivaColors;
-    final metal = OrnivaTemplates.metals[_selectedMetal];
-    final stone = OrnivaTemplates.stones[_selectedStone];
+    final metal = OrnivaTemplates.metals[_state.metalIndex];
+    final enamel = OrnivaTemplates.enamelAccents[_state.enamelIndex];
+    final stone = OrnivaTemplates.stones[_state.stoneIndex];
     final activeShade =
-        stone.shades[_selectedStoneShade.clamp(0, stone.shades.length - 1)];
+        stone.shades[_state.stoneShadeIndex.clamp(0, stone.shades.length - 1)];
     final activePlacement =
-        OrnivaTemplates.stonePlacements[_selectedStonePlacement];
-    final activeSize = OrnivaTemplates.stoneSizes[_selectedStoneSize];
-    final displayTitle = _nameController.text.trim().isNotEmpty
-        ? _nameController.text.trim()
-        : '${metal.name} ${_activeTemplate.name}';
+        OrnivaTemplates.stonePlacements[_state.stonePlacementIndex];
+    final activeSize = OrnivaTemplates.stoneSizes[_state.stoneSizeIndex];
+    final displayTitle = _state.customName.trim().isNotEmpty
+        ? _state.customName.trim()
+        : '${metal.name} ${_state.template.name}';
 
     return Scaffold(
       appBar: AppBar(
@@ -194,7 +427,7 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
           IconButton(
             icon: Icon(Icons.refresh_rounded, color: ext.secondaryText),
             tooltip: 'Reset template',
-            onPressed: () => _loadTemplate(_activeTemplate),
+            onPressed: _resetToTemplate,
           ),
         ],
       ),
@@ -221,7 +454,7 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Select an ornament type, pick from 20 editable vector templates, and shape every layered detail live.',
+              'Shape colours, gemstones, decorative elements and motif patterns live with full undo & redo control.',
               style: context.textTheme.bodyMedium?.copyWith(height: 1.48),
             ),
             const SizedBox(height: OrnivaSpacing.lg),
@@ -229,22 +462,78 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             // 1. Live Interactive Drafting Canvas
             OrnivaDesignCanvas(
               jewelleryType: _currentType,
-              templateIndex: _activeTemplate.variantIndex,
+              templateIndex: _state.template.variantIndex,
               metalColor: metal.swatch,
               metalHighlight: metal.highlight,
               metalShadow: metal.shadow,
+              enamelColor: enamel.color,
               stoneColor: activeShade.color,
               stonePlacement: activePlacement,
               stoneScale: activeSize.scale,
-              accentDrops: _accentDrops,
-              dropCount: _dropCount,
-              ornateness: _ornateness,
-              finish: OrnivaTemplates.finishes[_selectedFinish],
-              pattern: OrnivaTemplates.patterns[_selectedPattern],
-              backdrop: _backdrop,
+              accentDrops: _state.accentDrops,
+              dropCount: _state.dropCount,
+              filigreeTrim: _state.filigreeTrim,
+              kundanBeads: _state.kundanBeads,
+              ornateness: _state.ornateness,
+              finish: OrnivaTemplates.finishes[_state.finishIndex],
+              pattern: OrnivaTemplates.patterns[_state.patternIndex],
+              backdrop: _state.backdrop,
               title: displayTitle,
               subtitle:
-                  '${metal.purity} ${metal.name} • ${stone.name} (${activeSize.label}) • $activePlacement',
+                  '${metal.purity} ${metal.name} • ${stone.name} (${activeSize.label}) • ${OrnivaTemplates.patterns[_state.patternIndex]}',
+            ),
+            const SizedBox(height: OrnivaSpacing.sm),
+
+            // Editor History Toolbar: Undo, Redo, Reset & Live Edit Status
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: OrnivaSpacing.sm,
+                vertical: OrnivaSpacing.xs + 2,
+              ),
+              decoration: BoxDecoration(
+                color: ext.cardSurface,
+                borderRadius: OrnivaRadius.card,
+                border: Border.all(
+                  color: ext.hairlineBorder,
+                  width: OrnivaBorder.hairline,
+                ),
+              ),
+              child: Row(
+                children: <Widget>[
+                  _EditorToolButton(
+                    icon: Icons.undo_rounded,
+                    label: 'Undo',
+                    tooltip: 'Undo last edit',
+                    enabled: _canUndo,
+                    onTap: _undo,
+                  ),
+                  const SizedBox(width: OrnivaSpacing.xs),
+                  _EditorToolButton(
+                    icon: Icons.redo_rounded,
+                    label: 'Redo',
+                    tooltip: 'Redo edit',
+                    enabled: _canRedo,
+                    onTap: _redo,
+                  ),
+                  const SizedBox(width: OrnivaSpacing.xs),
+                  _EditorToolButton(
+                    icon: Icons.restart_alt_rounded,
+                    label: 'Reset',
+                    tooltip: 'Reset to template defaults',
+                    enabled: true,
+                    onTap: _resetToTemplate,
+                  ),
+                  const Spacer(),
+                  Flexible(
+                    child: OrnivaBadge(
+                      label: _hasUnsavedChanges ? 'UNSAVED' : 'SAVED',
+                      tone: _hasUnsavedChanges
+                          ? OrnivaBadgeTone.champagne
+                          : OrnivaBadgeTone.neutral,
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: OrnivaSpacing.sm),
 
@@ -256,13 +545,13 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: StudioBackdrop.values.map((b) {
-                        final active = b == _backdrop;
+                        final active = b == _state.backdrop;
                         return Padding(
                           padding: const EdgeInsets.only(
                             right: OrnivaSpacing.xs + 2,
                           ),
                           child: OrnivaScaleTap(
-                            onTap: () => setState(() => _backdrop = b),
+                            onTap: () => _commit(_state.copyWith(backdrop: b)),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 11,
@@ -304,7 +593,7 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             Wrap(
               spacing: OrnivaSpacing.xs + 2,
               runSpacing: OrnivaSpacing.xs + 2,
-              children: _activeTemplate.layers
+              children: _state.template.layers
                   .map(
                     (layer) => OrnivaBadge(
                       label: layer,
@@ -324,7 +613,7 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             const SizedBox(height: OrnivaSpacing.sm),
             OrnivaChipGroup(
               items: OrnivaTemplates.types,
-              selectedIndex: _selectedTypeIndex,
+              selectedIndex: _state.typeIndex,
               onSelected: _selectType,
             ),
             const SizedBox(height: OrnivaSpacing.xl),
@@ -347,7 +636,7 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                     const SizedBox(width: OrnivaSpacing.md),
                 itemBuilder: (context, i) {
                   final tpl = _currentTemplates[i];
-                  final active = tpl.id == _activeTemplate.id;
+                  final active = tpl.id == _state.template.id;
                   return SizedBox(
                     width: 132,
                     child: OrnivaCard(
@@ -410,12 +699,12 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             ),
             const SizedBox(height: OrnivaSpacing.xl),
 
-            // 4. Metal Color Customization (Yellow, Rose, Silver, Antique, White Gold)
+            // 4. Metal Color & Enamel Accent Colours
             Row(
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    '03 • METAL COLOR',
+                    '03 • METAL & ENAMEL COLOURS',
                     style: OrnivaTypography.overline(color: ext.goldText),
                   ),
                 ),
@@ -436,9 +725,9 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                 OrnivaTemplates.metals.length,
                 (index) {
                   final item = OrnivaTemplates.metals[index];
-                  final active = index == _selectedMetal;
+                  final active = index == _state.metalIndex;
                   return OrnivaScaleTap(
-                    onTap: () => setState(() => _selectedMetal = index),
+                    onTap: () => _commit(_state.copyWith(metalIndex: index)),
                     child: AnimatedContainer(
                       duration: OrnivaMotion.quick,
                       width: 102,
@@ -505,6 +794,80 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                 },
               ),
             ),
+            const SizedBox(height: OrnivaSpacing.md),
+
+            // Enamel / Meenakari accent colour selector
+            Text(
+              'ENAMEL / MEENAKARI ACCENT',
+              style: OrnivaTypography.hallmark(color: ext.mutedText),
+            ),
+            const SizedBox(height: OrnivaSpacing.xs + 2),
+            Wrap(
+              spacing: OrnivaSpacing.sm,
+              runSpacing: OrnivaSpacing.sm,
+              children: List<Widget>.generate(
+                OrnivaTemplates.enamelAccents.length,
+                (index) {
+                  final item = OrnivaTemplates.enamelAccents[index];
+                  final active = index == _state.enamelIndex;
+                  return OrnivaScaleTap(
+                    onTap: () => _commit(_state.copyWith(enamelIndex: index)),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: active ? ext.goldTint : ext.cardSurface,
+                        borderRadius: OrnivaRadius.chip,
+                        border: Border.all(
+                          color: active ? ext.goldAccent : ext.hairlineBorder,
+                          width: active
+                              ? OrnivaBorder.medium
+                              : OrnivaBorder.hairline,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: item.color ?? Colors.transparent,
+                              border: Border.all(
+                                color: item.color != null
+                                    ? Colors.black26
+                                    : ext.mutedText,
+                                width: 0.9,
+                              ),
+                            ),
+                            child: item.color == null
+                                ? Icon(
+                                    Icons.block_rounded,
+                                    size: 9,
+                                    color: ext.mutedText,
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            item.name,
+                            style: context.textTheme.labelSmall?.copyWith(
+                              color: active
+                                  ? ext.goldText
+                                  : context.colorScheme.onSurface,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
             const SizedBox(height: OrnivaSpacing.xl),
 
             // 5. Gemstone Customization (Ruby, Emerald, Sapphire, Pearl, Diamond)
@@ -533,12 +896,14 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                 OrnivaTemplates.stones.length,
                 (index) {
                   final item = OrnivaTemplates.stones[index];
-                  final active = index == _selectedStone;
+                  final active = index == _state.stoneIndex;
                   return OrnivaScaleTap(
-                    onTap: () => setState(() {
-                      _selectedStone = index;
-                      _selectedStoneShade = 0;
-                    }),
+                    onTap: () => _commit(
+                      _state.copyWith(
+                        stoneIndex: index,
+                        stoneShadeIndex: 0,
+                      ),
+                    ),
                     child: AnimatedContainer(
                       duration: OrnivaMotion.quick,
                       padding: const EdgeInsets.symmetric(
@@ -601,9 +966,10 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                 stone.shades.length,
                 (idx) {
                   final shade = stone.shades[idx];
-                  final active = idx == _selectedStoneShade;
+                  final active = idx == _state.stoneShadeIndex;
                   return OrnivaScaleTap(
-                    onTap: () => setState(() => _selectedStoneShade = idx),
+                    onTap: () =>
+                        _commit(_state.copyWith(stoneShadeIndex: idx)),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 11,
@@ -661,9 +1027,9 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             const SizedBox(height: OrnivaSpacing.xs + 2),
             OrnivaChipGroup(
               items: OrnivaTemplates.stonePlacements,
-              selectedIndex: _selectedStonePlacement,
+              selectedIndex: _state.stonePlacementIndex,
               onSelected: (idx) =>
-                  setState(() => _selectedStonePlacement = idx),
+                  _commit(_state.copyWith(stonePlacementIndex: idx)),
             ),
             const SizedBox(height: OrnivaSpacing.md),
 
@@ -675,11 +1041,13 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             const SizedBox(height: OrnivaSpacing.xs + 2),
             OrnivaChipGroup(
               items: OrnivaTemplates.stoneSizes.map((s) => s.label).toList(),
-              selectedIndex: _selectedStoneSize,
-              onSelected: (idx) => setState(() => _selectedStoneSize = idx),
+              selectedIndex: _state.stoneSizeIndex,
+              onSelected: (idx) =>
+                  _commit(_state.copyWith(stoneSizeIndex: idx)),
             ),
             const SizedBox(height: OrnivaSpacing.xl),
 
+            // 6. Motif Pattern & Finish
             Text(
               '05 • MOTIF PATTERN & FINISH',
               style: OrnivaTypography.overline(color: ext.goldText),
@@ -687,18 +1055,25 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             const SizedBox(height: OrnivaSpacing.sm),
             OrnivaChipGroup(
               items: OrnivaTemplates.patterns,
-              selectedIndex: _selectedPattern,
-              onSelected: (index) => setState(() => _selectedPattern = index),
+              selectedIndex: _state.patternIndex,
+              onSelected: (index) =>
+                  _commit(_state.copyWith(patternIndex: index)),
             ),
             const SizedBox(height: OrnivaSpacing.sm),
             OrnivaChipGroup(
               items: OrnivaTemplates.finishes,
-              selectedIndex: _selectedFinish,
-              onSelected: (index) => setState(() => _selectedFinish = index),
+              selectedIndex: _state.finishIndex,
+              onSelected: (index) =>
+                  _commit(_state.copyWith(finishIndex: index)),
             ),
             const SizedBox(height: OrnivaSpacing.xl),
 
-            // 6. Sliders & Pearl Drop Toggle
+            // 7. Decorative Elements & Sliders
+            Text(
+              '06 • DECORATIVE ELEMENTS',
+              style: OrnivaTypography.overline(color: ext.goldText),
+            ),
+            const SizedBox(height: OrnivaSpacing.sm),
             OrnivaCard(
               padding: OrnivaSpacing.cardPaddingLarge,
               child: Column(
@@ -707,41 +1082,95 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      Text(
-                        'Accent Pearl Drops',
-                        style: context.textTheme.titleSmall,
+                      Expanded(
+                        child: Text(
+                          'Accent Pearl Drops',
+                          style: context.textTheme.titleSmall,
+                        ),
                       ),
                       Switch(
-                        value: _accentDrops,
-                        onChanged: (val) => setState(() => _accentDrops = val),
+                        value: _state.accentDrops,
+                        onChanged: (val) =>
+                            _commit(_state.copyWith(accentDrops: val)),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          'Filigree Halo Trim',
+                          style: context.textTheme.titleSmall,
+                        ),
+                      ),
+                      Switch(
+                        value: _state.filigreeTrim,
+                        onChanged: (val) =>
+                            _commit(_state.copyWith(filigreeTrim: val)),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          'Kundan Granulation Beads',
+                          style: context.textTheme.titleSmall,
+                        ),
+                      ),
+                      Switch(
+                        value: _state.kundanBeads,
+                        onChanged: (val) =>
+                            _commit(_state.copyWith(kundanBeads: val)),
                       ),
                     ],
                   ),
                   const SizedBox(height: OrnivaSpacing.xs),
                   Text(
-                    'ORNATENESS SCALE (${(_ornateness * 100).round()}%)',
+                    'ORNATENESS SCALE (${(_state.ornateness * 100).round()}%)',
                     style: OrnivaTypography.hallmark(color: ext.goldText),
                   ),
                   Slider(
-                    value: _ornateness,
+                    value: _state.ornateness,
                     min: 0.78,
                     max: 1.25,
                     activeColor: ext.goldAccent,
-                    onChanged: (val) => setState(() => _ornateness = val),
+                    onChangeStart: (_) => _dragStartSnapshot = _state,
+                    onChanged: (val) => setState(
+                      () => _state = _state.copyWith(ornateness: val),
+                    ),
+                    onChangeEnd: (_) {
+                      final start = _dragStartSnapshot;
+                      _dragStartSnapshot = null;
+                      if (start != null && start != _state) {
+                        setState(() => _pushUndo(start));
+                      }
+                    },
                   ),
-                  if (_accentDrops) ...<Widget>[
+                  if (_state.accentDrops) ...<Widget>[
                     Text(
-                      'GEM / PEARL DENSITY ($_dropCount)',
+                      'GEM / PEARL DENSITY (${_state.dropCount})',
                       style: OrnivaTypography.hallmark(color: ext.goldText),
                     ),
                     Slider(
-                      value: _dropCount.toDouble(),
+                      value: _state.dropCount.toDouble(),
                       min: 4,
                       max: 12,
                       divisions: 8,
                       activeColor: ext.goldAccent,
-                      onChanged: (val) =>
-                          setState(() => _dropCount = val.round()),
+                      onChangeStart: (_) => _dragStartSnapshot = _state,
+                      onChanged: (val) => setState(
+                        () => _state = _state.copyWith(dropCount: val.round()),
+                      ),
+                      onChangeEnd: (_) {
+                        final start = _dragStartSnapshot;
+                        _dragStartSnapshot = null;
+                        if (start != null && start != _state) {
+                          setState(() => _pushUndo(start));
+                        }
+                      },
                     ),
                   ],
                 ],
@@ -749,17 +1178,17 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             ),
             const SizedBox(height: OrnivaSpacing.xl),
 
-            // 7. Custom Engraving / Design Name
+            // 8. Custom Engraving / Design Name
             OrnivaTextField(
               controller: _nameController,
               label: 'Design Title / Engraving',
               hintText: 'e.g. Ananya Bridal Choker',
               prefixIcon: OrnivaIcons.heirloom,
-              onChanged: (_) => setState(() {}),
+              onChanged: (val) => _commit(_state.copyWith(customName: val)),
             ),
             const SizedBox(height: OrnivaSpacing.xl),
 
-            // 8. Live Estimate & Save CTA
+            // 9. Live Estimate, Save & Cancel CTAs
             OrnivaCard(
               gradient: ext.heroGradient,
               elevated: true,
@@ -805,10 +1234,63 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                     icon: OrnivaIcons.sparkle,
                     onPressed: _saveDesign,
                   ),
+                  const SizedBox(height: OrnivaSpacing.sm),
+                  OrnivaSecondaryButton(
+                    label: 'Cancel Changes',
+                    icon: Icons.close_rounded,
+                    onPressed: _hasUnsavedChanges ? _cancelChanges : null,
+                  ),
                 ],
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EditorToolButton extends StatelessWidget {
+  const _EditorToolButton({
+    required this.icon,
+    required this.label,
+    required this.tooltip,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String tooltip;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ext = context.ornivaColors;
+    final fg = enabled ? context.colorScheme.onSurface : ext.mutedText;
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: OrnivaRadius.chip,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(icon, size: 16, color: fg),
+              const SizedBox(width: 4),
+              Text(
+                label,
+                style: context.textTheme.labelSmall?.copyWith(
+                  color: fg,
+                  fontWeight: enabled ? FontWeight.w600 : FontWeight.w400,
+                  letterSpacing: 0.2,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

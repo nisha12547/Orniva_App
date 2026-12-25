@@ -187,6 +187,17 @@ abstract final class OrnivaTemplates {
     (label: 'Statement', scale: 1.46, addInr: 32000),
   ];
 
+  /// Optional Meenakari / enamel inlay accent colours.
+  static const List<({String name, Color? color, int addInr})> enamelAccents =
+      <({String name, Color? color, int addInr})>[
+    (name: 'None', color: null, addInr: 0),
+    (name: 'Crimson Meena', color: Color(0xFF8C1D2C), addInr: 6500),
+    (name: 'Peacock Teal', color: Color(0xFF1F6F78), addInr: 7000),
+    (name: 'Royal Cobalt', color: Color(0xFF213C7A), addInr: 7000),
+    (name: 'Emerald Enamel', color: Color(0xFF1E5B43), addInr: 7500),
+    (name: 'Ivory Lacquer', color: Color(0xFFEFE6D5), addInr: 5500),
+  ];
+
   static const List<String> patterns = <String>[
     'Floral',
     'Geometric',

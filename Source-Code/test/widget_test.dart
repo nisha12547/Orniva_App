@@ -1315,4 +1315,176 @@ void main() {
     expect(updatedCanvas.stonePlacement, 'Halo Cluster');
     expect(updatedCanvas.stoneScale, OrnivaTemplates.stoneSizes[3].scale);
   });
+
+  testWidgets(
+      'Interactive design editor supports colours, decorative elements, patterns, undo, redo, reset, save and cancel',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final prefs = OrnivaPreferences();
+
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: MainShellScreen(
+          preferences: prefs,
+          isDarkMode: false,
+          onToggleTheme: () {},
+          initialIndex: 2,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Starts clean / SAVED
+    expect(find.text('SAVED'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
+    expect(find.text('Redo'), findsOneWidget);
+    expect(find.text('Reset'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final initialCanvas = tester.widget<OrnivaDesignCanvas>(
+      find.byType(OrnivaDesignCanvas).first,
+    );
+    final initialEnamel = initialCanvas.enamelColor;
+    final initialPattern = initialCanvas.pattern;
+    final initialFiligree = initialCanvas.filigreeTrim;
+
+    // 1. Change enamel accent colour -> Peacock Teal
+    await tester.scrollUntilVisible(
+      find.text('Peacock Teal'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Peacock Teal'));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    // 2. Change motif pattern -> Peacock
+    await tester.scrollUntilVisible(
+      find.text('Peacock'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Peacock'));
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.tap(find.text('Peacock'));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    // 3. Toggle decorative element -> Filigree Halo Trim ON
+    await tester.scrollUntilVisible(
+      find.text('Filigree Halo Trim'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byType(Switch).at(1));
+    await tester.pump(const Duration(milliseconds: 250));
+
+    final editedCanvas = tester.widget<OrnivaDesignCanvas>(
+      find.byType(OrnivaDesignCanvas).first,
+    );
+    expect(editedCanvas.enamelColor, OrnivaTemplates.enamelAccents[2].color);
+    expect(editedCanvas.pattern, 'Peacock');
+    expect(editedCanvas.filigreeTrim, isTrue);
+
+    // Scroll back up to toolbar & check UNSAVED badge
+    await tester.scrollUntilVisible(
+      find.text('Undo'),
+      -220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('UNSAVED'), findsOneWidget);
+
+    // 4. Undo reverts Filigree Halo Trim, then Redo restores it
+    await tester.tap(find.text('Undo'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      tester
+          .widget<OrnivaDesignCanvas>(find.byType(OrnivaDesignCanvas).first)
+          .filigreeTrim,
+      initialFiligree,
+    );
+
+    await tester.tap(find.text('Redo'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      tester
+          .widget<OrnivaDesignCanvas>(find.byType(OrnivaDesignCanvas).first)
+          .filigreeTrim,
+      isTrue,
+    );
+
+    // 5. Reset restores defaults (and Undo can restore the edited design)
+    await tester.tap(find.text('Reset'));
+    await tester.pump(const Duration(milliseconds: 250));
+    final resetCanvas = tester.widget<OrnivaDesignCanvas>(
+      find.byType(OrnivaDesignCanvas).first,
+    );
+    expect(resetCanvas.enamelColor, initialEnamel);
+    expect(resetCanvas.pattern, initialPattern);
+    expect(resetCanvas.filigreeTrim, initialFiligree);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      tester
+          .widget<OrnivaDesignCanvas>(find.byType(OrnivaDesignCanvas).first)
+          .filigreeTrim,
+      isTrue,
+    );
+
+    // 6. Save persists design locally and marks SAVED
+    await tester.scrollUntilVisible(
+      find.text('SAVE DESIGN TO PROFILE'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('SAVE DESIGN TO PROFILE'));
+    await tester.pump(const Duration(milliseconds: 300));
+    final saved = await prefs.getCreatedDesigns();
+    expect(saved, isNotEmpty);
+    expect(saved.first.pattern, 'Peacock');
+
+    await tester.scrollUntilVisible(
+      find.text('SAVED'),
+      -220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('SAVED'), findsOneWidget);
+
+    // 7. Make another edit then Cancel -> discards back to saved baseline
+    await tester.scrollUntilVisible(
+      find.text('Minimal'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Minimal'));
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.tap(find.text('Minimal'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      tester
+          .widget<OrnivaDesignCanvas>(find.byType(OrnivaDesignCanvas).first)
+          .pattern,
+      'Minimal',
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('CANCEL CHANGES'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('CANCEL CHANGES'));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(
+      tester
+          .widget<OrnivaDesignCanvas>(find.byType(OrnivaDesignCanvas).first)
+          .pattern,
+      'Peacock',
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
