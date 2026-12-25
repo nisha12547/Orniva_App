@@ -233,42 +233,48 @@ class _ExploreTabState extends State<ExploreTab> {
                           ),
                         ),
                         const SizedBox(width: OrnivaSpacing.sm),
-                        OrnivaScaleTap(
-                          onTap: _cycleSort,
-                          pressedScale: 0.96,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 13,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: ext.cardSurface,
-                              borderRadius: OrnivaRadius.chip,
-                              border: Border.all(
-                                color: ext.hairlineBorder,
-                                width: OrnivaBorder.hairline,
+                        Flexible(
+                          child: OrnivaScaleTap(
+                            onTap: _cycleSort,
+                            pressedScale: 0.96,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
                               ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                Icon(
-                                  Icons.swap_vert_rounded,
-                                  size: 15,
-                                  color: ext.secondaryText,
+                              decoration: BoxDecoration(
+                                color: ext.cardSurface,
+                                borderRadius: OrnivaRadius.chip,
+                                border: Border.all(
+                                  color: ext.hairlineBorder,
+                                  width: OrnivaBorder.hairline,
                                 ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  _filterState.sort.label.toUpperCase(),
-                                  style: OrnivaTypography.hallmark(
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Icon(
+                                    Icons.swap_vert_rounded,
+                                    size: 15,
                                     color: ext.secondaryText,
-                                  ).copyWith(fontSize: 9.8),
-                                ),
-                              ],
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      _filterState.sort.label.toUpperCase(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: OrnivaTypography.hallmark(
+                                        color: ext.secondaryText,
+                                      ).copyWith(fontSize: 9.4),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: OrnivaSpacing.xs),
                         if (_filterState.hasActiveFilters ||
                             _query.trim().isNotEmpty ||
                             _selectedCategoryIndex != 0)

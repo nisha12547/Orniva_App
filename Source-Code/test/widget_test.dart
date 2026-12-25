@@ -874,4 +874,75 @@ void main() {
     stored = await prefs.getPersonalCollections();
     expect(stored!.any((c) => c.name == 'Diwali Heirlooms'), isFalse);
   });
+
+  testWidgets(
+      'Recently viewed records without duplicates, shows History page and clears locally',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'orniva_recently_viewed_ids': <String>['zoya-jhumkas', 'kaveri-kadas'],
+    });
+    final prefs = OrnivaPreferences();
+
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: MainShellScreen(
+          preferences: prefs,
+          isDarkMode: false,
+          onToggleTheme: () {},
+          initialIndex: 1,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Filter to 'Bangles' and open 'Kaveri 916 Bangles' detail page -> should deduplicate
+    await tester.ensureVisible(find.text('Bangles').first);
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.text('Bangles').first);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Kaveri 916 Bangles'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final recorded = await prefs.getRecentlyViewedIds();
+    expect(recorded, isNotNull);
+    expect(recorded!.first, 'kaveri-kadas');
+    expect(recorded.where((id) => id == 'kaveri-kadas').length, 1);
+
+    // Open dedicated Recently Viewed History screen from Profile
+    await tester.tap(find.text('Profile'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.scrollUntilVisible(
+      find.text('Recently Viewed History'),
+      160,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Recently Viewed History'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+
+    expect(find.text('HISTORY'), findsOneWidget);
+    expect(find.text('LATEST'), findsOneWidget);
+    expect(find.text('Kaveri 916 Bangles'), findsOneWidget);
+
+    // Clear History -> persists empty list locally and renders empty state
+    await tester.tap(find.text('CLEAR'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.tap(find.text('Clear History'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(await prefs.getRecentlyViewedIds(), isEmpty);
+    expect(find.text('No Recently Viewed Items'), findsOneWidget);
+  });
 }

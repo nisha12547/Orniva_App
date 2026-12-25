@@ -24,6 +24,7 @@ class HomeTab extends StatefulWidget {
     required this.recentlyViewedIds,
     required this.onToggleSave,
     required this.onOpenItem,
+    required this.onOpenHistory,
     required this.onClearRecentlyViewed,
     required this.onSearchSubmit,
     required this.onSelectCategory,
@@ -42,6 +43,7 @@ class HomeTab extends StatefulWidget {
   final List<String> recentlyViewedIds;
   final ValueChanged<String> onToggleSave;
   final ValueChanged<JewelleryItem> onOpenItem;
+  final VoidCallback onOpenHistory;
   final VoidCallback onClearRecentlyViewed;
   final ValueChanged<String> onSearchSubmit;
   final ValueChanged<String> onSelectCategory;
@@ -622,11 +624,34 @@ class _HomeTabState extends State<HomeTab> {
                 OrnivaSpacing.md,
               ),
               sliver: SliverToBoxAdapter(
-                child: OrnivaSectionHeader(
-                  overline: 'Your Trail',
-                  title: 'Recently Viewed',
-                  actionLabel: 'Clear',
-                  onAction: widget.onClearRecentlyViewed,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    OrnivaSectionHeader(
+                      overline: 'Your Trail',
+                      title: 'Recently Viewed',
+                      actionLabel: 'View All',
+                      onAction: widget.onOpenHistory,
+                    ),
+                    const SizedBox(height: OrnivaSpacing.xs),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            '${recentlyViewedItems.length} ${recentlyViewedItems.length == 1 ? 'item' : 'items'} • Saved locally',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textTheme.bodySmall,
+                          ),
+                        ),
+                        const SizedBox(width: OrnivaSpacing.sm),
+                        OrnivaTextButton(
+                          label: 'Clear History',
+                          onPressed: widget.onClearRecentlyViewed,
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),

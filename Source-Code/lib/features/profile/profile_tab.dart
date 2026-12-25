@@ -15,7 +15,9 @@ class ProfileTab extends StatelessWidget {
     required this.isDarkMode,
     required this.onToggleTheme,
     required this.savedCount,
+    this.viewedCount = 0,
     this.patronName = 'Guest',
+    this.onOpenHistory,
     this.onOpenRegional,
     this.onOpenComparison,
   });
@@ -24,7 +26,9 @@ class ProfileTab extends StatelessWidget {
   final bool isDarkMode;
   final VoidCallback onToggleTheme;
   final int savedCount;
+  final int viewedCount;
   final String patronName;
+  final VoidCallback? onOpenHistory;
   final VoidCallback? onOpenRegional;
   final VoidCallback? onOpenComparison;
 
@@ -226,6 +230,16 @@ class ProfileTab extends StatelessWidget {
               ),
               onTap: onToggleTheme,
             ),
+            if (onOpenHistory != null) ...<Widget>[
+              const SizedBox(height: OrnivaSpacing.md),
+              OrnivaInfoTile(
+                icon: Icons.history_rounded,
+                title: 'Recently Viewed History',
+                subtitle:
+                    '$viewedCount unique ${viewedCount == 1 ? 'ornament' : 'ornaments'} recorded locally.',
+                onTap: onOpenHistory,
+              ),
+            ],
             if (onOpenRegional != null) ...<Widget>[
               const SizedBox(height: OrnivaSpacing.md),
               OrnivaInfoTile(

@@ -50,10 +50,11 @@ class OrnivaPreferences {
     await prefs.setString(_patronNameKey, cleaned.isEmpty ? 'Guest' : cleaned);
   }
 
-  /// Returns recently viewed jewellery piece IDs (most recent first).
-  Future<List<String>> getRecentlyViewedIds() async {
+  /// Returns recently viewed jewellery piece IDs (most recent first), or
+  /// `null` if never stored yet so a cleared history stays empty on restart.
+  Future<List<String>?> getRecentlyViewedIds() async {
     final prefs = await _instance();
-    return prefs.getStringList(_recentlyViewedKey) ?? const <String>[];
+    return prefs.getStringList(_recentlyViewedKey);
   }
 
   /// Saves recently viewed jewellery piece IDs locally.

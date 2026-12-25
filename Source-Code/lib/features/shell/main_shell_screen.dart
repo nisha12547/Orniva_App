@@ -11,6 +11,7 @@ import '../collections/personal_collection_detail_screen.dart';
 import '../comparison/jewellery_comparison_screen.dart';
 import '../design_studio/design_studio_tab.dart';
 import '../explore/explore_tab.dart';
+import '../history/recently_viewed_screen.dart';
 import '../home/home_tab.dart';
 import '../profile/profile_tab.dart';
 import '../regional/regional_explorer_screen.dart';
@@ -73,7 +74,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
     if (!mounted) return;
     setState(() {
       _patronName = name;
-      if (recent.isNotEmpty) {
+      if (recent != null) {
         _recentlyViewedIds = recent;
       }
       if (favourites != null) {
@@ -185,7 +186,13 @@ class _MainShellScreenState extends State<MainShellScreen> {
     final updated = <String>[
       itemId,
       ..._recentlyViewedIds.where((id) => id != itemId),
-    ].take(6).toList();
+    ].take(20).toList();
+    setState(() => _recentlyViewedIds = updated);
+    widget.preferences.setRecentlyViewedIds(updated);
+  }
+
+  void _removeRecentlyViewed(String itemId) {
+    final updated = _recentlyViewedIds.where((id) => id != itemId).toList();
     setState(() => _recentlyViewedIds = updated);
     widget.preferences.setRecentlyViewedIds(updated);
   }
@@ -193,6 +200,22 @@ class _MainShellScreenState extends State<MainShellScreen> {
   void _clearRecentlyViewed() {
     setState(() => _recentlyViewedIds = <String>[]);
     widget.preferences.setRecentlyViewedIds(const <String>[]);
+  }
+
+  void _openRecentlyViewedHistory() {
+    Navigator.of(context).push(
+      ornivaSilkRoute<void>(
+        RecentlyViewedScreen(
+          getRecentlyViewedIds: () => _recentlyViewedIds,
+          savedIds: _savedIds,
+          onToggleSave: _toggleSaved,
+          onOpenItem: _openItemDetail,
+          onRemoveHistoryItem: _removeRecentlyViewed,
+          onClearHistory: _clearRecentlyViewed,
+          onExplore: () => _selectTab(1),
+        ),
+      ),
+    );
   }
 
   void _openItemDetail(JewelleryItem item, {String? heroTag}) {
@@ -289,6 +312,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             recentlyViewedIds: _recentlyViewedIds,
             onToggleSave: _toggleSaved,
             onOpenItem: _openItemDetail,
+            onOpenHistory: _openRecentlyViewedHistory,
             onClearRecentlyViewed: _clearRecentlyViewed,
             onSearchSubmit: _openSearchScreen,
             onSelectCategory: (category) =>
@@ -330,7 +354,9 @@ class _MainShellScreenState extends State<MainShellScreen> {
             isDarkMode: widget.isDarkMode,
             onToggleTheme: widget.onToggleTheme,
             savedCount: _savedIds.length,
+            viewedCount: _recentlyViewedIds.length,
             patronName: _patronName,
+            onOpenHistory: _openRecentlyViewedHistory,
             onOpenRegional: _openRegionalExplorer,
             onOpenComparison: () => _openComparison(),
           ),
