@@ -1885,4 +1885,83 @@ void main() {
     expect(find.text('LEVELS'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+      'Daily Jewellery Facts section displays verified photo facts, filters, saves locally and supports share',
+      (WidgetTester tester) async {
+    expect(OrnivaCatalogue.dailyFacts.length, 12);
+    final categories =
+        OrnivaCatalogue.dailyFacts.map((f) => f.category).toSet();
+    expect(
+      categories,
+      containsAll(<String>[
+        'History',
+        'Materials',
+        'Cultural Significance',
+        'Craftsmanship',
+      ]),
+    );
+    for (final fact in OrnivaCatalogue.dailyFacts) {
+      expect(fact.imageAsset, isNotNull);
+      expect(fact.imageAsset!.startsWith('assets/images/'), isTrue);
+      expect(fact.sourceNote.trim(), isNotEmpty);
+    }
+
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final prefs = OrnivaPreferences();
+
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: MainShellScreen(
+          preferences: prefs,
+          isDarkMode: false,
+          onToggleTheme: () {},
+          initialIndex: 0,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Scroll to Daily Fact card on Home & open full Jewellery Facts archive
+    await tester.scrollUntilVisible(
+      find.text('ALL FACTS'),
+      260,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('ALL FACTS'));
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.tap(find.text('ALL FACTS'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+
+    expect(find.text('Daily Jewellery Facts'), findsOneWidget);
+    expect(find.text('Why Polki Glows Softly'), findsOneWidget);
+    expect(find.byTooltip('Share fact'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    // Save first fact locally
+    await tester.tap(find.byTooltip('Save fact').first);
+    await tester.pump(const Duration(milliseconds: 250));
+    final saved = await prefs.getSavedFactIds();
+    expect(saved, contains('fact-polki-glow'));
+
+    // Filter by Saved -> displays bookmarked fact
+    await tester.ensureVisible(find.text('Saved').first);
+    await tester.tap(find.text('Saved').first);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Why Polki Glows Softly'), findsOneWidget);
+
+    // Unsave -> persists empty & renders helpful empty state
+    await tester.tap(find.byTooltip('Remove saved fact').first);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(await prefs.getSavedFactIds(), isEmpty);
+    expect(find.text('No Saved Facts Yet'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

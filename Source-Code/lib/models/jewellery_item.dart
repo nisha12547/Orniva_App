@@ -95,7 +95,8 @@ class JewelleryCategory {
   final String imageAsset;
 }
 
-/// Daily fine-jewellery heritage fact shown on the Home screen.
+/// Daily fine-jewellery heritage fact shown on the Home screen and in the
+/// dedicated Jewellery Facts archive.
 @immutable
 class JewelleryFact {
   const JewelleryFact({
@@ -103,12 +104,24 @@ class JewelleryFact {
     required this.body,
     required this.origin,
     required this.tag,
+    this.id = '',
+    this.category = 'History',
+    this.imageAsset,
+    this.sourceNote = 'ORNIVA Heritage Archive',
   });
 
+  final String id;
   final String title;
   final String body;
   final String origin;
   final String tag;
+  final String category;
+  final String? imageAsset;
+  final String sourceNote;
+
+  String get stableId => id.isNotEmpty
+      ? id
+      : title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
 }
 
 /// Curated offline collection shared across Home, Categories, Explore & Saved.
@@ -668,32 +681,136 @@ abstract final class OrnivaCatalogue {
 
   static const List<JewelleryFact> dailyFacts = <JewelleryFact>[
     JewelleryFact(
+      id: 'fact-polki-glow',
       title: 'Why Polki Glows Softly',
       body:
           'Unlike modern faceted diamonds, uncut Polki diamonds retain their natural flat cleavage, catching candlelight with a warm, velvety radiance treasured by Rajput royalty.',
       origin: 'Rajasthan • 16th Century',
       tag: 'GEM LORE',
+      category: 'Materials',
+      imageAsset: 'assets/images/jewellery/kundan_necklace.jpg',
+      sourceNote: 'Mughal-Rajput Gemological Tradition',
     ),
     JewelleryFact(
+      id: 'fact-kundan-foil',
       title: 'The Secret of Kundan Foil',
       body:
           'Traditional Kundan sets stones without prongs by hand-burnishing hyper-pure 24K gold foil between each gem and its frame until both fuse seamlessly.',
       origin: 'Jaipur & Bikaner',
       tag: 'CRAFTSMANSHIP',
+      category: 'Craftsmanship',
+      imageAsset: 'assets/images/jewellery/hansli_choker.jpg',
+      sourceNote: 'Rajasthani Jadau Guild Records',
     ),
     JewelleryFact(
+      id: 'fact-bis-916',
       title: 'What BIS 916 Guarantees',
       body:
           'The 916 hallmark verifies 91.6% pure gold — 22 karats — paired with a unique 6-digit HUID laser code so every heirloom piece stays authentically traceable.',
       origin: 'Indian Hallmark Standard',
       tag: 'PURITY GUIDE',
+      category: 'Materials',
+      imageAsset: 'assets/images/jewellery/antique_bangle.jpg',
+      sourceNote: 'Bureau of Indian Standards (BIS)',
     ),
     JewelleryFact(
+      id: 'fact-hidden-meenakari',
       title: 'Hidden Meenakari Artistry',
       body:
           'Master karigars often enamel the reverse side of bridal necklaces in jewel-toned Meenakari, making the hidden craftsmanship as poetic as the front.',
       origin: 'Varanasi & Jaipur',
       tag: 'HERITAGE NOTE',
+      category: 'History',
+      imageAsset: 'assets/images/onboarding/traditional.jpg',
+      sourceNote: 'Historical Court Enamel Archives',
+    ),
+    JewelleryFact(
+      id: 'fact-kasumala-coins',
+      title: 'Temple Gold Coin Garlands',
+      body:
+          'South Indian Kasumala necklaces overlap hand-struck gold coins depicting Goddess Lakshmi, historically presented as offerings in Chola and Pandya temples.',
+      origin: 'Tamil Nadu & Kerala',
+      tag: 'TEMPLE HERITAGE',
+      category: 'Cultural Significance',
+      imageAsset: 'assets/images/jewellery/temple_lakshmi.jpg',
+      sourceNote: 'South Indian Temple Relief Tradition',
+    ),
+    JewelleryFact(
+      id: 'fact-shakha-pola',
+      title: 'Bengal’s Auspicious Shakha-Pola',
+      body:
+          'Paired white conch-shell Shakha bangles and crimson Pola bangles mark a Bengali bride’s marital blessing, uniting maritime purity with vibrant ceremonial colour.',
+      origin: 'West Bengal',
+      tag: 'BRIDAL SYMBOLISM',
+      category: 'Cultural Significance',
+      imageAsset: 'assets/images/onboarding/heritage.jpg',
+      sourceNote: 'Eastern India Cultural Archive',
+    ),
+    JewelleryFact(
+      id: 'fact-jhumka-origins',
+      title: 'The Bell Architecture of Jhumkas',
+      body:
+          'Derived from Chola temple sculptures, suspended dome Jhumkas evolved across Mughal and Dogri courts to sway musically with every movement.',
+      origin: 'Tamil Nadu & Jammu',
+      tag: 'DESIGN HISTORY',
+      category: 'History',
+      imageAsset: 'assets/images/jewellery/gold_jhumka.jpg',
+      sourceNote: 'Indian Ornament Lineage Notes',
+    ),
+    JewelleryFact(
+      id: 'fact-nath-tradition',
+      title: 'Royal Crescent Bridal Naths',
+      body:
+          'First popularized in 16th-century royal courts, the pearl-framed bridal Nath became a cherished emblem of regional identity from Garhwal to Maharashtra.',
+      origin: 'Garhwal & Maharashtra',
+      tag: 'REGIONAL ICON',
+      category: 'Cultural Significance',
+      imageAsset: 'assets/images/jewellery/nath_nose_ring.jpg',
+      sourceNote: 'Regional Bridal Craft Survey',
+    ),
+    JewelleryFact(
+      id: 'fact-mughal-emeralds',
+      title: 'Mughal Love for Cabochon Emeralds',
+      body:
+          'Mughal emperors prized un-faceted cabochon emeralds carved with florals and inscriptions as symbols of paradise, renewal, and tranquil authority.',
+      origin: 'Delhi & Agra • 17th Century',
+      tag: 'GEM LORE',
+      category: 'History',
+      imageAsset: 'assets/images/jewellery/mughal_ring.jpg',
+      sourceNote: 'Imperial Treasury Catalogues',
+    ),
+    JewelleryFact(
+      id: 'fact-maang-tikka-chakra',
+      title: 'Meaning of the Maang Tikka',
+      body:
+          'Resting over the centre of the forehead — traditionally linked to the Ajna chakra — the Maang Tikka symbolizes intuition, grace, and equilibrium.',
+      origin: 'Pan-India Bridal Tradition',
+      tag: 'SYMBOLISM',
+      category: 'Cultural Significance',
+      imageAsset: 'assets/images/jewellery/maang_tikka.jpg',
+      sourceNote: 'Classical Indian Adornment Texts',
+    ),
+    JewelleryFact(
+      id: 'fact-kamarbandh-drape',
+      title: 'Sculpted Utility of the Kamarbandh',
+      body:
+          'Beyond ornament, articulated waist belts historically anchored silk bridal pleats cleanly while balancing movement during temple rituals and classical dance.',
+      origin: 'South India & Rajasthan',
+      tag: 'CRAFTSMANSHIP',
+      category: 'Craftsmanship',
+      imageAsset: 'assets/images/jewellery/waist_belt.jpg',
+      sourceNote: 'Classical Dance Costume Archive',
+    ),
+    JewelleryFact(
+      id: 'fact-payal-chime',
+      title: 'Rhythmic Ghungroos on Payals',
+      body:
+          'Tiny hollow silver and gold ankle bells (ghungroos) are cast with a minuscule pebble inside so each step carries a gentle, celebratory melody.',
+      origin: 'Rajasthan & Odisha',
+      tag: 'CRAFT NOTE',
+      category: 'Materials',
+      imageAsset: 'assets/images/jewellery/gold_anklet.jpg',
+      sourceNote: 'Traditional Metalsmith Archive',
     ),
   ];
 

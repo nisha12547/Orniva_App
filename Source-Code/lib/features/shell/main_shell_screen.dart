@@ -13,6 +13,7 @@ import '../comparison/jewellery_comparison_screen.dart';
 import '../design_studio/design_studio_tab.dart';
 import '../design_studio/my_designs_gallery_screen.dart';
 import '../explore/explore_tab.dart';
+import '../facts/jewellery_facts_screen.dart';
 import '../history/recently_viewed_screen.dart';
 import '../home/home_tab.dart';
 import '../profile/profile_tab.dart';
@@ -49,6 +50,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
   // Shared offline state persisted locally & synced across all tabs.
   Set<String> _savedIds = <String>{'maharani-haar'};
+  Set<String> _savedFactIds = <String>{};
   List<PersonalCollection> _collections =
       PersonalCollection.starterCollections;
   List<CreatedDesign> _createdDesigns = const <CreatedDesign>[];
@@ -85,6 +87,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
     final userPrefs = await widget.preferences.getUserPreferences();
     final designs = await widget.preferences.getCreatedDesigns();
     final quiz = await widget.preferences.getQuizAchievements();
+    final savedFacts = await widget.preferences.getSavedFactIds();
     if (!mounted) return;
     setState(() {
       _patronName = name;
@@ -101,6 +104,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
       _userPreferences = userPrefs;
       _createdDesigns = designs;
       _quizAchievements = quiz;
+      _savedFactIds = savedFacts.toSet();
     });
   }
 
@@ -243,6 +247,26 @@ class _MainShellScreenState extends State<MainShellScreen> {
     }
     setState(() => _savedIds = updated);
     widget.preferences.setFavouriteIds(updated.toList());
+  }
+
+  void _toggleSaveFact(String factId) {
+    final updated = Set<String>.from(_savedFactIds);
+    if (!updated.add(factId)) {
+      updated.remove(factId);
+    }
+    setState(() => _savedFactIds = updated);
+    widget.preferences.setSavedFactIds(updated.toList());
+  }
+
+  void _openJewelleryFacts() {
+    Navigator.of(context).push(
+      ornivaSilkRoute<void>(
+        JewelleryFactsScreen(
+          getSavedFactIds: () => _savedFactIds,
+          onToggleSaveFact: _toggleSaveFact,
+        ),
+      ),
+    );
   }
 
   void _clearAllSaved() {
@@ -396,6 +420,9 @@ class _MainShellScreenState extends State<MainShellScreen> {
             onOpenStudio: () => _selectTab(2),
             onOpenRegional: _openRegionalExplorer,
             onOpenComparison: () => _openComparison(),
+            savedFactIds: _savedFactIds,
+            onToggleSaveFact: _toggleSaveFact,
+            onOpenFacts: _openJewelleryFacts,
             isDarkMode: widget.isDarkMode,
             onToggleTheme: widget.onToggleTheme,
           ),

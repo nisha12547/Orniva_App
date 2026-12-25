@@ -23,6 +23,7 @@ class OrnivaPreferences {
   static const String _createdDesignsKey = 'orniva_created_designs';
   static const String _quizBestScoreKey = 'orniva_quiz_best_score';
   static const String _quizCompletedCountKey = 'orniva_quiz_completed_count';
+  static const String _savedFactsKey = 'orniva_saved_fact_ids';
 
   SharedPreferences? _prefs;
 
@@ -198,5 +199,17 @@ class OrnivaPreferences {
     await prefs.setInt(_quizCompletedCountKey, completed);
     await prefs.setInt(_quizBestScoreKey, best);
     return QuizAchievements(quizzesCompleted: completed, bestScore: best);
+  }
+
+  /// Returns locally bookmarked daily jewellery fact IDs.
+  Future<List<String>> getSavedFactIds() async {
+    final prefs = await _instance();
+    return prefs.getStringList(_savedFactsKey) ?? const <String>[];
+  }
+
+  /// Persists locally bookmarked daily jewellery fact IDs.
+  Future<void> setSavedFactIds(List<String> ids) async {
+    final prefs = await _instance();
+    await prefs.setStringList(_savedFactsKey, ids);
   }
 }

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/design_system.dart';
 import '../../models/jewellery_item.dart';
@@ -33,6 +34,9 @@ class HomeTab extends StatefulWidget {
     required this.onOpenStudio,
     required this.onOpenRegional,
     required this.onOpenComparison,
+    this.savedFactIds = const <String>{},
+    this.onToggleSaveFact,
+    this.onOpenFacts,
     required this.isDarkMode,
     required this.onToggleTheme,
   });
@@ -52,6 +56,9 @@ class HomeTab extends StatefulWidget {
   final VoidCallback onOpenStudio;
   final VoidCallback onOpenRegional;
   final VoidCallback onOpenComparison;
+  final Set<String> savedFactIds;
+  final ValueChanged<String>? onToggleSaveFact;
+  final VoidCallback? onOpenFacts;
   final bool isDarkMode;
   final VoidCallback onToggleTheme;
 
@@ -77,8 +84,33 @@ class _HomeTabState extends State<HomeTab> {
   void _nextFact() {
     setState(() {
       _factIndex = (_factIndex + 1) % OrnivaCatalogue.dailyFacts.length;
-      _factSaved = false;
     });
+  }
+
+  Future<void> _shareFact(BuildContext btnCtx, JewelleryFact fact) async {
+    final box = btnCtx.findRenderObject() as RenderBox?;
+    final origin =
+        box != null ? box.localToGlobal(Offset.zero) & box.size : null;
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          subject: 'ORNIVA Jewellery Fact — ${fact.title}',
+          text:
+              '${fact.title}\n\n${fact.body}\n\nOrigin: ${fact.origin}\nSource: ${fact.sourceNote}\n\nShared from ORNIVA.',
+          sharePositionOrigin: origin,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Unable to open share sheet on this device'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+    }
   }
 
   Future<void> _openNameEditor() async {
@@ -593,15 +625,24 @@ class _HomeTabState extends State<HomeTab> {
                 fact: currentFact,
                 factNumber: _factIndex + 1,
                 totalFacts: OrnivaCatalogue.dailyFacts.length,
-                isSaved: _factSaved,
+                isSaved: widget.onToggleSaveFact != null
+                    ? widget.savedFactIds.contains(currentFact.stableId)
+                    : _factSaved,
                 onToggleSave: () {
-                  setState(() => _factSaved = !_factSaved);
+                  final wasSaved = widget.onToggleSaveFact != null
+                      ? widget.savedFactIds.contains(currentFact.stableId)
+                      : _factSaved;
+                  if (widget.onToggleSaveFact != null) {
+                    widget.onToggleSaveFact!(currentFact.stableId);
+                  } else {
+                    setState(() => _factSaved = !_factSaved);
+                  }
                   ScaffoldMessenger.of(context)
                     ..hideCurrentSnackBar()
                     ..showSnackBar(
                       SnackBar(
                         content: Text(
-                          _factSaved
+                          !wasSaved
                               ? 'Saved heritage note: ${currentFact.title}'
                               : 'Removed heritage note',
                         ),
@@ -609,6 +650,8 @@ class _HomeTabState extends State<HomeTab> {
                       ),
                     );
                 },
+                onShare: (btnCtx) => _shareFact(btnCtx, currentFact),
+                onViewAll: widget.onOpenFacts,
                 onNext: _nextFact,
               ),
             ),
@@ -1114,6 +1157,8 @@ class _DailyFactCard extends StatelessWidget {
     required this.totalFacts,
     required this.isSaved,
     required this.onToggleSave,
+    required this.onShare,
+    this.onViewAll,
     required this.onNext,
   });
 
@@ -1122,12 +1167,15 @@ class _DailyFactCard extends StatelessWidget {
   final int totalFacts;
   final bool isSaved;
   final VoidCallback onToggleSave;
+  final ValueChanged<BuildContext> onShare;
+  final VoidCallback? onViewAll;
   final VoidCallback onNext;
 
   @override
   Widget build(BuildContext context) {
     final ext = context.ornivaColors;
     return OrnivaCard(
+      onTap: onViewAll,
       elevated: true,
       gradient: ext.heroGradient,
       borderColor: ext.goldAccent.withValues(alpha: 0.48),
@@ -1149,6 +1197,16 @@ class _DailyFactCard extends StatelessWidget {
                       .copyWith(fontSize: 9.8),
                 ),
               ),
+              Builder(
+                builder: (btnCtx) => OrnivaIconButton(
+                  size: 32,
+                  icon: Icons.share_outlined,
+                  iconColor: ext.goldText,
+                  onPressed: () => onShare(btnCtx),
+                  tooltip: 'Share fact',
+                ),
+              ),
+              const SizedBox(width: 6),
               OrnivaIconButton(
                 size: 32,
                 icon: isSaved
@@ -1171,6 +1229,21 @@ class _DailyFactCard extends StatelessWidget {
               key: ValueKey<String>(fact.title),
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
+                if (fact.imageAsset != null && fact.imageAsset!.isNotEmpty) ...<Widget>[
+                  ClipRRect(
+                    borderRadius: OrnivaRadius.card,
+                    child: SizedBox(
+                      height: 112,
+                      width: double.infinity,
+                      child: OrnivaJewelleryImage(
+                        assetPath: fact.imageAsset,
+                        fit: BoxFit.cover,
+                        semanticLabel: fact.title,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: OrnivaSpacing.md),
+                ],
                 Text(
                   fact.title,
                   style: context.textTheme.headlineSmall,
@@ -1191,6 +1264,13 @@ class _DailyFactCard extends StatelessWidget {
                         style: OrnivaTypography.hallmark(color: ext.mutedText),
                       ),
                     ),
+                    if (onViewAll != null) ...<Widget>[
+                      OrnivaTextButton(
+                        label: 'All Facts',
+                        onPressed: onViewAll,
+                      ),
+                      const SizedBox(width: 4),
+                    ],
                     OrnivaTextButton(
                       label: 'Next Fact',
                       trailingIcon: OrnivaIcons.arrowRight,
