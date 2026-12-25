@@ -1964,4 +1964,85 @@ void main() {
     expect(find.text('No Saved Facts Yet'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+      'Dark mode persists locally and all essential data stays accessible offline',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'orniva_onboarding_completed': true,
+      'orniva_dark_mode': true,
+      'orniva_favourite_ids': <String>['maharani-haar'],
+      'orniva_quiz_completed_count': 2,
+      'orniva_quiz_best_score': 5,
+      'orniva_saved_fact_ids': <String>['fact-polki-glow'],
+    });
+    final prefs = OrnivaPreferences();
+    await prefs.setCreatedDesigns(<CreatedDesign>[
+      const CreatedDesign(
+        id: 'offline-dsn-1',
+        silhouette: 'Necklace',
+        metalName: 'Yellow Gold',
+        purity: '22K',
+        stoneName: 'Ruby',
+        customName: 'Offline Heirloom Choker',
+        createdAtIso: '2026-12-25T11:55:00Z',
+      ),
+    ]);
+
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      OrnivaApp(
+        preferences: prefs,
+        splashDuration: const Duration(milliseconds: 50),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(const Duration(milliseconds: 800));
+
+    // App boots directly in persisted Dark Mode
+    expect(find.byTooltip('Switch to Ivory Light'), findsOneWidget);
+
+    // Toggle Dark -> Light live & verify local persistence
+    await tester.tap(find.byTooltip('Switch to Ivory Light'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(await prefs.getDarkMode(), isFalse);
+    expect(find.byTooltip('Switch to Velvet Dark'), findsOneWidget);
+
+    // Toggle Light -> Dark back via Profile Appearance switch (live context.isDarkMode)
+    await tester.tap(find.text('Profile'));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.scrollUntilVisible(
+      find.text('Appearance'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Warm Ivory (Light Mode)'), findsOneWidget);
+    await tester.tap(find.text('Appearance'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(await prefs.getDarkMode(), isTrue);
+    expect(find.text('Velvet Espresso (Dark Mode)'), findsOneWidget);
+
+    // Verify 100% offline data banner & persisted state
+    await tester.scrollUntilVisible(
+      find.text('100% Offline Support'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('100% Offline Support'), findsOneWidget);
+    expect(await prefs.getFavouriteIds(), equals(<String>['maharani-haar']));
+    expect((await prefs.getQuizAchievements()).bestScore, 5);
+    expect(await prefs.getSavedFactIds(), equals(<String>['fact-polki-glow']));
+    expect(
+      (await prefs.getCreatedDesigns()).first.customName,
+      'Offline Heirloom Choker',
+    );
+    expect(OrnivaCatalogue.items.length, 13);
+    expect(tester.takeException(), isNull);
+  });
 }

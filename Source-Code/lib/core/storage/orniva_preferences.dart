@@ -24,6 +24,7 @@ class OrnivaPreferences {
   static const String _quizBestScoreKey = 'orniva_quiz_best_score';
   static const String _quizCompletedCountKey = 'orniva_quiz_completed_count';
   static const String _savedFactsKey = 'orniva_saved_fact_ids';
+  static const String _darkModeKey = 'orniva_dark_mode';
 
   SharedPreferences? _prefs;
 
@@ -211,5 +212,17 @@ class OrnivaPreferences {
   Future<void> setSavedFactIds(List<String> ids) async {
     final prefs = await _instance();
     await prefs.setStringList(_savedFactsKey, ids);
+  }
+
+  /// Returns `true` when the patron previously selected Dark Mode.
+  Future<bool> getDarkMode() async {
+    final prefs = await _instance();
+    return prefs.getBool(_darkModeKey) ?? false;
+  }
+
+  /// Persists the selected Light/Dark theme locally on-device.
+  Future<void> setDarkMode(bool isDark) async {
+    final prefs = await _instance();
+    await prefs.setBool(_darkModeKey, isDark);
   }
 }

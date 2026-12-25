@@ -691,15 +691,15 @@ class _ProfileTabState extends State<ProfileTab> {
             ),
             const SizedBox(height: OrnivaSpacing.md),
             OrnivaInfoTile(
-              icon: widget.isDarkMode
+              icon: context.isDarkMode
                   ? OrnivaIcons.darkMode
                   : OrnivaIcons.lightMode,
               title: 'Appearance',
-              subtitle: widget.isDarkMode
+              subtitle: context.isDarkMode
                   ? 'Velvet Espresso (Dark Mode)'
                   : 'Warm Ivory (Light Mode)',
               trailing: Switch(
-                value: widget.isDarkMode,
+                value: context.isDarkMode,
                 onChanged: (_) => widget.onToggleTheme(),
               ),
               onTap: widget.onToggleTheme,
@@ -756,9 +756,9 @@ class _ProfileTabState extends State<ProfileTab> {
             const SizedBox(height: OrnivaSpacing.md),
             const OrnivaInfoTile(
               icon: OrnivaIcons.lock,
-              title: 'Offline-First Privacy',
+              title: '100% Offline Support',
               subtitle:
-                  'Profile, photo, preferences & collections stay on this device.',
+                  'Catalogue, facts, theme, favourites, collections, quiz scores & custom designs work without internet.',
             ),
           ],
         ),

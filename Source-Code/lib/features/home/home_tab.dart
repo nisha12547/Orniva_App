@@ -257,12 +257,12 @@ class _HomeTabState extends State<HomeTab> {
             child: Center(
               child: OrnivaIconButton(
                 size: 38,
-                icon: widget.isDarkMode
+                icon: context.isDarkMode
                     ? OrnivaIcons.lightMode
                     : OrnivaIcons.darkMode,
                 iconColor: ext.goldText,
                 onPressed: widget.onToggleTheme,
-                tooltip: widget.isDarkMode
+                tooltip: context.isDarkMode
                     ? 'Switch to Ivory Light'
                     : 'Switch to Velvet Dark',
               ),

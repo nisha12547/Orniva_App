@@ -25,11 +25,26 @@ class _OrnivaAppState extends State<OrnivaApp> {
   late final OrnivaPreferences _preferences =
       widget.preferences ?? OrnivaPreferences();
 
-  void _toggleTheme() {
+  @override
+  void initState() {
+    super.initState();
+    _hydrateThemeMode();
+  }
+
+  Future<void> _hydrateThemeMode() async {
+    final isDark = await _preferences.getDarkMode();
+    if (!mounted) return;
     setState(() {
-      _themeMode =
-          _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+      _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
     });
+  }
+
+  void _toggleTheme() {
+    final nextDark = _themeMode != ThemeMode.dark;
+    setState(() {
+      _themeMode = nextDark ? ThemeMode.dark : ThemeMode.light;
+    });
+    _preferences.setDarkMode(nextDark);
   }
 
   @override
