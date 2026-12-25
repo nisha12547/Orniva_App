@@ -32,6 +32,7 @@ class OrnivaDesignCanvas extends StatelessWidget {
     required this.backdrop,
     required this.title,
     required this.subtitle,
+    this.compact = false,
   });
 
   final String jewelleryType;
@@ -46,6 +47,7 @@ class OrnivaDesignCanvas extends StatelessWidget {
   final StudioBackdrop backdrop;
   final String title;
   final String subtitle;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -95,19 +97,19 @@ class OrnivaDesignCanvas extends StatelessWidget {
     };
 
     return Container(
-      height: 296,
+      height: compact ? null : 296,
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: bgGradient,
-        borderRadius: OrnivaRadius.cardLarge,
+        borderRadius: compact ? OrnivaRadius.card : OrnivaRadius.cardLarge,
         border: Border.all(
           color: OrnivaColors.champagneGold.withValues(alpha: 0.48),
-          width: OrnivaBorder.thin,
+          width: OrnivaBorder.hairline,
         ),
-        boxShadow: OrnivaShadows.elevated(context),
+        boxShadow: compact ? const [] : OrnivaShadows.elevated(context),
       ),
       child: ClipRRect(
-        borderRadius: OrnivaRadius.cardLarge,
+        borderRadius: compact ? OrnivaRadius.card : OrnivaRadius.cardLarge,
         child: Stack(
           fit: StackFit.expand,
           children: <Widget>[
@@ -115,13 +117,15 @@ class OrnivaDesignCanvas extends StatelessWidget {
             CustomPaint(
               painter: _DraftingGridPainter(
                 color: gridColor,
-                showCrosshair: backdrop == StudioBackdrop.blueprint,
+                showCrosshair: !compact && backdrop == StudioBackdrop.blueprint,
               ),
             ),
 
             // Live jewellery ornament artwork
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 30, 24, 62),
+              padding: compact
+                  ? const EdgeInsets.all(14)
+                  : const EdgeInsets.fromLTRB(24, 30, 24, 62),
               child: CustomPaint(
                 painter: _JewelleryPainter(
                   jewelleryType: jewelleryType,
@@ -130,47 +134,48 @@ class OrnivaDesignCanvas extends StatelessWidget {
                   stoneColor: stoneColor,
                   accentDrops: accentDrops,
                   dropCount: dropCount,
-                  ornateness: ornateness,
+                  ornateness: compact ? ornateness * 0.72 : ornateness,
                   finish: finish,
                   pattern: pattern,
                 ),
               ),
             ),
 
-            // Live engraved studio plaque at bottom
-            Positioned(
-              left: OrnivaSpacing.lg,
-              right: OrnivaSpacing.lg,
-              bottom: OrnivaSpacing.md,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Container(
-                    height: 0.7,
-                    width: 110,
-                    color: OrnivaColors.champagneGold.withValues(alpha: 0.55),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.textTheme.headlineSmall?.copyWith(
-                      color: titleColor,
-                      fontSize: 18,
+            // Live engraved studio plaque at bottom (full editor mode)
+            if (!compact)
+              Positioned(
+                left: OrnivaSpacing.lg,
+                right: OrnivaSpacing.lg,
+                bottom: OrnivaSpacing.md,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Container(
+                      height: 0.7,
+                      width: 110,
+                      color: OrnivaColors.champagneGold.withValues(alpha: 0.55),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle.toUpperCase(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: OrnivaTypography.hallmark(color: subColor)
-                        .copyWith(fontSize: 8.8, letterSpacing: 1.4),
-                  ),
-                ],
+                    const SizedBox(height: 6),
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textTheme.headlineSmall?.copyWith(
+                        color: titleColor,
+                        fontSize: 18,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: OrnivaTypography.hallmark(color: subColor)
+                          .copyWith(fontSize: 8.8, letterSpacing: 1.4),
+                    ),
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),

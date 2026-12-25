@@ -13,7 +13,9 @@ import 'package:orniva/features/regional/regional_explorer_screen.dart';
 import 'package:orniva/features/search/jewellery_search_screen.dart';
 import 'package:orniva/features/shell/main_shell_screen.dart';
 import 'package:orniva/models/jewellery_item.dart';
+import 'package:orniva/models/jewellery_template.dart';
 import 'package:orniva/models/regional_heritage.dart';
+import 'package:orniva/widgets/orniva_design_canvas.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -1057,6 +1059,8 @@ void main() {
     expect(find.text('Bell Jhumka'), findsOneWidget);
     expect(find.text('Chandbali Drop'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Chandbali Drop'));
+    await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.text('Chandbali Drop'));
     await tester.pump(const Duration(milliseconds: 250));
 
@@ -1088,5 +1092,50 @@ void main() {
     expect(savedDesigns.first.title, 'Priya Chandbalis');
     expect(savedDesigns.first.silhouette, 'Earrings');
     expect(savedDesigns.first.templateName, 'Chandbali Drop');
+  });
+
+  testWidgets(
+      'Jewellery Templates gallery shows 20 editable vector templates and opens selection in editor',
+      (WidgetTester tester) async {
+    expect(OrnivaTemplates.all.length, 20);
+    for (final type in OrnivaTemplates.types) {
+      expect(OrnivaTemplates.forType(type).length, 4);
+    }
+
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: MainShellScreen(
+          preferences: OrnivaPreferences(),
+          isDarkMode: false,
+          onToggleTheme: () {},
+          initialIndex: 2,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Open full 20-template vector gallery from Design Studio
+    await tester.tap(find.byTooltip('Browse all templates'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+
+    expect(find.text('Jewellery Templates'), findsOneWidget);
+    expect(find.byType(OrnivaDesignCanvas), findsWidgets);
+    expect(find.text('Pearl Satlada'), findsOneWidget);
+
+    // Select 'Pearl Satlada' -> returns & loads its vector layers into editor
+    await tester.tap(find.text('Pearl Satlada'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+
+    expect(find.text('SEED FRINGE'), findsOneWidget);
+    expect(find.textContaining('Loaded "Pearl Satlada"'), findsOneWidget);
   });
 }

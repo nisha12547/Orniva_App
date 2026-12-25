@@ -4,39 +4,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/design_system.dart';
 import '../../models/jewellery_item.dart';
+import '../../models/jewellery_template.dart';
 import '../../models/user_profile.dart';
 import '../../widgets/orniva_design_canvas.dart';
-
-class _StudioTemplate {
-  const _StudioTemplate({
-    required this.name,
-    required this.subtitle,
-    required this.metalIndex,
-    required this.stoneIndex,
-    required this.patternIndex,
-    required this.finishIndex,
-    required this.accentDrops,
-    required this.dropCount,
-    required this.ornateness,
-  });
-
-  final String name;
-  final String subtitle;
-  final int metalIndex;
-  final int stoneIndex;
-  final int patternIndex;
-  final int finishIndex;
-  final bool accentDrops;
-  final int dropCount;
-  final double ornateness;
-}
+import '../splash/splash_screen.dart';
+import 'jewellery_templates_screen.dart';
 
 /// Signature highlight feature of **ORNIVA**: **CREATE YOUR OWN JEWELLERY**.
 ///
 /// Interactive bespoke design workspace supporting **Necklace**, **Earrings**,
-/// **Rings**, **Bangles**, and **Anklets**, 15 editable heirloom templates,
-/// live vector canvas preview, metal/stone/pattern/finish controls, custom
-/// naming, artisan estimate calculation, and local persistence to Profile.
+/// **Rings**, **Bangles**, and **Anklets**, **20 editable layered vector
+/// templates** (4 per type), live `CustomPainter` canvas preview, customizable
+/// layers, artisan estimate calculation, and local persistence to Profile.
 class DesignStudioTab extends StatefulWidget {
   const DesignStudioTab({
     super.key,
@@ -54,7 +33,8 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
   final math.Random _random = math.Random();
 
   int _selectedTypeIndex = 0;
-  int _selectedTemplateIndex = 0;
+  late JewelleryTemplate _activeTemplate =
+      OrnivaTemplates.forType(_currentType).first;
   int _selectedMetal = 0;
   int _selectedStone = 0;
   int _selectedPattern = 0;
@@ -64,254 +44,9 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
   double _ornateness = 1.0;
   StudioBackdrop _backdrop = StudioBackdrop.velvet;
 
-  static const List<String> _jewelleryTypes = <String>[
-    'Necklace',
-    'Earrings',
-    'Rings',
-    'Bangles',
-    'Anklets',
-  ];
-
-  static const Map<String, List<_StudioTemplate>> _templates =
-      <String, List<_StudioTemplate>>{
-    'Necklace': <_StudioTemplate>[
-      _StudioTemplate(
-        name: 'Royal Choker',
-        subtitle: 'Jaipur Kundan collar',
-        metalIndex: 0,
-        stoneIndex: 0,
-        patternIndex: 1,
-        finishIndex: 0,
-        accentDrops: true,
-        dropCount: 7,
-        ornateness: 1.05,
-      ),
-      _StudioTemplate(
-        name: 'Temple Haar',
-        subtitle: 'Sculpted bridal drop',
-        metalIndex: 1,
-        stoneIndex: 1,
-        patternIndex: 0,
-        finishIndex: 2,
-        accentDrops: true,
-        dropCount: 9,
-        ornateness: 1.18,
-      ),
-      _StudioTemplate(
-        name: 'Crescent Hansli',
-        subtitle: 'Minimalist court torque',
-        metalIndex: 3,
-        stoneIndex: 2,
-        patternIndex: 2,
-        finishIndex: 1,
-        accentDrops: false,
-        dropCount: 5,
-        ornateness: 0.94,
-      ),
-    ],
-    'Earrings': <_StudioTemplate>[
-      _StudioTemplate(
-        name: 'Bell Jhumka',
-        subtitle: 'Dogra filigree dome',
-        metalIndex: 0,
-        stoneIndex: 1,
-        patternIndex: 0,
-        finishIndex: 0,
-        accentDrops: true,
-        dropCount: 6,
-        ornateness: 1.0,
-      ),
-      _StudioTemplate(
-        name: 'Chandbali Drop',
-        subtitle: 'Crescent pearl halo',
-        metalIndex: 2,
-        stoneIndex: 0,
-        patternIndex: 2,
-        finishIndex: 0,
-        accentDrops: true,
-        dropCount: 8,
-        ornateness: 1.1,
-      ),
-      _StudioTemplate(
-        name: 'Lotus Stud',
-        subtitle: 'Compact heirloom drop',
-        metalIndex: 1,
-        stoneIndex: 2,
-        patternIndex: 3,
-        finishIndex: 1,
-        accentDrops: false,
-        dropCount: 4,
-        ornateness: 0.88,
-      ),
-    ],
-    'Rings': <_StudioTemplate>[
-      _StudioTemplate(
-        name: 'Mughal Octagon',
-        subtitle: 'Table-cut royal crown',
-        metalIndex: 0,
-        stoneIndex: 2,
-        patternIndex: 1,
-        finishIndex: 0,
-        accentDrops: false,
-        dropCount: 6,
-        ornateness: 1.05,
-      ),
-      _StudioTemplate(
-        name: 'Polki Halo',
-        subtitle: 'Seed pearl statement',
-        metalIndex: 0,
-        stoneIndex: 0,
-        patternIndex: 0,
-        finishIndex: 1,
-        accentDrops: true,
-        dropCount: 10,
-        ornateness: 1.12,
-      ),
-      _StudioTemplate(
-        name: 'Navratna Band',
-        subtitle: 'Sculpted daily ring',
-        metalIndex: 2,
-        stoneIndex: 1,
-        patternIndex: 3,
-        finishIndex: 2,
-        accentDrops: true,
-        dropCount: 8,
-        ornateness: 0.90,
-      ),
-    ],
-    'Bangles': <_StudioTemplate>[
-      _StudioTemplate(
-        name: 'Carved Kada',
-        subtitle: 'Antique floral cuff',
-        metalIndex: 3,
-        stoneIndex: 1,
-        patternIndex: 0,
-        finishIndex: 2,
-        accentDrops: true,
-        dropCount: 8,
-        ornateness: 1.06,
-      ),
-      _StudioTemplate(
-        name: 'Pearl Stack',
-        subtitle: 'Paired festive duo',
-        metalIndex: 0,
-        stoneIndex: 0,
-        patternIndex: 3,
-        finishIndex: 0,
-        accentDrops: true,
-        dropCount: 10,
-        ornateness: 0.96,
-      ),
-      _StudioTemplate(
-        name: 'Filigree Cuff',
-        subtitle: 'Light diamond-cut arc',
-        metalIndex: 1,
-        stoneIndex: 2,
-        patternIndex: 1,
-        finishIndex: 1,
-        accentDrops: false,
-        dropCount: 6,
-        ornateness: 0.92,
-      ),
-    ],
-    'Anklets': <_StudioTemplate>[
-      _StudioTemplate(
-        name: 'Repoussé Payal',
-        subtitle: 'Sculpted floral drape',
-        metalIndex: 4,
-        stoneIndex: 1,
-        patternIndex: 0,
-        finishIndex: 2,
-        accentDrops: true,
-        dropCount: 9,
-        ornateness: 1.05,
-      ),
-      _StudioTemplate(
-        name: 'Ghungroo Chain',
-        subtitle: 'Melodic bridal bells',
-        metalIndex: 0,
-        stoneIndex: 4,
-        patternIndex: 2,
-        finishIndex: 0,
-        accentDrops: true,
-        dropCount: 11,
-        ornateness: 1.12,
-      ),
-      _StudioTemplate(
-        name: 'Lotus Kada',
-        subtitle: 'Minimal festive band',
-        metalIndex: 1,
-        stoneIndex: 3,
-        patternIndex: 3,
-        finishIndex: 1,
-        accentDrops: false,
-        dropCount: 5,
-        ornateness: 0.88,
-      ),
-    ],
-  };
-
-  static const List<({String name, String purity, Color swatch, int baseInr})>
-      _metals =
-      <({String name, String purity, Color swatch, int baseInr})>[
-    (
-      name: 'Champagne',
-      purity: '22K',
-      swatch: OrnivaColors.champagneGold,
-      baseInr: 145000,
-    ),
-    (
-      name: 'Yellow Gold',
-      purity: '22K',
-      swatch: Color(0xFFD9AE48),
-      baseInr: 142000,
-    ),
-    (
-      name: 'Rose Gold',
-      purity: '18K',
-      swatch: Color(0xFFC99B8A),
-      baseInr: 118000,
-    ),
-    (
-      name: 'Antique',
-      purity: '22K',
-      swatch: OrnivaColors.antiqueGold,
-      baseInr: 156000,
-    ),
-    (
-      name: 'Silver Wash',
-      purity: '925',
-      swatch: Color(0xFFC2BEB7),
-      baseInr: 48000,
-    ),
-  ];
-
-  static const List<({String name, Color swatch, int addInr})> _stones =
-      <({String name, Color swatch, int addInr})>[
-    (name: 'Uncut Polki', swatch: Color(0xFFF6F1E7), addInr: 48000),
-    (name: 'Ruby', swatch: OrnivaColors.rubyError, addInr: 36000),
-    (name: 'Emerald', swatch: OrnivaColors.emeraldSuccess, addInr: 42000),
-    (name: 'Sapphire', swatch: OrnivaColors.sapphireInfo, addInr: 44000),
-    (name: 'Pearl', swatch: Color(0xFFEAE2D4), addInr: 22000),
-  ];
-
-  static const List<String> _patterns = <String>[
-    'Floral',
-    'Geometric',
-    'Peacock',
-    'Minimal',
-  ];
-
-  static const List<String> _finishes = <String>[
-    'High Polish',
-    'Matte Brushed',
-    'Antique Patina',
-  ];
-
-  String get _currentType => _jewelleryTypes[_selectedTypeIndex];
-  List<_StudioTemplate> get _currentTemplates => _templates[_currentType]!;
-  _StudioTemplate get _activeTemplate =>
-      _currentTemplates[_selectedTemplateIndex];
+  String get _currentType => OrnivaTemplates.types[_selectedTypeIndex];
+  List<JewelleryTemplate> get _currentTemplates =>
+      OrnivaTemplates.forType(_currentType);
 
   int get _estimatedPriceInr {
     final typeMultiplier = switch (_currentType) {
@@ -322,18 +57,19 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
       'Anklets' => 0.65,
       _ => 1.0,
     };
-    final raw = (_metals[_selectedMetal].baseInr +
-            _stones[_selectedStone].addInr +
+    final raw = (OrnivaTemplates.metals[_selectedMetal].baseInr +
+            OrnivaTemplates.stones[_selectedStone].addInr +
             (_accentDrops ? _dropCount * 1800 : 0)) *
         typeMultiplier *
         _ornateness;
     return (raw / 500).round() * 500;
   }
 
-  void _applyTemplate(int index) {
-    final tpl = _currentTemplates[index];
+  void _loadTemplate(JewelleryTemplate tpl) {
+    final typeIdx = OrnivaTemplates.types.indexOf(tpl.jewelleryType);
     setState(() {
-      _selectedTemplateIndex = index;
+      if (typeIdx >= 0) _selectedTypeIndex = typeIdx;
+      _activeTemplate = tpl;
       _selectedMetal = tpl.metalIndex;
       _selectedStone = tpl.stoneIndex;
       _selectedPattern = tpl.patternIndex;
@@ -346,20 +82,37 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
 
   void _selectType(int index) {
     if (index == _selectedTypeIndex) return;
-    setState(() {
-      _selectedTypeIndex = index;
-      _selectedTemplateIndex = 0;
-    });
-    _applyTemplate(0);
+    _selectedTypeIndex = index;
+    _loadTemplate(OrnivaTemplates.forType(_currentType).first);
+  }
+
+  Future<void> _openTemplatesGallery() async {
+    final chosen = await Navigator.of(context).push<JewelleryTemplate>(
+      ornivaSilkRoute<JewelleryTemplate>(
+        JewelleryTemplatesScreen(initialType: _currentType),
+      ),
+    );
+    if (chosen != null && mounted) {
+      _loadTemplate(chosen);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text('Loaded "${chosen.name}" template into editor'),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+    }
   }
 
   void _randomize() {
+    final pool = _currentTemplates;
     setState(() {
-      _selectedTemplateIndex = _random.nextInt(_currentTemplates.length);
-      _selectedMetal = _random.nextInt(_metals.length);
-      _selectedStone = _random.nextInt(_stones.length);
-      _selectedPattern = _random.nextInt(_patterns.length);
-      _selectedFinish = _random.nextInt(_finishes.length);
+      _activeTemplate = pool[_random.nextInt(pool.length)];
+      _selectedMetal = _random.nextInt(OrnivaTemplates.metals.length);
+      _selectedStone = _random.nextInt(OrnivaTemplates.stones.length);
+      _selectedPattern = _random.nextInt(OrnivaTemplates.patterns.length);
+      _selectedFinish = _random.nextInt(OrnivaTemplates.finishes.length);
       _accentDrops = _random.nextBool();
       _dropCount = 4 + _random.nextInt(8);
       _ornateness = 0.8 + _random.nextDouble() * 0.42;
@@ -367,8 +120,8 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
   }
 
   void _saveDesign() {
-    final metal = _metals[_selectedMetal];
-    final stone = _stones[_selectedStone];
+    final metal = OrnivaTemplates.metals[_selectedMetal];
+    final stone = OrnivaTemplates.stones[_selectedStone];
     final design = CreatedDesign(
       id: 'dsn_${DateTime.now().microsecondsSinceEpoch}',
       silhouette: _currentType,
@@ -376,8 +129,8 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
       purity: metal.purity,
       stoneName: stone.name,
       templateName: _activeTemplate.name,
-      finish: _finishes[_selectedFinish],
-      pattern: _patterns[_selectedPattern],
+      finish: OrnivaTemplates.finishes[_selectedFinish],
+      pattern: OrnivaTemplates.patterns[_selectedPattern],
       customName: _nameController.text.trim(),
       estimatedPriceInr: _estimatedPriceInr,
       hasPearlDrops: _accentDrops,
@@ -403,8 +156,8 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
   @override
   Widget build(BuildContext context) {
     final ext = context.ornivaColors;
-    final metal = _metals[_selectedMetal];
-    final stone = _stones[_selectedStone];
+    final metal = OrnivaTemplates.metals[_selectedMetal];
+    final stone = OrnivaTemplates.stones[_selectedStone];
     final displayTitle = _nameController.text.trim().isNotEmpty
         ? _nameController.text.trim()
         : '${metal.name} ${_activeTemplate.name}';
@@ -414,6 +167,11 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
         title: const Text('DESIGN STUDIO'),
         actions: <Widget>[
           IconButton(
+            icon: Icon(Icons.dashboard_customize_outlined, color: ext.goldText),
+            tooltip: 'Browse all templates',
+            onPressed: _openTemplatesGallery,
+          ),
+          IconButton(
             icon: Icon(OrnivaIcons.sparkle, color: ext.goldText),
             tooltip: 'Surprise me',
             onPressed: _randomize,
@@ -421,7 +179,7 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
           IconButton(
             icon: Icon(Icons.refresh_rounded, color: ext.secondaryText),
             tooltip: 'Reset template',
-            onPressed: () => _applyTemplate(_selectedTemplateIndex),
+            onPressed: () => _loadTemplate(_activeTemplate),
           ),
         ],
       ),
@@ -448,7 +206,7 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Select an ornament type, edit heirloom templates, and shape every golden detail live.',
+              'Select an ornament type, pick from 20 editable vector templates, and shape every layered detail live.',
               style: context.textTheme.bodyMedium?.copyWith(height: 1.48),
             ),
             const SizedBox(height: OrnivaSpacing.lg),
@@ -456,18 +214,18 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             // 1. Live Interactive Drafting Canvas
             OrnivaDesignCanvas(
               jewelleryType: _currentType,
-              templateIndex: _selectedTemplateIndex,
+              templateIndex: _activeTemplate.variantIndex,
               metalColor: metal.swatch,
               stoneColor: stone.swatch,
               accentDrops: _accentDrops,
               dropCount: _dropCount,
               ornateness: _ornateness,
-              finish: _finishes[_selectedFinish],
-              pattern: _patterns[_selectedPattern],
+              finish: OrnivaTemplates.finishes[_selectedFinish],
+              pattern: OrnivaTemplates.patterns[_selectedPattern],
               backdrop: _backdrop,
               title: displayTitle,
               subtitle:
-                  '${metal.purity} ${metal.name} • ${stone.name} • ${_finishes[_selectedFinish]}',
+                  '${metal.purity} ${metal.name} • ${stone.name} • ${OrnivaTemplates.finishes[_selectedFinish]}',
             ),
             const SizedBox(height: OrnivaSpacing.sm),
 
@@ -521,6 +279,22 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                 ),
               ],
             ),
+
+            // Active editable vector layers bar
+            const SizedBox(height: OrnivaSpacing.md),
+            Wrap(
+              spacing: OrnivaSpacing.xs + 2,
+              runSpacing: OrnivaSpacing.xs + 2,
+              children: _activeTemplate.layers
+                  .map(
+                    (layer) => OrnivaBadge(
+                      label: layer,
+                      icon: Icons.layers_outlined,
+                      tone: OrnivaBadgeTone.neutral,
+                    ),
+                  )
+                  .toList(),
+            ),
             const SizedBox(height: OrnivaSpacing.xl),
 
             // 2. Five Jewellery Types
@@ -530,45 +304,67 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             ),
             const SizedBox(height: OrnivaSpacing.sm),
             OrnivaChipGroup(
-              items: _jewelleryTypes,
+              items: OrnivaTemplates.types,
               selectedIndex: _selectedTypeIndex,
               onSelected: _selectType,
             ),
             const SizedBox(height: OrnivaSpacing.xl),
 
-            // 3. Editable Heritage Templates
-            Text(
-              '02 • EDITABLE TEMPLATE',
-              style: OrnivaTypography.overline(color: ext.goldText),
+            // 3. Editable Vector Templates Carousel + Browse All Gallery link
+            OrnivaSectionHeader(
+              overline: '02 • Vector Templates',
+              title: 'Editable $_currentType Templates',
+              actionLabel: 'View All (${OrnivaTemplates.all.length})',
+              onAction: _openTemplatesGallery,
             ),
             const SizedBox(height: OrnivaSpacing.sm),
-            Row(
-              children: List<Widget>.generate(_currentTemplates.length, (i) {
-                final tpl = _currentTemplates[i];
-                final active = i == _selectedTemplateIndex;
-                return Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      right: i == _currentTemplates.length - 1
-                          ? 0
-                          : OrnivaSpacing.sm,
-                    ),
+            SizedBox(
+              height: 170,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                itemCount: _currentTemplates.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(width: OrnivaSpacing.md),
+                itemBuilder: (context, i) {
+                  final tpl = _currentTemplates[i];
+                  final active = tpl.id == _activeTemplate.id;
+                  return SizedBox(
+                    width: 132,
                     child: OrnivaCard(
-                      onTap: () => _applyTemplate(i),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: OrnivaSpacing.sm,
-                        vertical: OrnivaSpacing.md,
-                      ),
+                      onTap: () => _loadTemplate(tpl),
+                      padding: const EdgeInsets.all(OrnivaSpacing.xs + 2),
                       backgroundColor: active ? ext.goldTint : ext.cardSurface,
                       borderColor:
                           active ? ext.goldAccent : ext.hairlineBorder,
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
+                          Expanded(
+                            child: OrnivaDesignCanvas(
+                              jewelleryType: tpl.jewelleryType,
+                              templateIndex: tpl.variantIndex,
+                              metalColor:
+                                  OrnivaTemplates.metals[tpl.metalIndex].swatch,
+                              stoneColor:
+                                  OrnivaTemplates.stones[tpl.stoneIndex].swatch,
+                              accentDrops: tpl.accentDrops,
+                              dropCount: tpl.dropCount,
+                              ornateness: tpl.ornateness,
+                              finish: OrnivaTemplates.finishes[tpl.finishIndex],
+                              pattern:
+                                  OrnivaTemplates.patterns[tpl.patternIndex],
+                              backdrop: StudioBackdrop.velvet,
+                              title: tpl.name,
+                              subtitle: tpl.jewelleryType,
+                              compact: true,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
                           Text(
                             tpl.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
                             style: context.textTheme.labelSmall?.copyWith(
                               color: context.colorScheme.onSurface,
                               fontWeight:
@@ -576,12 +372,8 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                               letterSpacing: 0.1,
                             ),
                           ),
-                          const SizedBox(height: 2),
                           Text(
-                            tpl.subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
+                            '${tpl.layers.length} layers',
                             style: context.textTheme.bodySmall?.copyWith(
                               fontSize: 9.5,
                             ),
@@ -589,9 +381,9 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                         ],
                       ),
                     ),
-                  ),
-                );
-              }),
+                  );
+                },
+              ),
             ),
             const SizedBox(height: OrnivaSpacing.xl),
 
@@ -605,67 +397,71 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
               child: Row(
-                children: List<Widget>.generate(_metals.length, (index) {
-                  final item = _metals[index];
-                  final active = index == _selectedMetal;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: OrnivaSpacing.sm),
-                    child: OrnivaScaleTap(
-                      onTap: () => setState(() => _selectedMetal = index),
-                      child: AnimatedContainer(
-                        duration: OrnivaMotion.quick,
-                        width: 82,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: OrnivaSpacing.md,
-                          horizontal: OrnivaSpacing.xs,
-                        ),
-                        decoration: BoxDecoration(
-                          color: active ? ext.goldTint : ext.cardSurface,
-                          borderRadius: OrnivaRadius.input,
-                          border: Border.all(
-                            color: active ? ext.goldAccent : ext.hairlineBorder,
-                            width: active
-                                ? OrnivaBorder.medium
-                                : OrnivaBorder.hairline,
+                children: List<Widget>.generate(
+                  OrnivaTemplates.metals.length,
+                  (index) {
+                    final item = OrnivaTemplates.metals[index];
+                    final active = index == _selectedMetal;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: OrnivaSpacing.sm),
+                      child: OrnivaScaleTap(
+                        onTap: () => setState(() => _selectedMetal = index),
+                        child: AnimatedContainer(
+                          duration: OrnivaMotion.quick,
+                          width: 82,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: OrnivaSpacing.md,
+                            horizontal: OrnivaSpacing.xs,
                           ),
-                        ),
-                        child: Column(
-                          children: <Widget>[
-                            Container(
-                              width: 24,
-                              height: 24,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: item.swatch,
-                                border: Border.all(
-                                  color: Colors.black12,
-                                  width: 0.7,
+                          decoration: BoxDecoration(
+                            color: active ? ext.goldTint : ext.cardSurface,
+                            borderRadius: OrnivaRadius.input,
+                            border: Border.all(
+                              color:
+                                  active ? ext.goldAccent : ext.hairlineBorder,
+                              width: active
+                                  ? OrnivaBorder.medium
+                                  : OrnivaBorder.hairline,
+                            ),
+                          ),
+                          child: Column(
+                            children: <Widget>[
+                              Container(
+                                width: 24,
+                                height: 24,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: item.swatch,
+                                  border: Border.all(
+                                    color: Colors.black12,
+                                    width: 0.7,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: OrnivaSpacing.xs),
-                            Text(
-                              item.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.textTheme.labelSmall?.copyWith(
-                                color: context.colorScheme.onSurface,
-                                letterSpacing: 0.1,
-                                fontSize: 10,
+                              const SizedBox(height: OrnivaSpacing.xs),
+                              Text(
+                                item.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.textTheme.labelSmall?.copyWith(
+                                  color: context.colorScheme.onSurface,
+                                  letterSpacing: 0.1,
+                                  fontSize: 10,
+                                ),
                               ),
-                            ),
-                            Text(
-                              item.purity,
-                              style: context.textTheme.bodySmall?.copyWith(
-                                fontSize: 9.5,
+                              Text(
+                                item.purity,
+                                style: context.textTheme.bodySmall?.copyWith(
+                                  fontSize: 9.5,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                }),
+                    );
+                  },
+                ),
               ),
             ),
             const SizedBox(height: OrnivaSpacing.xl),
@@ -679,56 +475,59 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             Wrap(
               spacing: OrnivaSpacing.sm,
               runSpacing: OrnivaSpacing.sm,
-              children: List<Widget>.generate(_stones.length, (index) {
-                final item = _stones[index];
-                final active = index == _selectedStone;
-                return OrnivaScaleTap(
-                  onTap: () => setState(() => _selectedStone = index),
-                  child: AnimatedContainer(
-                    duration: OrnivaMotion.quick,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 13,
-                      vertical: 9,
-                    ),
-                    decoration: BoxDecoration(
-                      color: active ? ext.goldTint : ext.cardSurface,
-                      borderRadius: OrnivaRadius.chip,
-                      border: Border.all(
-                        color: active ? ext.goldAccent : ext.hairlineBorder,
-                        width: active
-                            ? OrnivaBorder.medium
-                            : OrnivaBorder.hairline,
+              children: List<Widget>.generate(
+                OrnivaTemplates.stones.length,
+                (index) {
+                  final item = OrnivaTemplates.stones[index];
+                  final active = index == _selectedStone;
+                  return OrnivaScaleTap(
+                    onTap: () => setState(() => _selectedStone = index),
+                    child: AnimatedContainer(
+                      duration: OrnivaMotion.quick,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 13,
+                        vertical: 9,
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Container(
-                          width: 12,
-                          height: 12,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: item.swatch,
-                            border: Border.all(
-                              color: Colors.black12,
-                              width: 0.6,
+                      decoration: BoxDecoration(
+                        color: active ? ext.goldTint : ext.cardSurface,
+                        borderRadius: OrnivaRadius.chip,
+                        border: Border.all(
+                          color: active ? ext.goldAccent : ext.hairlineBorder,
+                          width: active
+                              ? OrnivaBorder.medium
+                              : OrnivaBorder.hairline,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: item.swatch,
+                              border: Border.all(
+                                color: Colors.black12,
+                                width: 0.6,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 7),
-                        Text(
-                          item.name,
-                          style: context.textTheme.labelMedium?.copyWith(
-                            color: active
-                                ? ext.goldText
-                                : context.colorScheme.onSurface,
+                          const SizedBox(width: 7),
+                          Text(
+                            item.name,
+                            style: context.textTheme.labelMedium?.copyWith(
+                              color: active
+                                  ? ext.goldText
+                                  : context.colorScheme.onSurface,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              }),
+                  );
+                },
+              ),
             ),
             const SizedBox(height: OrnivaSpacing.xl),
 
@@ -738,13 +537,13 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             ),
             const SizedBox(height: OrnivaSpacing.sm),
             OrnivaChipGroup(
-              items: _patterns,
+              items: OrnivaTemplates.patterns,
               selectedIndex: _selectedPattern,
               onSelected: (index) => setState(() => _selectedPattern = index),
             ),
             const SizedBox(height: OrnivaSpacing.sm),
             OrnivaChipGroup(
-              items: _finishes,
+              items: OrnivaTemplates.finishes,
               selectedIndex: _selectedFinish,
               onSelected: (index) => setState(() => _selectedFinish = index),
             ),
