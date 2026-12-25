@@ -10,10 +10,7 @@ import '../../widgets/orniva_design_canvas.dart';
 /// Every card renders a live `CustomPainter` vector preview (never a static
 /// photograph). Tapping a template returns it straight to the Design Editor.
 class JewelleryTemplatesScreen extends StatefulWidget {
-  const JewelleryTemplatesScreen({
-    super.key,
-    this.initialType = 'All',
-  });
+  const JewelleryTemplatesScreen({super.key, this.initialType = 'All'});
 
   final String initialType;
 
@@ -28,8 +25,9 @@ class _JewelleryTemplatesScreenState extends State<JewelleryTemplatesScreen> {
     ...OrnivaTemplates.types,
   ];
 
-  late int _selectedFilterIndex =
-      _filters.indexOf(widget.initialType).clamp(0, _filters.length - 1);
+  late int _selectedFilterIndex = _filters
+      .indexOf(widget.initialType)
+      .clamp(0, _filters.length - 1);
 
   @override
   Widget build(BuildContext context) {
@@ -112,16 +110,13 @@ class _JewelleryTemplatesScreenState extends State<JewelleryTemplatesScreen> {
                 crossAxisSpacing: OrnivaSpacing.md,
                 childAspectRatio: aspectRatio,
               ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final tpl = templates[index];
-                  return _TemplateCard(
-                    template: tpl,
-                    onTap: () => Navigator.of(context).pop(tpl),
-                  );
-                },
-                childCount: templates.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final tpl = templates[index];
+                return _TemplateCard(
+                  template: tpl,
+                  onTap: () => Navigator.of(context).pop(tpl),
+                );
+              }, childCount: templates.length),
             ),
           ),
         ],
@@ -131,10 +126,7 @@ class _JewelleryTemplatesScreenState extends State<JewelleryTemplatesScreen> {
 }
 
 class _TemplateCard extends StatelessWidget {
-  const _TemplateCard({
-    required this.template,
-    required this.onTap,
-  });
+  const _TemplateCard({required this.template, required this.onTap});
 
   final JewelleryTemplate template;
   final VoidCallback onTap;
@@ -220,11 +212,7 @@ class _TemplateCard extends StatelessWidget {
                       .copyWith(fontSize: 8.8),
                 ),
               ),
-              Icon(
-                OrnivaIcons.arrowRight,
-                size: 14,
-                color: ext.goldText,
-              ),
+              Icon(OrnivaIcons.arrowRight, size: 14, color: ext.goldText),
             ],
           ),
         ],

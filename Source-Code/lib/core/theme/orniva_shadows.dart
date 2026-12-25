@@ -54,8 +54,9 @@ abstract final class OrnivaShadows {
     final isDark = context.isDarkMode;
     return <BoxShadow>[
       BoxShadow(
-        color: OrnivaColors.champagneGold
-            .withValues(alpha: isDark ? 0.22 : 0.28),
+        color: OrnivaColors.champagneGold.withValues(
+          alpha: isDark ? 0.22 : 0.28,
+        ),
         blurRadius: 20,
         spreadRadius: -2,
         offset: const Offset(0, 8),

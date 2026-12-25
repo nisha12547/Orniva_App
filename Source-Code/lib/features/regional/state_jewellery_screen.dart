@@ -39,8 +39,7 @@ class StateJewelleryScreen extends StatelessWidget {
               child: OrnivaIconButton(
                 size: 38,
                 icon: OrnivaIcons.arrowBack,
-                backgroundColor:
-                    OrnivaColors.pureIvory.withValues(alpha: 0.90),
+                backgroundColor: OrnivaColors.pureIvory.withValues(alpha: 0.90),
                 iconColor: OrnivaColors.espresso,
                 tooltip: 'Back',
                 onPressed: () => Navigator.of(context).pop(),
@@ -133,8 +132,9 @@ class StateJewelleryScreen extends StatelessWidget {
                       const SizedBox(height: OrnivaSpacing.sm),
                       Text(
                         heritage.history,
-                        style:
-                            context.textTheme.bodyMedium?.copyWith(height: 1.6),
+                        style: context.textTheme.bodyMedium?.copyWith(
+                          height: 1.6,
+                        ),
                       ),
                     ],
                   ),
@@ -212,8 +212,9 @@ class StateJewelleryScreen extends StatelessWidget {
                       crossAxisCount: 2,
                       mainAxisSpacing: OrnivaSpacing.md,
                       crossAxisSpacing: OrnivaSpacing.md,
-                      childAspectRatio:
-                          MediaQuery.sizeOf(context).width < 400 ? 0.50 : 0.56,
+                      childAspectRatio: MediaQuery.sizeOf(context).width < 400
+                          ? 0.50
+                          : 0.56,
                     ),
                     itemBuilder: (context, index) {
                       final item = matching[index];
@@ -223,10 +224,8 @@ class StateJewelleryScreen extends StatelessWidget {
                         heroPrefix: prefix,
                         isSaved: savedIds.contains(item.id),
                         onWishlistTap: () => onToggleSave(item.id),
-                        onTap: () => onOpenItem(
-                          item,
-                          heroTag: '${prefix}_${item.id}',
-                        ),
+                        onTap: () =>
+                            onOpenItem(item, heroTag: '${prefix}_${item.id}'),
                       );
                     },
                   ),

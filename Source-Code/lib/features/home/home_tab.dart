@@ -89,8 +89,9 @@ class _HomeTabState extends State<HomeTab> {
 
   Future<void> _shareFact(BuildContext btnCtx, JewelleryFact fact) async {
     final box = btnCtx.findRenderObject() as RenderBox?;
-    final origin =
-        box != null ? box.localToGlobal(Offset.zero) & box.size : null;
+    final origin = box != null
+        ? box.localToGlobal(Offset.zero) & box.size
+        : null;
     try {
       await SharePlus.instance.share(
         ShareParams(
@@ -184,10 +185,12 @@ class _HomeTabState extends State<HomeTab> {
   @override
   Widget build(BuildContext context) {
     final ext = context.ornivaColors;
-    final featuredItems =
-        OrnivaCatalogue.items.where((i) => i.isFeatured).toList();
-    final recommendedItems =
-        OrnivaCatalogue.items.where((i) => i.isRecommended).toList();
+    final featuredItems = OrnivaCatalogue.items
+        .where((i) => i.isFeatured)
+        .toList();
+    final recommendedItems = OrnivaCatalogue.items
+        .where((i) => i.isRecommended)
+        .toList();
     final recentlyViewedItems = widget.recentlyViewedIds
         .map(OrnivaCatalogue.findById)
         .whereType<JewelleryItem>()
@@ -549,7 +552,9 @@ class _HomeTabState extends State<HomeTab> {
                     const SizedBox(height: 4),
                     Text(
                       'Journey through Tamil Nadu temple gold, Rajasthani Kundan, Kerala 916 bangles, Maharashtrian naths & more.',
-                      style: context.textTheme.bodySmall?.copyWith(height: 1.48),
+                      style: context.textTheme.bodySmall?.copyWith(
+                        height: 1.48,
+                      ),
                     ),
                     const SizedBox(height: OrnivaSpacing.md),
                     const Wrap(
@@ -711,30 +716,27 @@ class _HomeTabState extends State<HomeTab> {
                 crossAxisSpacing: OrnivaSpacing.md,
                 childAspectRatio: 0.67,
               ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final item = recommendedItems[index];
-                  return OrnivaJewelleryCard(
-                    name: item.name,
-                    category: item.recommendationTag ?? item.category,
-                    price: item.priceLabel,
-                    weightLabel: item.weightLabel,
-                    hallmark: item.hallmark,
-                    isWishlisted: widget.savedIds.contains(item.id),
-                    onWishlistTap: () => widget.onToggleSave(item.id),
-                    onTap: () => widget.onOpenItem(item),
-                    artwork: OrnivaJewelleryImage(
-                      assetPath: item.imageAsset,
-                      borderRadius: OrnivaRadius.card,
-                      width: double.infinity,
-                      height: double.infinity,
-                      fallbackIconSize: 38,
-                      semanticLabel: item.name,
-                    ),
-                  );
-                },
-                childCount: recommendedItems.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final item = recommendedItems[index];
+                return OrnivaJewelleryCard(
+                  name: item.name,
+                  category: item.recommendationTag ?? item.category,
+                  price: item.priceLabel,
+                  weightLabel: item.weightLabel,
+                  hallmark: item.hallmark,
+                  isWishlisted: widget.savedIds.contains(item.id),
+                  onWishlistTap: () => widget.onToggleSave(item.id),
+                  onTap: () => widget.onOpenItem(item),
+                  artwork: OrnivaJewelleryImage(
+                    assetPath: item.imageAsset,
+                    borderRadius: OrnivaRadius.card,
+                    width: double.infinity,
+                    height: double.infinity,
+                    fallbackIconSize: 38,
+                    semanticLabel: item.name,
+                  ),
+                );
+              }, childCount: recommendedItems.length),
             ),
           ),
 
@@ -752,8 +754,7 @@ class _HomeTabState extends State<HomeTab> {
                   OrnivaFeatureCard(
                     overline: 'Bespoke Atelier',
                     title: 'Create Your Own Heirloom',
-                    description:
-                        'Compose silhouette, champagne gold tone, and heritage gemstones in the Design Studio.',
+                    description: 'Compose silhouette, champagne gold tone, and heritage gemstones in the Design Studio.',
                     ctaLabel: 'Open Studio',
                     onPressed: widget.onOpenStudio,
                   ),
@@ -761,8 +762,7 @@ class _HomeTabState extends State<HomeTab> {
                   OrnivaInfoTile(
                     icon: Icons.compare_arrows_rounded,
                     title: 'Compare Two Ornaments',
-                    subtitle:
-                        'Place any two pieces side by side across origin, material & craft.',
+                    subtitle: 'Place any two pieces side by side across origin, material & craft.',
                     onTap: widget.onOpenComparison,
                   ),
                 ],
@@ -776,10 +776,7 @@ class _HomeTabState extends State<HomeTab> {
 }
 
 class _HomeSearchBar extends StatelessWidget {
-  const _HomeSearchBar({
-    required this.onTap,
-    required this.onFilterTap,
-  });
+  const _HomeSearchBar({required this.onTap, required this.onFilterTap});
 
   final VoidCallback onTap;
   final VoidCallback onFilterTap;
@@ -916,8 +913,9 @@ class _FeaturedPieceCard extends StatelessWidget {
                   iconColor: isSaved
                       ? OrnivaColors.rubyError
                       : OrnivaColors.espresso,
-                  backgroundColor:
-                      OrnivaColors.pureIvory.withValues(alpha: 0.90),
+                  backgroundColor: OrnivaColors.pureIvory.withValues(
+                    alpha: 0.90,
+                  ),
                   tooltip: isSaved ? 'Remove from saved' : 'Save piece',
                   onPressed: onWishlistTap,
                 ),
@@ -1187,7 +1185,8 @@ class _DailyFactCard extends StatelessWidget {
               key: ValueKey<String>(fact.title),
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                if (fact.imageAsset != null && fact.imageAsset!.isNotEmpty) ...<Widget>[
+                if (fact.imageAsset != null &&
+                    fact.imageAsset!.isNotEmpty) ...<Widget>[
                   ClipRRect(
                     borderRadius: OrnivaRadius.card,
                     child: SizedBox(
@@ -1202,10 +1201,7 @@ class _DailyFactCard extends StatelessWidget {
                   ),
                   const SizedBox(height: OrnivaSpacing.md),
                 ],
-                Text(
-                  fact.title,
-                  style: context.textTheme.headlineSmall,
-                ),
+                Text(fact.title, style: context.textTheme.headlineSmall),
                 const SizedBox(height: OrnivaSpacing.xs + 2),
                 Text(
                   fact.body,
@@ -1246,10 +1242,7 @@ class _DailyFactCard extends StatelessWidget {
 }
 
 class _RecentlyViewedCard extends StatelessWidget {
-  const _RecentlyViewedCard({
-    required this.item,
-    required this.onTap,
-  });
+  const _RecentlyViewedCard({required this.item, required this.onTap});
 
   final JewelleryItem item;
   final VoidCallback onTap;
@@ -1363,8 +1356,7 @@ class _NameEditorSheetState extends State<_NameEditorSheet> {
           const SizedBox(height: OrnivaSpacing.lg),
           OrnivaGoldButton(
             label: 'Save Greeting',
-            onPressed: () =>
-                Navigator.of(context).pop(_controller.text.trim()),
+            onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
           ),
         ],
       ),

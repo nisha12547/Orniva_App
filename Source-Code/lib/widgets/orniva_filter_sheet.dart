@@ -55,8 +55,9 @@ class _OrnivaFilterSheetState extends State<_OrnivaFilterSheet> {
   Widget build(BuildContext context) {
     final ext = context.ornivaColors;
     final matchCount = widget.resultCountFor(_state);
-    final categoryNames =
-        OrnivaCatalogue.categories.map((c) => c.name).toList();
+    final categoryNames = OrnivaCatalogue.categories
+        .map((c) => c.name)
+        .toList();
 
     return SafeArea(
       top: false,
@@ -225,7 +226,8 @@ class _OrnivaFilterSheetState extends State<_OrnivaFilterSheet> {
                     Expanded(
                       child: OrnivaSecondaryButton(
                         label: 'Clear All',
-                        onPressed: (_state.hasActiveFilters ||
+                        onPressed:
+                            (_state.hasActiveFilters ||
                                 _state.sort != OrnivaSortOption.recentlyAdded)
                             ? () => _update(_state.clearAll())
                             : null,
@@ -272,10 +274,7 @@ class _FilterGroup extends StatelessWidget {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Text(
-              title,
-              style: OrnivaTypography.overline(color: ext.goldText),
-            ),
+            Text(title, style: OrnivaTypography.overline(color: ext.goldText)),
             if (selected.isNotEmpty) ...<Widget>[
               const SizedBox(width: OrnivaSpacing.xs + 2),
               Text(
@@ -325,8 +324,8 @@ class _SelectPill extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? (context.isDarkMode
-                  ? OrnivaColors.darkChampagne
-                  : OrnivaColors.richBrown)
+                    ? OrnivaColors.darkChampagne
+                    : OrnivaColors.richBrown)
               : ext.subtleSurface,
           borderRadius: OrnivaRadius.chip,
           border: Border.all(
@@ -339,8 +338,8 @@ class _SelectPill extends StatelessWidget {
           style: context.textTheme.labelMedium?.copyWith(
             color: selected
                 ? (context.isDarkMode
-                    ? OrnivaColors.espresso
-                    : OrnivaColors.pureIvory)
+                      ? OrnivaColors.espresso
+                      : OrnivaColors.pureIvory)
                 : ext.secondaryText,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             letterSpacing: 0.3,

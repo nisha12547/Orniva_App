@@ -197,14 +197,12 @@ class OrnivaChipGroup extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isSelected
                       ? (context.isDarkMode
-                          ? OrnivaColors.darkChampagne
-                          : OrnivaColors.richBrown)
+                            ? OrnivaColors.darkChampagne
+                            : OrnivaColors.richBrown)
                       : ext.cardSurface,
                   borderRadius: OrnivaRadius.chip,
                   border: Border.all(
-                    color: isSelected
-                        ? Colors.transparent
-                        : ext.hairlineBorder,
+                    color: isSelected ? Colors.transparent : ext.hairlineBorder,
                     width: OrnivaBorder.hairline,
                   ),
                 ),
@@ -213,8 +211,8 @@ class OrnivaChipGroup extends StatelessWidget {
                   style: context.textTheme.labelMedium?.copyWith(
                     color: isSelected
                         ? (context.isDarkMode
-                            ? OrnivaColors.espresso
-                            : OrnivaColors.pureIvory)
+                              ? OrnivaColors.espresso
+                              : OrnivaColors.pureIvory)
                         : ext.secondaryText,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     letterSpacing: 0.6,

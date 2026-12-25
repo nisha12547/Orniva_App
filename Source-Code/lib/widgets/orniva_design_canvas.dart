@@ -67,47 +67,47 @@ class OrnivaDesignCanvas extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bgGradient, gridColor, titleColor, subColor) = switch (backdrop) {
       StudioBackdrop.velvet => (
-          const RadialGradient(
-            center: Alignment(0, -0.15),
-            radius: 1.05,
-            colors: <Color>[
-              Color(0xFF3E2B1E),
-              Color(0xFF21160F),
-              Color(0xFF140D09),
-            ],
-          ),
-          OrnivaColors.champagneGold.withValues(alpha: 0.08),
-          OrnivaColors.pureIvory,
-          OrnivaColors.champagneLight,
+        const RadialGradient(
+          center: Alignment(0, -0.15),
+          radius: 1.05,
+          colors: <Color>[
+            Color(0xFF3E2B1E),
+            Color(0xFF21160F),
+            Color(0xFF140D09),
+          ],
         ),
+        OrnivaColors.champagneGold.withValues(alpha: 0.08),
+        OrnivaColors.pureIvory,
+        OrnivaColors.champagneLight,
+      ),
       StudioBackdrop.ivory => (
-          const RadialGradient(
-            center: Alignment(0, -0.2),
-            radius: 1.1,
-            colors: <Color>[
-              Color(0xFFFFFDF9),
-              Color(0xFFF4ECDC),
-              Color(0xFFE7DAC2),
-            ],
-          ),
-          OrnivaColors.antiqueGold.withValues(alpha: 0.11),
-          OrnivaColors.espresso,
-          OrnivaColors.antiqueGold,
+        const RadialGradient(
+          center: Alignment(0, -0.2),
+          radius: 1.1,
+          colors: <Color>[
+            Color(0xFFFFFDF9),
+            Color(0xFFF4ECDC),
+            Color(0xFFE7DAC2),
+          ],
         ),
+        OrnivaColors.antiqueGold.withValues(alpha: 0.11),
+        OrnivaColors.espresso,
+        OrnivaColors.antiqueGold,
+      ),
       StudioBackdrop.blueprint => (
-          const RadialGradient(
-            center: Alignment(0, -0.15),
-            radius: 1.1,
-            colors: <Color>[
-              Color(0xFF243342),
-              Color(0xFF1A2530),
-              Color(0xFF131B24),
-            ],
-          ),
-          const Color(0xFFBBD3E8).withValues(alpha: 0.13),
-          const Color(0xFFF3F7FA),
-          OrnivaColors.champagneLight,
+        const RadialGradient(
+          center: Alignment(0, -0.15),
+          radius: 1.1,
+          colors: <Color>[
+            Color(0xFF243342),
+            Color(0xFF1A2530),
+            Color(0xFF131B24),
+          ],
         ),
+        const Color(0xFFBBD3E8).withValues(alpha: 0.13),
+        const Color(0xFFF3F7FA),
+        OrnivaColors.champagneLight,
+      ),
     };
 
     return Container(
@@ -205,10 +205,7 @@ class OrnivaDesignCanvas extends StatelessWidget {
 }
 
 class _DraftingGridPainter extends CustomPainter {
-  _DraftingGridPainter({
-    required this.color,
-    required this.showCrosshair,
-  });
+  _DraftingGridPainter({required this.color, required this.showCrosshair});
 
   final Color color;
   final bool showCrosshair;
@@ -308,14 +305,24 @@ class _JewelleryPainter extends CustomPainter {
       p.shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: <Color>[_metalHighlight, metalColor, _metalShadow, _metalHighlight],
+        colors: <Color>[
+          _metalHighlight,
+          metalColor,
+          _metalShadow,
+          _metalHighlight,
+        ],
       ).createShader(bounds);
     }
     return p;
   }
 
-  void _drawGem(Canvas canvas, Offset center, double baseRadius,
-      {bool square = false, bool isCenter = false}) {
+  void _drawGem(
+    Canvas canvas,
+    Offset center,
+    double baseRadius, {
+    bool square = false,
+    bool isCenter = false,
+  }) {
     final radius = baseRadius * stoneScale;
     final gemPaint = Paint()
       ..shader = RadialGradient(
@@ -363,8 +370,9 @@ class _JewelleryPainter extends CustomPainter {
         }
       } else if (pattern == 'Peacock') {
         final fanPaint = Paint()
-          ..color = (enamelColor ?? const Color(0xFF2C7A8C))
-              .withValues(alpha: 0.85)
+          ..color = (enamelColor ?? const Color(0xFF2C7A8C)).withValues(
+            alpha: 0.85,
+          )
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.6;
         for (int i = -2; i <= 2; i++) {
@@ -374,11 +382,7 @@ class _JewelleryPainter extends CustomPainter {
             center.dy + math.sin(a) * (radius + 9.5),
           );
           canvas.drawLine(center, tip, fanPaint);
-          canvas.drawCircle(
-            tip,
-            2.1,
-            Paint()..color = _metalHighlight,
-          );
+          canvas.drawCircle(tip, 2.1, Paint()..color = _metalHighlight);
         }
       }
     }
@@ -610,10 +614,8 @@ class _JewelleryPainter extends CustomPainter {
         if (filigreeTrim) {
           for (int i = 0; i < 9; i++) {
             final a = math.pi * (0.16 + (i / 8) * 0.68);
-            final fx = crescentRect.center.dx +
-                math.cos(a) * (35 * ornateness);
-            final fy = crescentRect.center.dy +
-                math.sin(a) * (35 * ornateness);
+            final fx = crescentRect.center.dx + math.cos(a) * (35 * ornateness);
+            final fy = crescentRect.center.dy + math.sin(a) * (35 * ornateness);
             canvas.drawCircle(
               Offset(fx, fy),
               1.9 * ornateness,
@@ -657,10 +659,7 @@ class _JewelleryPainter extends CustomPainter {
           for (int i = 0; i < 7; i++) {
             final t = i / 6;
             canvas.drawCircle(
-              Offset(
-                x + (t - 0.5) * 52 * ornateness,
-                c.dy + 23.5 * ornateness,
-              ),
+              Offset(x + (t - 0.5) * 52 * ornateness, c.dy + 23.5 * ornateness),
               1.9 * ornateness,
               Paint()..color = _metalHighlight,
             );
@@ -789,12 +788,7 @@ class _JewelleryPainter extends CustomPainter {
         if (stonePlacement == 'Alternating' && i.isOdd) {
           _drawPearl(canvas, Offset(gx, gy), 3.8 * ornateness * stoneScale);
         } else if (i.isEven || isTop || stonePlacement == 'All Around') {
-          _drawGem(
-            canvas,
-            Offset(gx, gy),
-            4.4 * ornateness,
-            isCenter: isTop,
-          );
+          _drawGem(canvas, Offset(gx, gy), 4.4 * ornateness, isCenter: isTop);
         } else if (accentDrops) {
           _drawPearl(canvas, Offset(gx, gy), 3.6 * ornateness);
         }
@@ -805,7 +799,12 @@ class _JewelleryPainter extends CustomPainter {
   void _paintAnklet(Canvas canvas, Size size, Offset c, Rect bounds) {
     final p = Path()
       ..moveTo(c.dx - size.width * 0.38, c.dy - 8)
-      ..quadraticBezierTo(c.dx, c.dy + 48 * ornateness, c.dx + size.width * 0.38, c.dy - 8);
+      ..quadraticBezierTo(
+        c.dx,
+        c.dy + 48 * ornateness,
+        c.dx + size.width * 0.38,
+        c.dy - 8,
+      );
     canvas.drawPath(p, _metalStroke(8.0 * ornateness, bounds));
     if (enamelColor != null) {
       canvas.drawPath(
@@ -821,8 +820,8 @@ class _JewelleryPainter extends CustomPainter {
       for (int i = 0; i <= 14; i++) {
         final t = i / 14;
         final x = c.dx + (t - 0.5) * size.width * 0.74;
-        final y = (c.dy - 14) +
-            (1 - (2 * t - 1) * (2 * t - 1)) * 28 * ornateness;
+        final y =
+            (c.dy - 14) + (1 - (2 * t - 1) * (2 * t - 1)) * 28 * ornateness;
         canvas.drawCircle(
           Offset(x, y),
           1.7 * ornateness,

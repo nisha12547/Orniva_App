@@ -63,10 +63,7 @@ class _OrnivaFadeSlideInState extends State<OrnivaFadeSlideIn>
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: _opacity,
-      child: SlideTransition(
-        position: _slide,
-        child: widget.child,
-      ),
+      child: SlideTransition(position: _slide, child: widget.child),
     );
   }
 }
@@ -178,11 +175,7 @@ class _OrnivaShimmerState extends State<OrnivaShimmer>
 
 /// Subtle ambient champagne pulse dot for live showroom/concierge indicators.
 class OrnivaGoldPulse extends StatefulWidget {
-  const OrnivaGoldPulse({
-    super.key,
-    this.size = 8,
-    this.color,
-  });
+  const OrnivaGoldPulse({super.key, this.size = 8, this.color});
 
   final double size;
   final Color? color;

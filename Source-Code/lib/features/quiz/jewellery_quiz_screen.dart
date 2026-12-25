@@ -28,8 +28,9 @@ class _JewelleryQuizScreenState extends State<JewelleryQuizScreen> {
 
   late QuizDifficulty _difficulty = widget.initialDifficulty;
   _QuizStage _stage = _QuizStage.intro;
-  late List<JewelleryQuizQuestion> _questions =
-      OrnivaQuizBank.forDifficulty(_difficulty);
+  late List<JewelleryQuizQuestion> _questions = OrnivaQuizBank.forDifficulty(
+    _difficulty,
+  );
   final List<int?> _answers = <int?>[];
 
   int _index = 0;
@@ -98,9 +99,8 @@ class _JewelleryQuizScreenState extends State<JewelleryQuizScreen> {
               icon: OrnivaIcons.arrowBack,
               tooltip: 'Close quiz',
               onPressed: () {
-                Navigator.of(context).pop(
-                  _stage == _QuizStage.results ? _score : null,
-                );
+                Navigator.of(context)
+                    .pop(_stage == _QuizStage.results ? _score : null);
               },
             ),
           ),
@@ -166,14 +166,8 @@ class _JewelleryQuizScreenState extends State<JewelleryQuizScreen> {
                 label: 'Traditional Jewellery',
                 tone: OrnivaBadgeTone.neutral,
               ),
-              OrnivaBadge(
-                label: 'Materials',
-                tone: OrnivaBadgeTone.neutral,
-              ),
-              OrnivaBadge(
-                label: 'History',
-                tone: OrnivaBadgeTone.neutral,
-              ),
+              OrnivaBadge(label: 'Materials', tone: OrnivaBadgeTone.neutral),
+              OrnivaBadge(label: 'History', tone: OrnivaBadgeTone.neutral),
               OrnivaBadge(
                 label: 'Regional Styles',
                 tone: OrnivaBadgeTone.neutral,
@@ -249,10 +243,7 @@ class _JewelleryQuizScreenState extends State<JewelleryQuizScreen> {
             ),
           ),
           const SizedBox(height: OrnivaSpacing.lg),
-          OrnivaBadge(
-            label: q.topic,
-            icon: OrnivaIcons.hallmark,
-          ),
+          OrnivaBadge(label: q.topic, icon: OrnivaIcons.hallmark),
           const SizedBox(height: OrnivaSpacing.sm + 2),
           Text(
             q.prompt,
@@ -277,8 +268,7 @@ class _JewelleryQuizScreenState extends State<JewelleryQuizScreen> {
               backgroundColor: isCorrect
                   ? ext.successContainer
                   : context.colorScheme.errorContainer,
-              borderColor:
-                  isCorrect ? ext.success : context.colorScheme.error,
+              borderColor: isCorrect ? ext.success : context.colorScheme.error,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -367,10 +357,7 @@ class _JewelleryQuizScreenState extends State<JewelleryQuizScreen> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: ext.cardSurface,
-                    border: Border.all(
-                      color: ext.goldAccent,
-                      width: 3,
-                    ),
+                    border: Border.all(color: ext.goldAccent, width: 3),
                     boxShadow: OrnivaShadows.goldGlow(context),
                   ),
                   child: Column(
@@ -587,17 +574,17 @@ class _OptionCard extends StatelessWidget {
     final bgColor = !isLocked
         ? ext.cardSurface
         : isCorrect
-            ? ext.successContainer
-            : isSelected
-                ? context.colorScheme.errorContainer
-                : ext.subtleSurface;
+        ? ext.successContainer
+        : isSelected
+        ? context.colorScheme.errorContainer
+        : ext.subtleSurface;
     final borderColor = !isLocked
         ? ext.hairlineBorder
         : isCorrect
-            ? ext.success
-            : isSelected
-                ? context.colorScheme.error
-                : ext.hairlineBorder;
+        ? ext.success
+        : isSelected
+        ? context.colorScheme.error
+        : ext.hairlineBorder;
 
     return OrnivaCard(
       onTap: isLocked ? null : onTap,
@@ -617,10 +604,10 @@ class _OptionCard extends StatelessWidget {
               color: !isLocked
                   ? ext.subtleSurface
                   : isCorrect
-                      ? ext.success
-                      : isSelected
-                          ? context.colorScheme.error
-                          : ext.cardSurface,
+                  ? ext.success
+                  : isSelected
+                  ? context.colorScheme.error
+                  : ext.cardSurface,
             ),
             alignment: Alignment.center,
             child: Text(
@@ -733,10 +720,7 @@ class _ReviewCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          Text(
-            question.prompt,
-            style: context.textTheme.titleSmall,
-          ),
+          Text(question.prompt, style: context.textTheme.titleSmall),
           const SizedBox(height: 4),
           Text(
             'Answer: ${question.options[question.correctIndex]}',

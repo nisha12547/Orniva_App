@@ -35,9 +35,7 @@ class _RegionalExplorerScreenState extends State<RegionalExplorerScreen> {
   List<IndianStateHeritage> get _filteredStates {
     final zone = OrnivaRegionalHeritage.zones[_selectedZoneIndex];
     if (zone == 'All') return OrnivaRegionalHeritage.states;
-    return OrnivaRegionalHeritage.states
-        .where((s) => s.zone == zone)
-        .toList();
+    return OrnivaRegionalHeritage.states.where((s) => s.zone == zone).toList();
   }
 
   void _openState(IndianStateHeritage state) {
@@ -162,19 +160,20 @@ class _RegionalExplorerScreenState extends State<RegionalExplorerScreen> {
                                   Icon(
                                     Icons.location_on_outlined,
                                     size: 13,
-                                    color:
-                                        active ? ext.goldText : ext.mutedText,
+                                    color: active
+                                        ? ext.goldText
+                                        : ext.mutedText,
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
                                     s.stateName,
-                                    style:
-                                        context.textTheme.labelSmall?.copyWith(
-                                      color: active
-                                          ? ext.goldText
-                                          : context.colorScheme.onSurface,
-                                      letterSpacing: 0.2,
-                                    ),
+                                    style: context.textTheme.labelSmall
+                                        ?.copyWith(
+                                          color: active
+                                              ? ext.goldText
+                                              : context.colorScheme.onSurface,
+                                          letterSpacing: 0.2,
+                                        ),
                                   ),
                                 ],
                               ),
@@ -370,8 +369,9 @@ class _StateListCard extends StatelessWidget {
       onTap: onTap,
       padding: const EdgeInsets.all(OrnivaSpacing.md),
       borderRadius: OrnivaRadius.cardLarge,
-      borderColor:
-          isSpotlighted ? ext.goldAccent.withValues(alpha: 0.65) : null,
+      borderColor: isSpotlighted
+          ? ext.goldAccent.withValues(alpha: 0.65)
+          : null,
       child: Row(
         children: <Widget>[
           OrnivaJewelleryImage(
@@ -425,11 +425,7 @@ class _StateListCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: OrnivaSpacing.xs),
-          Icon(
-            OrnivaIcons.chevronRight,
-            size: 20,
-            color: ext.goldText,
-          ),
+          Icon(OrnivaIcons.chevronRight, size: 20, color: ext.goldText),
         ],
       ),
     );

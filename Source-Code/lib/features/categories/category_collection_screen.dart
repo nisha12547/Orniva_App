@@ -95,10 +95,12 @@ class _CategoryCollectionScreenState extends State<CategoryCollectionScreen> {
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                   colors: <Color>[
-                                    OrnivaColors.espresso
-                                        .withValues(alpha: 0.08),
-                                    OrnivaColors.espresso
-                                        .withValues(alpha: 0.80),
+                                    OrnivaColors.espresso.withValues(
+                                      alpha: 0.08,
+                                    ),
+                                    OrnivaColors.espresso.withValues(
+                                      alpha: 0.80,
+                                    ),
                                   ],
                                 ),
                               ),
@@ -106,7 +108,9 @@ class _CategoryCollectionScreenState extends State<CategoryCollectionScreen> {
                             Positioned(
                               top: OrnivaSpacing.md,
                               left: OrnivaSpacing.md,
-                              child: OrnivaBadge(label: widget.category.tagline),
+                              child: OrnivaBadge(
+                                label: widget.category.tagline,
+                              ),
                             ),
                             Positioned(
                               left: OrnivaSpacing.lg,
@@ -119,9 +123,9 @@ class _CategoryCollectionScreenState extends State<CategoryCollectionScreen> {
                                     widget.category.name,
                                     style: context.textTheme.displaySmall
                                         ?.copyWith(
-                                      color: OrnivaColors.pureIvory,
-                                      fontSize: 28,
-                                    ),
+                                          color: OrnivaColors.pureIvory,
+                                          fontSize: 28,
+                                        ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
@@ -177,11 +181,7 @@ class _CategoryCollectionScreenState extends State<CategoryCollectionScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Icon(
-                        OrnivaIcons.gem,
-                        size: 38,
-                        color: ext.goldAccent,
-                      ),
+                      Icon(OrnivaIcons.gem, size: 38, color: ext.goldAccent),
                       const SizedBox(height: OrnivaSpacing.sm),
                       Text(
                         'No pieces for this purity filter',
@@ -212,29 +212,27 @@ class _CategoryCollectionScreenState extends State<CategoryCollectionScreen> {
                   crossAxisCount: 2,
                   mainAxisSpacing: OrnivaSpacing.md,
                   crossAxisSpacing: OrnivaSpacing.md,
-                  childAspectRatio:
-                      MediaQuery.sizeOf(context).width < 400 ? 0.50 : 0.56,
+                  childAspectRatio: MediaQuery.sizeOf(context).width < 400
+                      ? 0.50
+                      : 0.56,
                 ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final item = items[index];
-                    final prefix = 'cat_${widget.category.id}';
-                    return OrnivaCatalogueCard(
-                      item: item,
-                      heroPrefix: prefix,
-                      isSaved: widget.savedIds.contains(item.id),
-                      onWishlistTap: () {
-                        widget.onToggleSave(item.id);
-                        setState(() {});
-                      },
-                      onTap: () => widget.onOpenItem(
-                        item,
-                        heroTag: '${prefix}_${item.id}',
-                      ),
-                    );
-                  },
-                  childCount: items.length,
-                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final item = items[index];
+                  final prefix = 'cat_${widget.category.id}';
+                  return OrnivaCatalogueCard(
+                    item: item,
+                    heroPrefix: prefix,
+                    isSaved: widget.savedIds.contains(item.id),
+                    onWishlistTap: () {
+                      widget.onToggleSave(item.id);
+                      setState(() {});
+                    },
+                    onTap: () => widget.onOpenItem(
+                      item,
+                      heroTag: '${prefix}_${item.id}',
+                    ),
+                  );
+                }, childCount: items.length),
               ),
             ),
         ],

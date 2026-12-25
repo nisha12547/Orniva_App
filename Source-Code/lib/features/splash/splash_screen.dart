@@ -110,13 +110,17 @@ class _SplashScreenState extends State<SplashScreen>
 
     _haloOpacity = TweenSequence<double>(<TweenSequenceItem<double>>[
       TweenSequenceItem<double>(
-        tween: Tween<double>(begin: 0.0, end: 0.55)
-            .chain(CurveTween(curve: Curves.easeOut)),
+        tween: Tween<double>(
+          begin: 0.0,
+          end: 0.55,
+        ).chain(CurveTween(curve: Curves.easeOut)),
         weight: 45,
       ),
       TweenSequenceItem<double>(
-        tween: Tween<double>(begin: 0.55, end: 0.24)
-            .chain(CurveTween(curve: Curves.easeInOut)),
+        tween: Tween<double>(
+          begin: 0.55,
+          end: 0.24,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
         weight: 55,
       ),
     ]).animate(_introController);
@@ -126,15 +130,13 @@ class _SplashScreenState extends State<SplashScreen>
       curve: const Interval(0.36, 0.78, curve: OrnivaMotion.silkOut),
     );
 
-    _wordmarkSlide = Tween<Offset>(
-      begin: const Offset(0, 0.28),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _introController,
-        curve: const Interval(0.36, 0.78, curve: OrnivaMotion.silkOut),
-      ),
-    );
+    _wordmarkSlide =
+        Tween<Offset>(begin: const Offset(0, 0.28), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _introController,
+            curve: const Interval(0.36, 0.78, curve: OrnivaMotion.silkOut),
+          ),
+        );
 
     _dividerExpand = CurvedAnimation(
       parent: _introController,
@@ -235,8 +237,9 @@ class _SplashScreenState extends State<SplashScreen>
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: OrnivaColors.champagneLight
-                              .withValues(alpha: 0.25),
+                          color: OrnivaColors.champagneLight.withValues(
+                            alpha: 0.25,
+                          ),
                           width: 0.8,
                         ),
                         gradient: RadialGradient(
@@ -270,8 +273,9 @@ class _SplashScreenState extends State<SplashScreen>
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: OrnivaColors.champagneGold
-                              .withValues(alpha: 0.14),
+                          color: OrnivaColors.champagneGold.withValues(
+                            alpha: 0.14,
+                          ),
                           width: 0.6,
                         ),
                       ),
@@ -287,9 +291,7 @@ class _SplashScreenState extends State<SplashScreen>
             animation: _shimmerController,
             builder: (context, _) {
               return CustomPaint(
-                painter: _GoldSparklePainter(
-                  phase: _shimmerController.value,
-                ),
+                painter: _GoldSparklePainter(phase: _shimmerController.value),
               );
             },
           ),
@@ -388,8 +390,9 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Text(
                       'FINE INDIAN JEWELLERY',
                       style: OrnivaTypography.overline(
-                        color: OrnivaColors.champagneLight
-                            .withValues(alpha: 0.88),
+                        color: OrnivaColors.champagneLight.withValues(
+                          alpha: 0.88,
+                        ),
                       ).copyWith(letterSpacing: 3.4),
                     ),
                   ),
@@ -401,8 +404,9 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Text(
                       'HERITAGE  •  PURITY  •  GRACE',
                       style: OrnivaTypography.hallmark(
-                        color: OrnivaColors.darkCreamMuted
-                            .withValues(alpha: 0.65),
+                        color: OrnivaColors.darkCreamMuted.withValues(
+                          alpha: 0.65,
+                        ),
                       ).copyWith(letterSpacing: 2.2),
                     ),
                   ),
@@ -415,8 +419,9 @@ class _SplashScreenState extends State<SplashScreen>
                       child: Stack(
                         children: <Widget>[
                           Container(
-                            color: OrnivaColors.champagneGold
-                                .withValues(alpha: 0.16),
+                            color: OrnivaColors.champagneGold.withValues(
+                              alpha: 0.16,
+                            ),
                           ),
                           AnimatedBuilder(
                             animation: _progressLine,
@@ -488,15 +493,15 @@ class _GoldSparklePainter extends CustomPainter {
 
   static const List<({double x, double y, double r, double offset})> _points =
       <({double x, double y, double r, double offset})>[
-    (x: 0.18, y: 0.24, r: 1.6, offset: 0.0),
-    (x: 0.82, y: 0.20, r: 1.8, offset: 0.28),
-    (x: 0.12, y: 0.56, r: 1.3, offset: 0.55),
-    (x: 0.86, y: 0.52, r: 1.5, offset: 0.74),
-    (x: 0.26, y: 0.76, r: 1.4, offset: 0.42),
-    (x: 0.74, y: 0.74, r: 1.7, offset: 0.15),
-    (x: 0.34, y: 0.30, r: 1.2, offset: 0.82),
-    (x: 0.68, y: 0.34, r: 1.3, offset: 0.63),
-  ];
+        (x: 0.18, y: 0.24, r: 1.6, offset: 0.0),
+        (x: 0.82, y: 0.20, r: 1.8, offset: 0.28),
+        (x: 0.12, y: 0.56, r: 1.3, offset: 0.55),
+        (x: 0.86, y: 0.52, r: 1.5, offset: 0.74),
+        (x: 0.26, y: 0.76, r: 1.4, offset: 0.42),
+        (x: 0.74, y: 0.74, r: 1.7, offset: 0.15),
+        (x: 0.34, y: 0.30, r: 1.2, offset: 0.82),
+        (x: 0.68, y: 0.34, r: 1.3, offset: 0.63),
+      ];
 
   @override
   void paint(Canvas canvas, Size size) {

@@ -51,126 +51,136 @@ abstract final class OrnivaTemplates {
   ];
 
   static const List<
-      ({
-        String name,
-        String purity,
-        Color swatch,
-        Color highlight,
-        Color shadow,
-        int baseInr,
-      })> metals = <({
-    String name,
-    String purity,
-    Color swatch,
-    Color highlight,
-    Color shadow,
-    int baseInr,
-  })>[
-    (
-      name: 'Yellow Gold',
-      purity: '22K',
-      swatch: Color(0xFFD9AE48),
-      highlight: Color(0xFFFFF1B8),
-      shadow: Color(0xFF7C5A16),
-      baseInr: 145000,
-    ),
-    (
-      name: 'Rose Gold',
-      purity: '18K',
-      swatch: Color(0xFFC98C7E),
-      highlight: Color(0xFFF5D6CE),
-      shadow: Color(0xFF6E3F35),
-      baseInr: 122000,
-    ),
-    (
-      name: 'Silver',
-      purity: '925',
-      swatch: Color(0xFFC4C9CE),
-      highlight: Color(0xFFF4F7FA),
-      shadow: Color(0xFF5D646B),
-      baseInr: 48000,
-    ),
-    (
-      name: 'Antique Gold',
-      purity: '22K',
-      swatch: Color(0xFF9A7435),
-      highlight: Color(0xFFDFC07F),
-      shadow: Color(0xFF422E12),
-      baseInr: 156000,
-    ),
-    (
-      name: 'White Gold',
-      purity: '18K',
-      swatch: Color(0xFFDFE3E8),
-      highlight: Color(0xFFFFFFFF),
-      shadow: Color(0xFF737A82),
-      baseInr: 138000,
-    ),
-  ];
+    ({
+      String name,
+      String purity,
+      Color swatch,
+      Color highlight,
+      Color shadow,
+      int baseInr,
+    })
+  >
+  metals =
+      <
+        ({
+          String name,
+          String purity,
+          Color swatch,
+          Color highlight,
+          Color shadow,
+          int baseInr,
+        })
+      >[
+        (
+          name: 'Yellow Gold',
+          purity: '22K',
+          swatch: Color(0xFFD9AE48),
+          highlight: Color(0xFFFFF1B8),
+          shadow: Color(0xFF7C5A16),
+          baseInr: 145000,
+        ),
+        (
+          name: 'Rose Gold',
+          purity: '18K',
+          swatch: Color(0xFFC98C7E),
+          highlight: Color(0xFFF5D6CE),
+          shadow: Color(0xFF6E3F35),
+          baseInr: 122000,
+        ),
+        (
+          name: 'Silver',
+          purity: '925',
+          swatch: Color(0xFFC4C9CE),
+          highlight: Color(0xFFF4F7FA),
+          shadow: Color(0xFF5D646B),
+          baseInr: 48000,
+        ),
+        (
+          name: 'Antique Gold',
+          purity: '22K',
+          swatch: Color(0xFF9A7435),
+          highlight: Color(0xFFDFC07F),
+          shadow: Color(0xFF422E12),
+          baseInr: 156000,
+        ),
+        (
+          name: 'White Gold',
+          purity: '18K',
+          swatch: Color(0xFFDFE3E8),
+          highlight: Color(0xFFFFFFFF),
+          shadow: Color(0xFF737A82),
+          baseInr: 138000,
+        ),
+      ];
 
   static const List<
-      ({
-        String name,
-        Color swatch,
-        List<({String label, Color color})> shades,
-        int addInr,
-      })> stones = <({
-    String name,
-    Color swatch,
-    List<({String label, Color color})> shades,
-    int addInr,
-  })>[
-    (
-      name: 'Ruby',
-      swatch: Color(0xFF9C2935),
-      shades: <({String label, Color color})>[
-        (label: 'Pigeon Blood', color: Color(0xFF9C2935)),
-        (label: 'Deep Crimson', color: Color(0xFF721C24)),
-        (label: 'Rose Ruby', color: Color(0xFFC45265)),
-      ],
-      addInr: 36000,
-    ),
-    (
-      name: 'Emerald',
-      swatch: Color(0xFF2B6B4F),
-      shades: <({String label, Color color})>[
-        (label: 'Royal Green', color: Color(0xFF2B6B4F)),
-        (label: 'Deep Forest', color: Color(0xFF1A4733)),
-        (label: 'Mint Beryl', color: Color(0xFF5FA387)),
-      ],
-      addInr: 42000,
-    ),
-    (
-      name: 'Sapphire',
-      swatch: Color(0xFF2D4F7C),
-      shades: <({String label, Color color})>[
-        (label: 'Royal Blue', color: Color(0xFF2D4F7C)),
-        (label: 'Midnight', color: Color(0xFF1A2F52)),
-        (label: 'Peacock', color: Color(0xFF2C7A8C)),
-      ],
-      addInr: 44000,
-    ),
-    (
-      name: 'Pearl',
-      swatch: Color(0xFFECE4D6),
-      shades: <({String label, Color color})>[
-        (label: 'Ivory', color: Color(0xFFECE4D6)),
-        (label: 'Champagne', color: Color(0xFFE4D0AF)),
-        (label: 'Blush', color: Color(0xFFEAD4CF)),
-      ],
-      addInr: 22000,
-    ),
-    (
-      name: 'Diamond',
-      swatch: Color(0xFFF3F6FA),
-      shades: <({String label, Color color})>[
-        (label: 'Pure White', color: Color(0xFFF3F6FA)),
-        (label: 'Champagne Ice', color: Color(0xFFF2E8D5)),
-        (label: 'Warm Rose', color: Color(0xFFF4E4E2)),
-      ],
-      addInr: 58000,
-    ),
-  ];
+    ({
+      String name,
+      Color swatch,
+      List<({String label, Color color})> shades,
+      int addInr,
+    })
+  >
+  stones =
+      <
+        ({
+          String name,
+          Color swatch,
+          List<({String label, Color color})> shades,
+          int addInr,
+        })
+      >[
+        (
+          name: 'Ruby',
+          swatch: Color(0xFF9C2935),
+          shades: <({String label, Color color})>[
+            (label: 'Pigeon Blood', color: Color(0xFF9C2935)),
+            (label: 'Deep Crimson', color: Color(0xFF721C24)),
+            (label: 'Rose Ruby', color: Color(0xFFC45265)),
+          ],
+          addInr: 36000,
+        ),
+        (
+          name: 'Emerald',
+          swatch: Color(0xFF2B6B4F),
+          shades: <({String label, Color color})>[
+            (label: 'Royal Green', color: Color(0xFF2B6B4F)),
+            (label: 'Deep Forest', color: Color(0xFF1A4733)),
+            (label: 'Mint Beryl', color: Color(0xFF5FA387)),
+          ],
+          addInr: 42000,
+        ),
+        (
+          name: 'Sapphire',
+          swatch: Color(0xFF2D4F7C),
+          shades: <({String label, Color color})>[
+            (label: 'Royal Blue', color: Color(0xFF2D4F7C)),
+            (label: 'Midnight', color: Color(0xFF1A2F52)),
+            (label: 'Peacock', color: Color(0xFF2C7A8C)),
+          ],
+          addInr: 44000,
+        ),
+        (
+          name: 'Pearl',
+          swatch: Color(0xFFECE4D6),
+          shades: <({String label, Color color})>[
+            (label: 'Ivory', color: Color(0xFFECE4D6)),
+            (label: 'Champagne', color: Color(0xFFE4D0AF)),
+            (label: 'Blush', color: Color(0xFFEAD4CF)),
+          ],
+          addInr: 22000,
+        ),
+        (
+          name: 'Diamond',
+          swatch: Color(0xFFF3F6FA),
+          shades: <({String label, Color color})>[
+            (label: 'Pure White', color: Color(0xFFF3F6FA)),
+            (label: 'Champagne Ice', color: Color(0xFFF2E8D5)),
+            (label: 'Warm Rose', color: Color(0xFFF4E4E2)),
+          ],
+          addInr: 58000,
+        ),
+      ];
 
   static const List<String> stonePlacements = <String>[
     'All Around',
@@ -181,22 +191,22 @@ abstract final class OrnivaTemplates {
 
   static const List<({String label, double scale, int addInr})> stoneSizes =
       <({String label, double scale, int addInr})>[
-    (label: 'Petite', scale: 0.76, addInr: 0),
-    (label: 'Classic', scale: 1.0, addInr: 8000),
-    (label: 'Royal', scale: 1.24, addInr: 18000),
-    (label: 'Statement', scale: 1.46, addInr: 32000),
-  ];
+        (label: 'Petite', scale: 0.76, addInr: 0),
+        (label: 'Classic', scale: 1.0, addInr: 8000),
+        (label: 'Royal', scale: 1.24, addInr: 18000),
+        (label: 'Statement', scale: 1.46, addInr: 32000),
+      ];
 
   /// Optional Meenakari / enamel inlay accent colours.
   static const List<({String name, Color? color, int addInr})> enamelAccents =
       <({String name, Color? color, int addInr})>[
-    (name: 'None', color: null, addInr: 0),
-    (name: 'Crimson Meena', color: Color(0xFF8C1D2C), addInr: 6500),
-    (name: 'Peacock Teal', color: Color(0xFF1F6F78), addInr: 7000),
-    (name: 'Royal Cobalt', color: Color(0xFF213C7A), addInr: 7000),
-    (name: 'Emerald Enamel', color: Color(0xFF1E5B43), addInr: 7500),
-    (name: 'Ivory Lacquer', color: Color(0xFFEFE6D5), addInr: 5500),
-  ];
+        (name: 'None', color: null, addInr: 0),
+        (name: 'Crimson Meena', color: Color(0xFF8C1D2C), addInr: 6500),
+        (name: 'Peacock Teal', color: Color(0xFF1F6F78), addInr: 7000),
+        (name: 'Royal Cobalt', color: Color(0xFF213C7A), addInr: 7000),
+        (name: 'Emerald Enamel', color: Color(0xFF1E5B43), addInr: 7500),
+        (name: 'Ivory Lacquer', color: Color(0xFFEFE6D5), addInr: 5500),
+      ];
 
   static const List<String> patterns = <String>[
     'Floral',
@@ -228,7 +238,12 @@ abstract final class OrnivaTemplates {
       accentDrops: true,
       dropCount: 7,
       ornateness: 1.05,
-      layers: <String>['Collar Band', 'Kundan Stones', 'Center Pendant', 'Pearl Fringe'],
+      layers: <String>[
+        'Collar Band',
+        'Kundan Stones',
+        'Center Pendant',
+        'Pearl Fringe',
+      ],
     ),
     JewelleryTemplate(
       id: 'tpl-temple-haar',
@@ -244,7 +259,12 @@ abstract final class OrnivaTemplates {
       accentDrops: true,
       dropCount: 9,
       ornateness: 1.18,
-      layers: <String>['Arc Frame', 'Ruby Relief', 'Lakshmi Pendant', 'Bead Fringe'],
+      layers: <String>[
+        'Arc Frame',
+        'Ruby Relief',
+        'Lakshmi Pendant',
+        'Bead Fringe',
+      ],
     ),
     JewelleryTemplate(
       id: 'tpl-crescent-hansli',
@@ -276,7 +296,12 @@ abstract final class OrnivaTemplates {
       accentDrops: true,
       dropCount: 11,
       ornateness: 1.08,
-      layers: <String>['Rose Chain', 'Pearl Stations', 'Drop Pendant', 'Seed Fringe'],
+      layers: <String>[
+        'Rose Chain',
+        'Pearl Stations',
+        'Drop Pendant',
+        'Seed Fringe',
+      ],
     ),
 
     // ── Earrings (4) ──────────────────────────────────────────────────────────
@@ -294,7 +319,12 @@ abstract final class OrnivaTemplates {
       accentDrops: true,
       dropCount: 6,
       ornateness: 1.0,
-      layers: <String>['Floral Stud', 'Bell Dome', 'Ruby Center', 'Pearl Drops'],
+      layers: <String>[
+        'Floral Stud',
+        'Bell Dome',
+        'Ruby Center',
+        'Pearl Drops',
+      ],
     ),
     JewelleryTemplate(
       id: 'tpl-chandbali-drop',
@@ -310,7 +340,12 @@ abstract final class OrnivaTemplates {
       accentDrops: true,
       dropCount: 8,
       ornateness: 1.1,
-      layers: <String>['Top Stud', 'Crescent Arc', 'Polki Inlay', 'Pearl Fringe'],
+      layers: <String>[
+        'Top Stud',
+        'Crescent Arc',
+        'Polki Inlay',
+        'Pearl Fringe',
+      ],
     ),
     JewelleryTemplate(
       id: 'tpl-lotus-stud',
@@ -342,7 +377,12 @@ abstract final class OrnivaTemplates {
       accentDrops: true,
       dropCount: 10,
       ornateness: 1.04,
-      layers: <String>['Crown Stud', 'Antique Arc', 'Sapphire Drop', 'Pearl Cluster'],
+      layers: <String>[
+        'Crown Stud',
+        'Antique Arc',
+        'Sapphire Drop',
+        'Pearl Cluster',
+      ],
     ),
 
     // ── Rings (4) ─────────────────────────────────────────────────────────────

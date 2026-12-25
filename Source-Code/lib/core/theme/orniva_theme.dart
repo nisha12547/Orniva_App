@@ -25,8 +25,9 @@ abstract final class OrnivaTheme {
       brightness: isDark ? Brightness.dark : Brightness.light,
       colorScheme: colorScheme,
       textTheme: textTheme,
-      scaffoldBackgroundColor:
-          isDark ? OrnivaColors.darkScaffold : OrnivaColors.ivory,
+      scaffoldBackgroundColor: isDark
+          ? OrnivaColors.darkScaffold
+          : OrnivaColors.ivory,
       canvasColor: isDark ? OrnivaColors.darkScaffold : OrnivaColors.ivory,
       dividerColor: ext.hairlineBorder,
       splashColor: ext.goldAccent.withValues(alpha: 0.14),
@@ -38,8 +39,9 @@ abstract final class OrnivaTheme {
         centerTitle: true,
         elevation: 0,
         scrolledUnderElevation: 0.5,
-        backgroundColor:
-            isDark ? OrnivaColors.darkScaffold : OrnivaColors.ivory,
+        backgroundColor: isDark
+            ? OrnivaColors.darkScaffold
+            : OrnivaColors.ivory,
         surfaceTintColor: Colors.transparent,
         foregroundColor: colorScheme.onSurface,
         iconTheme: IconThemeData(
@@ -71,10 +73,12 @@ abstract final class OrnivaTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           elevation: 0,
-          backgroundColor:
-              isDark ? OrnivaColors.darkChampagne : OrnivaColors.richBrown,
-          foregroundColor:
-              isDark ? OrnivaColors.espresso : OrnivaColors.pureIvory,
+          backgroundColor: isDark
+              ? OrnivaColors.darkChampagne
+              : OrnivaColors.richBrown,
+          foregroundColor: isDark
+              ? OrnivaColors.espresso
+              : OrnivaColors.pureIvory,
           disabledBackgroundColor: ext.subtleSurface,
           disabledForegroundColor: ext.mutedText,
           padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 15),
@@ -87,8 +91,9 @@ abstract final class OrnivaTheme {
       // OutlinedButton (delicate hairline border)
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor:
-              isDark ? OrnivaColors.darkChampagne : OrnivaColors.espresso,
+          foregroundColor: isDark
+              ? OrnivaColors.darkChampagne
+              : OrnivaColors.espresso,
           side: BorderSide(
             color: isDark ? OrnivaColors.darkChampagne : OrnivaColors.taupe,
             width: OrnivaBorder.thin,
@@ -113,8 +118,10 @@ abstract final class OrnivaTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: ext.subtleSurface,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 15,
+        ),
         hintStyle: textTheme.bodyMedium?.copyWith(color: ext.mutedText),
         labelStyle: textTheme.bodyMedium?.copyWith(color: ext.secondaryText),
         floatingLabelStyle: textTheme.labelMedium?.copyWith(
@@ -172,16 +179,18 @@ abstract final class OrnivaTheme {
         shape: RoundedRectangleBorder(borderRadius: OrnivaRadius.chip),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         labelStyle: textTheme.labelMedium?.copyWith(color: ext.secondaryText),
-        secondaryLabelStyle:
-            textTheme.labelMedium?.copyWith(color: ext.goldText),
+        secondaryLabelStyle: textTheme.labelMedium?.copyWith(
+          color: ext.goldText,
+        ),
       ),
 
       // Bottom NavigationBar
       navigationBarTheme: NavigationBarThemeData(
         height: 70,
         elevation: 0,
-        backgroundColor:
-            isDark ? OrnivaColors.darkSurface : OrnivaColors.pureIvory,
+        backgroundColor: isDark
+            ? OrnivaColors.darkSurface
+            : OrnivaColors.pureIvory,
         surfaceTintColor: Colors.transparent,
         indicatorColor: ext.goldTint,
         indicatorShape: RoundedRectangleBorder(
@@ -241,8 +250,9 @@ abstract final class OrnivaTheme {
       // SnackBar
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor:
-            isDark ? OrnivaColors.darkSurfaceElevated : OrnivaColors.espresso,
+        backgroundColor: isDark
+            ? OrnivaColors.darkSurfaceElevated
+            : OrnivaColors.espresso,
         contentTextStyle: textTheme.bodyMedium?.copyWith(
           color: OrnivaColors.pureIvory,
         ),

@@ -12,10 +12,8 @@ import 'orniva_colors.dart';
 abstract final class OrnivaTypography {
   /// Builds the complete Material 3 [TextTheme] for the requested brightness.
   static TextTheme textTheme({required bool isDark}) {
-    final primary =
-        isDark ? OrnivaColors.darkIvoryText : OrnivaColors.espresso;
-    final secondary =
-        isDark ? OrnivaColors.darkCreamMuted : OrnivaColors.cocoa;
+    final primary = isDark ? OrnivaColors.darkIvoryText : OrnivaColors.espresso;
+    final secondary = isDark ? OrnivaColors.darkCreamMuted : OrnivaColors.cocoa;
     final muted = isDark ? OrnivaColors.taupe : OrnivaColors.bronzeBrown;
 
     return TextTheme(
@@ -136,10 +134,7 @@ abstract final class OrnivaTypography {
 
   // ── Signature Brand & Domain Text Styles ────────────────────────────────────
   /// Wide-tracked luxury wordmark used for **ORNIVA**.
-  static TextStyle brandWordmark({
-    double fontSize = 28,
-    Color? color,
-  }) =>
+  static TextStyle brandWordmark({double fontSize = 28, Color? color}) =>
       GoogleFonts.cormorantGaramond(
         fontSize: fontSize,
         fontWeight: FontWeight.w600,
@@ -150,18 +145,15 @@ abstract final class OrnivaTypography {
 
   /// Refined uppercase overline (e.g. "HERITAGE COLLECTION • 22K").
   static TextStyle overline({Color? color}) => GoogleFonts.plusJakartaSans(
-        fontSize: 10.5,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 2.2,
-        height: 1.2,
-        color: color,
-      );
+    fontSize: 10.5,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 2.2,
+    height: 1.2,
+    color: color,
+  );
 
   /// Prominent jewellery price display (supports tabular numerals & `₹`).
-  static TextStyle priceTag({
-    double fontSize = 20,
-    Color? color,
-  }) =>
+  static TextStyle priceTag({double fontSize = 20, Color? color}) =>
       GoogleFonts.cormorantGaramond(
         fontSize: fontSize,
         fontWeight: FontWeight.w700,
@@ -173,19 +165,16 @@ abstract final class OrnivaTypography {
 
   /// Compact price tag for dense product grids.
   static TextStyle priceTagSmall({Color? color}) => GoogleFonts.plusJakartaSans(
-        fontSize: 14.5,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.1,
-        height: 1.2,
-        fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-        color: color,
-      );
+    fontSize: 14.5,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0.1,
+    height: 1.2,
+    fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+    color: color,
+  );
 
   /// Italic editorial quote style for heritage storytelling.
-  static TextStyle editorialQuote({
-    double fontSize = 18,
-    Color? color,
-  }) =>
+  static TextStyle editorialQuote({double fontSize = 18, Color? color}) =>
       GoogleFonts.cormorantGaramond(
         fontSize: fontSize,
         fontStyle: FontStyle.italic,
@@ -197,18 +186,15 @@ abstract final class OrnivaTypography {
 
   /// Crisp hallmark & purity micro-badge style (e.g. "BIS 916").
   static TextStyle hallmark({Color? color}) => GoogleFonts.plusJakartaSans(
-        fontSize: 9.5,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1.3,
-        height: 1.0,
-        color: color,
-      );
+    fontSize: 9.5,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.3,
+    height: 1.0,
+    color: color,
+  );
 
   /// Button uppercase-ready refined label.
-  static TextStyle buttonLabel({
-    double fontSize = 13.5,
-    Color? color,
-  }) =>
+  static TextStyle buttonLabel({double fontSize = 13.5, Color? color}) =>
       GoogleFonts.plusJakartaSans(
         fontSize: fontSize,
         fontWeight: FontWeight.w600,

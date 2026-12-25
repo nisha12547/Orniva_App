@@ -78,8 +78,7 @@ abstract final class OrnivaGuessGameBank {
       ],
       correctIndex: 0,
       hint: 'Bell-shaped ornament worn on the earlobes, popular across India.',
-      fact:
-          'Dogri Gold Jhumkas combine a floral ear stud with a suspended dome bell fringed in rhythmic beads.',
+      fact: 'Dogri Gold Jhumkas combine a floral ear stud with a suspended dome bell fringed in rhythmic beads.',
     ),
     GuessJewelleryRound(
       id: 'g-easy-2',
@@ -94,8 +93,7 @@ abstract final class OrnivaGuessGameBank {
       ],
       correctIndex: 1,
       hint: 'A delicate crescent ring framed in pearls and gemstones.',
-      fact:
-          'The Bridal Nath is cherished across Garhwal, Rajasthan, and Maharashtra as a symbol of auspicious celebration.',
+      fact: 'The Bridal Nath is cherished across Garhwal, Rajasthan, and Maharashtra as a symbol of auspicious celebration.',
     ),
     GuessJewelleryRound(
       id: 'g-easy-3',
@@ -110,8 +108,7 @@ abstract final class OrnivaGuessGameBank {
       ],
       correctIndex: 2,
       hint: 'A central pendant anchored along the hair parting.',
-      fact:
-          'The Shahi Jhela Maang Tikka crowns the forehead, symbolizing wisdom, poise, and marital blessing.',
+      fact: 'The Shahi Jhela Maang Tikka crowns the forehead, symbolizing wisdom, poise, and marital blessing.',
     ),
     GuessJewelleryRound(
       id: 'g-easy-4',
@@ -126,8 +123,7 @@ abstract final class OrnivaGuessGameBank {
       ],
       correctIndex: 0,
       hint: 'Articulated gold links draped gracefully around silk sarees.',
-      fact:
-          'The Riyasat Kamarbandh secures bridal silk pleats while framing the waist in sculpted antique gold.',
+      fact: 'The Riyasat Kamarbandh secures bridal silk pleats while framing the waist in sculpted antique gold.',
     ),
     GuessJewelleryRound(
       id: 'g-easy-5',
@@ -142,8 +138,7 @@ abstract final class OrnivaGuessGameBank {
       ],
       correctIndex: 2,
       hint: 'Sculpted ornament worn around the ankles for festive steps.',
-      fact:
-          'Traditional Indian payals celebrate movement with repoussé links and rhythmic chime accents.',
+      fact: 'Traditional Indian payals celebrate movement with repoussé links and rhythmic chime accents.',
     ),
 
     // ── Medium (6) ────────────────────────────────────────────────────────────
@@ -160,8 +155,7 @@ abstract final class OrnivaGuessGameBank {
       ],
       correctIndex: 0,
       hint: 'Jaipur craft uniting 24K gold foil, uncut diamonds, and pearl drops.',
-      fact:
-          'This Maharani Kundan Haar reflects Mughal-Rajput workshops where uncut Polki stones rest in pure gold collets.',
+      fact: 'This Maharani Kundan Haar reflects Mughal-Rajput workshops where uncut Polki stones rest in pure gold collets.',
     ),
     GuessJewelleryRound(
       id: 'g-med-2',
@@ -176,24 +170,17 @@ abstract final class OrnivaGuessGameBank {
       ],
       correctIndex: 2,
       hint: 'Die-struck 22K gold coins depicting Goddess Lakshmi.',
-      fact:
-          'Inspired by Chola and Pandya temple relief, Kasumala necklaces are treasured in Tamil Nadu and Kerala weddings.',
+      fact: 'Inspired by Chola and Pandya temple relief, Kasumala necklaces are treasured in Tamil Nadu and Kerala weddings.',
     ),
     GuessJewelleryRound(
       id: 'g-med-3',
       difficulty: GuessDifficulty.medium,
       imageAsset: 'assets/images/jewellery/hansli_choker.jpg',
       prompt: 'What is the traditional name of this rigid crescent torque?',
-      options: <String>[
-        'Manga Mala',
-        'Mughal Hansli',
-        'Borla',
-        'Hathphool',
-      ],
+      options: <String>['Manga Mala', 'Mughal Hansli', 'Borla', 'Hathphool'],
       correctIndex: 1,
       hint: 'An 18th-century Bikaner court collar often enamelled underneath.',
-      fact:
-          'Hinged pins allow a rigid Hansli collar to open seamlessly while protecting delicate hidden Meenakari enamel.',
+      fact: 'Hinged pins allow a rigid Hansli collar to open seamlessly while protecting delicate hidden Meenakari enamel.',
     ),
     GuessJewelleryRound(
       id: 'g-med-4',
@@ -208,8 +195,7 @@ abstract final class OrnivaGuessGameBank {
       ],
       correctIndex: 0,
       hint: 'Repeating tapered floral buds inspired by fragrant South Indian garlands.',
-      fact:
-          'Jasmine Bud collars capture the delicacy of fresh jasmine blossoms in enduring 22K gold links.',
+      fact: 'Jasmine Bud collars capture the delicacy of fresh jasmine blossoms in enduring 22K gold links.',
     ),
     GuessJewelleryRound(
       id: 'g-med-5',
@@ -224,8 +210,7 @@ abstract final class OrnivaGuessGameBank {
       ],
       correctIndex: 0,
       hint: 'Solid sculpted circular wrist ornament from South India.',
-      fact:
-          'Kaveri 916 Bangles showcase deep hand-chased motifs forged in hallmarked 22K antique-finished gold.',
+      fact: 'Kaveri 916 Bangles showcase deep hand-chased motifs forged in hallmarked 22K antique-finished gold.',
     ),
     GuessJewelleryRound(
       id: 'g-med-6',
@@ -240,8 +225,7 @@ abstract final class OrnivaGuessGameBank {
       ],
       correctIndex: 1,
       hint: 'Royal Mughal-era bezel ring crafted in brushed gold.',
-      fact:
-          'Mughal court rings prized cabochon emeralds as emblems of renewal, harmony, and royal patronage.',
+      fact: 'Mughal court rings prized cabochon emeralds as emblems of renewal, harmony, and royal patronage.',
     ),
 
     // ── Hard (6) ──────────────────────────────────────────────────────────────
@@ -258,8 +242,7 @@ abstract final class OrnivaGuessGameBank {
       ],
       correctIndex: 1,
       hint: 'Look for pearl strands framing a central uncut Polki drop.',
-      fact:
-          'Maharani Kundan Haar blends hyper-pure gold foil collets with an emerald drop and hand-strung ivory pearls.',
+      fact: 'Maharani Kundan Haar blends hyper-pure gold foil collets with an emerald drop and hand-strung ivory pearls.',
       zoomAlignment: Alignment.center,
     ),
     GuessJewelleryRound(
@@ -275,8 +258,7 @@ abstract final class OrnivaGuessGameBank {
       ],
       correctIndex: 0,
       hint: 'Notice the warm antique coins forged in Lakshmi Nakshi relief.',
-      fact:
-          'Each embossed coin on the Devika Temple Haar is hand-chased to sharpen its lotus throne detail.',
+      fact: 'Each embossed coin on the Devika Temple Haar is hand-chased to sharpen its lotus throne detail.',
       zoomAlignment: Alignment(0.0, 0.25),
     ),
     GuessJewelleryRound(
@@ -292,8 +274,7 @@ abstract final class OrnivaGuessGameBank {
       ],
       correctIndex: 1,
       hint: 'A Bikaner court collar with rigid sculptural geometry.',
-      fact:
-          'Noor Mughal Hansli pairs Polki brilliance with hidden polychrome Meenakari enamelling on its reverse.',
+      fact: 'Noor Mughal Hansli pairs Polki brilliance with hidden polychrome Meenakari enamelling on its reverse.',
       zoomAlignment: Alignment(0.1, 0.15),
     ),
     GuessJewelleryRound(
@@ -309,8 +290,7 @@ abstract final class OrnivaGuessGameBank {
       ],
       correctIndex: 2,
       hint: 'Museum-inspired bridal piece showcasing vivid enamel artistry.',
-      fact:
-          'Arya Enamel Choker celebrates royal trousseau traditions marrying sculpted gold with luminous colour.',
+      fact: 'Arya Enamel Choker celebrates royal trousseau traditions marrying sculpted gold with luminous colour.',
       zoomAlignment: Alignment(0.0, -0.1),
     ),
     GuessJewelleryRound(
@@ -326,8 +306,7 @@ abstract final class OrnivaGuessGameBank {
       ],
       correctIndex: 2,
       hint: 'Opulent South Indian royal trousseau craftsmanship.',
-      fact:
-          'Thanjavur Royal Set showcases museum-grade ceremonial goldwork cherished across generations.',
+      fact: 'Thanjavur Royal Set showcases museum-grade ceremonial goldwork cherished across generations.',
       zoomAlignment: Alignment(0.0, 0.1),
     ),
     GuessJewelleryRound(
@@ -343,8 +322,7 @@ abstract final class OrnivaGuessGameBank {
       ],
       correctIndex: 2,
       hint: 'Articulated antique links designed to drape over a saree waist.',
-      fact:
-          'Riyasat Kamarbandh joins sculpted heritage plates for fluid movement during ceremonial occasions.',
+      fact: 'Riyasat Kamarbandh joins sculpted heritage plates for fluid movement during ceremonial occasions.',
       zoomAlignment: Alignment(0.0, 0.0),
     ),
   ];

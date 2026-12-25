@@ -170,8 +170,7 @@ class _JewellerySearchScreenState extends State<JewellerySearchScreen> {
                             textInputAction: TextInputAction.search,
                             onChanged: (value) =>
                                 setState(() => _query = value),
-                            onSubmitted: (value) =>
-                                _recordRecentSearch(value),
+                            onSubmitted: (value) => _recordRecentSearch(value),
                             style: context.textTheme.bodyMedium?.copyWith(
                               color: context.colorScheme.onSurface,
                             ),
@@ -182,8 +181,9 @@ class _JewellerySearchScreenState extends State<JewellerySearchScreen> {
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
                               focusedBorder: InputBorder.none,
-                              contentPadding:
-                                  EdgeInsets.symmetric(vertical: 14),
+                              contentPadding: EdgeInsets.symmetric(
+                                vertical: 14,
+                              ),
                             ),
                           ),
                         ),
@@ -211,9 +211,8 @@ class _JewellerySearchScreenState extends State<JewellerySearchScreen> {
                   OrnivaChipGroup(
                     items: SearchScope.values.map((s) => s.label).toList(),
                     selectedIndex: SearchScope.values.indexOf(_scope),
-                    onSelected: (index) => setState(
-                      () => _scope = SearchScope.values[index],
-                    ),
+                    onSelected: (index) =>
+                        setState(() => _scope = SearchScope.values[index]),
                   ),
                 ],
               ),
@@ -304,11 +303,11 @@ class _JewellerySearchScreenState extends State<JewellerySearchScreen> {
                                 const SizedBox(width: 6),
                                 Text(
                                   term,
-                                  style:
-                                      context.textTheme.labelMedium?.copyWith(
-                                    color: ext.goldText,
-                                    letterSpacing: 0.4,
-                                  ),
+                                  style: context.textTheme.labelMedium
+                                      ?.copyWith(
+                                        color: ext.goldText,
+                                        letterSpacing: 0.4,
+                                      ),
                                 ),
                               ],
                             ),
@@ -362,10 +361,8 @@ class _JewellerySearchScreenState extends State<JewellerySearchScreen> {
                                 right: OrnivaSpacing.sm,
                               ),
                               child: OrnivaScaleTap(
-                                onTap: () => _applyQuery(
-                                  s.text,
-                                  saveToRecent: true,
-                                ),
+                                onTap: () =>
+                                    _applyQuery(s.text, saveToRecent: true),
                                 pressedScale: 0.95,
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
@@ -393,9 +390,10 @@ class _JewellerySearchScreenState extends State<JewellerySearchScreen> {
                                         s.text,
                                         style: context.textTheme.labelMedium
                                             ?.copyWith(
-                                          color: context.colorScheme.onSurface,
-                                          letterSpacing: 0.2,
-                                        ),
+                                              color:
+                                                  context.colorScheme.onSurface,
+                                              letterSpacing: 0.2,
+                                            ),
                                       ),
                                       const SizedBox(width: 6),
                                       Text(
@@ -508,10 +506,7 @@ class _JewellerySearchScreenState extends State<JewellerySearchScreen> {
                       },
                       onTap: () {
                         _recordRecentSearch(trimmed);
-                        widget.onOpenItem(
-                          item,
-                          heroTag: 'search_${item.id}',
-                        );
+                        widget.onOpenItem(item, heroTag: 'search_${item.id}');
                       },
                     );
                   },
@@ -576,11 +571,7 @@ class _RemovableSearchChip extends StatelessWidget {
             onTap: onRemove,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(2, 8, 10, 8),
-              child: Icon(
-                OrnivaIcons.close,
-                size: 13,
-                color: ext.mutedText,
-              ),
+              child: Icon(OrnivaIcons.close, size: 13, color: ext.mutedText),
             ),
           ),
         ],

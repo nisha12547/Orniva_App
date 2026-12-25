@@ -80,10 +80,7 @@ class OrnivaFilterState {
   };
 
   int get activeFilterCount =>
-      categories.length +
-      materials.length +
-      regions.length +
-      occasions.length;
+      categories.length + materials.length + regions.length + occasions.length;
 
   bool get hasActiveFilters => activeFilterCount > 0;
 

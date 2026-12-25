@@ -35,10 +35,7 @@ class PersonalCollection {
   int get totalValuationInr =>
       items.fold<int>(0, (sum, item) => sum + item.priceInr);
 
-  PersonalCollection copyWith({
-    String? name,
-    List<String>? itemIds,
-  }) {
+  PersonalCollection copyWith({String? name, List<String>? itemIds}) {
     return PersonalCollection(
       id: id,
       name: name ?? this.name,
@@ -48,11 +45,11 @@ class PersonalCollection {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'name': name,
-        'itemIds': itemIds,
-        'createdAtIso': createdAtIso,
-      };
+    'id': id,
+    'name': name,
+    'itemIds': itemIds,
+    'createdAtIso': createdAtIso,
+  };
 
   factory PersonalCollection.fromJson(Map<String, dynamic> json) {
     final rawIds = json['itemIds'];
@@ -72,20 +69,13 @@ class PersonalCollection {
         const PersonalCollection(
           id: 'bridal-trousseau',
           name: 'Bridal Trousseau',
-          itemIds: <String>[
-            'maharani-haar',
-            'mayur-nath',
-            'jhela-maang-tikka',
-          ],
+          itemIds: <String>['maharani-haar', 'mayur-nath', 'jhela-maang-tikka'],
           createdAtIso: '2026-12-24T00:00:00Z',
         ),
         const PersonalCollection(
           id: 'festive-picks',
           name: 'Festive Picks',
-          itemIds: <String>[
-            'zoya-jhumkas',
-            'kaveri-kadas',
-          ],
+          itemIds: <String>['zoya-jhumkas', 'kaveri-kadas'],
           createdAtIso: '2026-12-24T00:01:00Z',
         ),
       ];

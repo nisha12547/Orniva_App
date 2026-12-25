@@ -56,29 +56,29 @@ class CreatedDesign {
       : '$metalName $templateName $silhouette';
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'silhouette': silhouette,
-        'metalName': metalName,
-        'purity': purity,
-        'stoneName': stoneName,
-        'createdAtIso': createdAtIso,
-        'templateId': templateId,
-        'templateName': templateName,
-        'enamelName': enamelName,
-        'stoneShadeLabel': stoneShadeLabel,
-        'stonePlacement': stonePlacement,
-        'stoneSizeLabel': stoneSizeLabel,
-        'finish': finish,
-        'pattern': pattern,
-        'customName': customName,
-        'estimatedPriceInr': estimatedPriceInr,
-        'hasPearlDrops': hasPearlDrops,
-        'dropCount': dropCount,
-        'filigreeTrim': filigreeTrim,
-        'kundanBeads': kundanBeads,
-        'ornateness': ornateness,
-        'backdropName': backdropName,
-      };
+    'id': id,
+    'silhouette': silhouette,
+    'metalName': metalName,
+    'purity': purity,
+    'stoneName': stoneName,
+    'createdAtIso': createdAtIso,
+    'templateId': templateId,
+    'templateName': templateName,
+    'enamelName': enamelName,
+    'stoneShadeLabel': stoneShadeLabel,
+    'stonePlacement': stonePlacement,
+    'stoneSizeLabel': stoneSizeLabel,
+    'finish': finish,
+    'pattern': pattern,
+    'customName': customName,
+    'estimatedPriceInr': estimatedPriceInr,
+    'hasPearlDrops': hasPearlDrops,
+    'dropCount': dropCount,
+    'filigreeTrim': filigreeTrim,
+    'kundanBeads': kundanBeads,
+    'ornateness': ornateness,
+    'backdropName': backdropName,
+  };
 
   factory CreatedDesign.fromJson(Map<String, dynamic> json) {
     return CreatedDesign(
@@ -158,15 +158,14 @@ class OrnivaUserPreferences {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'preferredStyle': preferredStyle,
-        'preferredRegion': preferredRegion,
-        'preferredMetal': preferredMetal,
-      };
+    'preferredStyle': preferredStyle,
+    'preferredRegion': preferredRegion,
+    'preferredMetal': preferredMetal,
+  };
 
   factory OrnivaUserPreferences.fromJson(Map<String, dynamic> json) {
     return OrnivaUserPreferences(
-      preferredStyle:
-          json['preferredStyle'] as String? ?? 'Polki & Kundan',
+      preferredStyle: json['preferredStyle'] as String? ?? 'Polki & Kundan',
       preferredRegion: json['preferredRegion'] as String? ?? 'All India',
       preferredMetal: json['preferredMetal'] as String? ?? '22K Gold',
     );

@@ -51,8 +51,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
   // Shared offline state persisted locally & synced across all tabs.
   Set<String> _savedIds = <String>{'maharani-haar'};
   Set<String> _savedFactIds = <String>{};
-  List<PersonalCollection> _collections =
-      PersonalCollection.starterCollections;
+  List<PersonalCollection> _collections = PersonalCollection.starterCollections;
   List<CreatedDesign> _createdDesigns = const <CreatedDesign>[];
   OrnivaUserPreferences _userPreferences = const OrnivaUserPreferences();
   QuizAchievements _quizAchievements = const QuizAchievements();

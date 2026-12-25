@@ -99,62 +99,40 @@ abstract final class OrnivaColors {
   static const LinearGradient champagneGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[
-      Color(0xFFE8D7B6),
-      Color(0xFFC9A96E),
-      Color(0xFFB38C4D),
-    ],
+    colors: <Color>[Color(0xFFE8D7B6), Color(0xFFC9A96E), Color(0xFFB38C4D)],
   );
 
   /// Soft ivory-to-cream silk wash for editorial cards.
   static const LinearGradient ivorySilkGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[
-      Color(0xFFFFFDF9),
-      Color(0xFFF5EFE2),
-    ],
+    colors: <Color>[Color(0xFFFFFDF9), Color(0xFFF5EFE2)],
   );
 
   /// Deep velvety espresso gradient for prestige dark cards and banners.
   static const LinearGradient royalEspressoGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[
-      Color(0xFF453022),
-      Color(0xFF261810),
-    ],
+    colors: <Color>[Color(0xFF453022), Color(0xFF261810)],
   );
 
   /// Subtle ambient gold hairline gradient for ornamental dividers.
   static const LinearGradient goldDividerGradient = LinearGradient(
-    colors: <Color>[
-      Color(0x00C9A96E),
-      Color(0xFFC9A96E),
-      Color(0x00C9A96E),
-    ],
+    colors: <Color>[Color(0x00C9A96E), Color(0xFFC9A96E), Color(0x00C9A96E)],
   );
 
   /// Warm shimmer gradient for light-mode loading states.
   static const LinearGradient shimmerLight = LinearGradient(
     begin: Alignment(-1.0, -0.3),
     end: Alignment(1.0, 0.3),
-    colors: <Color>[
-      cream,
-      goldShimmer,
-      cream,
-    ],
+    colors: <Color>[cream, goldShimmer, cream],
   );
 
   /// Warm bronze shimmer gradient for dark-mode loading states.
   static const LinearGradient shimmerDark = LinearGradient(
     begin: Alignment(-1.0, -0.3),
     end: Alignment(1.0, 0.3),
-    colors: <Color>[
-      darkSurface,
-      darkSurfaceElevated,
-      darkSurface,
-    ],
+    colors: <Color>[darkSurface, darkSurfaceElevated, darkSurface],
   );
 }
 
@@ -297,16 +275,25 @@ class OrnivaColorSchemeExtension
       secondaryText: Color.lerp(secondaryText, other.secondaryText, t)!,
       mutedText: Color.lerp(mutedText, other.mutedText, t)!,
       success: Color.lerp(success, other.success, t)!,
-      successContainer:
-          Color.lerp(successContainer, other.successContainer, t)!,
+      successContainer: Color.lerp(
+        successContainer,
+        other.successContainer,
+        t,
+      )!,
       warning: Color.lerp(warning, other.warning, t)!,
-      warningContainer:
-          Color.lerp(warningContainer, other.warningContainer, t)!,
+      warningContainer: Color.lerp(
+        warningContainer,
+        other.warningContainer,
+        t,
+      )!,
       info: Color.lerp(info, other.info, t)!,
       infoContainer: Color.lerp(infoContainer, other.infoContainer, t)!,
       heroGradient: LinearGradient.lerp(heroGradient, other.heroGradient, t)!,
-      shimmerGradient:
-          LinearGradient.lerp(shimmerGradient, other.shimmerGradient, t)!,
+      shimmerGradient: LinearGradient.lerp(
+        shimmerGradient,
+        other.shimmerGradient,
+        t,
+      )!,
       shadowColor: Color.lerp(shadowColor, other.shadowColor, t)!,
     );
   }

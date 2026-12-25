@@ -29,8 +29,9 @@ class _GuessJewelleryScreenState extends State<GuessJewelleryScreen> {
 
   late GuessDifficulty _difficulty = widget.initialDifficulty;
   _GameStage _stage = _GameStage.intro;
-  late List<GuessJewelleryRound> _rounds =
-      OrnivaGuessGameBank.forDifficulty(_difficulty);
+  late List<GuessJewelleryRound> _rounds = OrnivaGuessGameBank.forDifficulty(
+    _difficulty,
+  );
   final List<int?> _answers = <int?>[];
 
   int _index = 0;
@@ -101,9 +102,9 @@ class _GuessJewelleryScreenState extends State<GuessJewelleryScreen> {
               size: 38,
               icon: OrnivaIcons.arrowBack,
               tooltip: 'Close game',
-              onPressed: () => Navigator.of(context).pop(
-                _stage == _GameStage.results ? _score : null,
-              ),
+              onPressed: () =>
+                  Navigator.of(context)
+                      .pop(_stage == _GameStage.results ? _score : null),
             ),
           ),
         ),
@@ -224,8 +225,7 @@ class _GuessJewelleryScreenState extends State<GuessJewelleryScreen> {
     final isLast = _index == _rounds.length - 1;
     final progress = (_index + (_selected != null ? 1 : 0)) / _rounds.length;
     final isCorrect = _selected == round.correctIndex;
-    final effectiveZoom =
-        _selected != null ? 1.0 : round.difficulty.zoomScale;
+    final effectiveZoom = _selected != null ? 1.0 : round.difficulty.zoomScale;
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -335,8 +335,11 @@ class _GuessJewelleryScreenState extends State<GuessJewelleryScreen> {
               borderColor: ext.goldAccent.withValues(alpha: 0.45),
               child: Row(
                 children: <Widget>[
-                  Icon(Icons.lightbulb_outline_rounded,
-                      size: 17, color: ext.goldText),
+                  Icon(
+                    Icons.lightbulb_outline_rounded,
+                    size: 17,
+                    color: ext.goldText,
+                  ),
                   const SizedBox(width: OrnivaSpacing.sm),
                   Expanded(
                     child: Text(
@@ -374,8 +377,7 @@ class _GuessJewelleryScreenState extends State<GuessJewelleryScreen> {
               backgroundColor: isCorrect
                   ? ext.successContainer
                   : context.colorScheme.errorContainer,
-              borderColor:
-                  isCorrect ? ext.success : context.colorScheme.error,
+              borderColor: isCorrect ? ext.success : context.colorScheme.error,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -464,10 +466,7 @@ class _GuessJewelleryScreenState extends State<GuessJewelleryScreen> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: ext.cardSurface,
-                    border: Border.all(
-                      color: ext.goldAccent,
-                      width: 3,
-                    ),
+                    border: Border.all(color: ext.goldAccent, width: 3),
                     boxShadow: OrnivaShadows.goldGlow(context),
                   ),
                   child: Column(
@@ -684,17 +683,17 @@ class _AnswerCard extends StatelessWidget {
     final bgColor = !isLocked
         ? ext.cardSurface
         : isCorrect
-            ? ext.successContainer
-            : isSelected
-                ? context.colorScheme.errorContainer
-                : ext.subtleSurface;
+        ? ext.successContainer
+        : isSelected
+        ? context.colorScheme.errorContainer
+        : ext.subtleSurface;
     final borderColor = !isLocked
         ? ext.hairlineBorder
         : isCorrect
-            ? ext.success
-            : isSelected
-                ? context.colorScheme.error
-                : ext.hairlineBorder;
+        ? ext.success
+        : isSelected
+        ? context.colorScheme.error
+        : ext.hairlineBorder;
 
     return OrnivaCard(
       onTap: isLocked ? null : onTap,
@@ -714,10 +713,10 @@ class _AnswerCard extends StatelessWidget {
               color: !isLocked
                   ? ext.subtleSurface
                   : isCorrect
-                      ? ext.success
-                      : isSelected
-                          ? context.colorScheme.error
-                          : ext.cardSurface,
+                  ? ext.success
+                  : isSelected
+                  ? context.colorScheme.error
+                  : ext.cardSurface,
             ),
             alignment: Alignment.center,
             child: Text(
@@ -840,7 +839,9 @@ class _RoundReviewTile extends StatelessWidget {
                     Text(
                       'ROUND $number',
                       style: OrnivaTypography.hallmark(
-                        color: correct ? ext.success : context.colorScheme.error,
+                        color: correct
+                            ? ext.success
+                            : context.colorScheme.error,
                       ).copyWith(fontSize: 8.8),
                     ),
                   ],

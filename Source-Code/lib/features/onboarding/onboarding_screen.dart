@@ -40,8 +40,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       imageAsset: 'assets/images/onboarding/traditional.jpg',
       overline: '01 • SIGNATURE COLLECTIONS',
       title: 'Explore Traditional Jewellery',
-      description:
-          'Discover timeless Kundan chokers, uncut Polki sets, and handcrafted bridal classics.',
+      description: 'Discover timeless Kundan chokers, uncut Polki sets, and handcrafted bridal classics.',
       badge: '22K BIS Gold',
       badgeIcon: OrnivaIcons.hallmark,
     ),
@@ -49,8 +48,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       imageAsset: 'assets/images/onboarding/craft.jpg',
       overline: '02 • BESPOKE ATELIER',
       title: 'Create Your Own Jewellery',
-      description:
-          'Shape every silhouette, gemstone, and golden finish with your personal vision.',
+      description: 'Shape every silhouette, gemstone, and golden finish with your personal vision.',
       badge: 'Custom Craft',
       badgeIcon: OrnivaIcons.sparkle,
     ),
@@ -58,8 +56,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       imageAsset: 'assets/images/onboarding/heritage.jpg',
       overline: '03 • ROYAL ARCHIVES',
       title: 'Discover Indian Heritage',
-      description:
-          'Celebrate centuries of temple gold, carved kadas, and heirloom artistry across India.',
+      description: 'Celebrate centuries of temple gold, carved kadas, and heirloom artistry across India.',
       badge: 'Heritage Art',
       badgeIcon: OrnivaIcons.royal,
     ),
@@ -292,10 +289,7 @@ class _HeaderBar extends StatelessWidget {
                 ignoring: !showSkip,
                 child: Align(
                   alignment: Alignment.centerRight,
-                  child: OrnivaTextButton(
-                    label: 'Skip',
-                    onPressed: onSkip,
-                  ),
+                  child: OrnivaTextButton(label: 'Skip', onPressed: onSkip),
                 ),
               ),
             ),
@@ -307,10 +301,7 @@ class _HeaderBar extends StatelessWidget {
 }
 
 class _CompactSlideLayout extends StatelessWidget {
-  const _CompactSlideLayout({
-    required this.slide,
-    required this.delta,
-  });
+  const _CompactSlideLayout({required this.slide, required this.delta});
 
   final _OnboardingSlide slide;
   final double delta;
@@ -331,10 +322,7 @@ class _CompactSlideLayout extends StatelessWidget {
                 SizedBox(
                   height: photoHeight,
                   width: double.infinity,
-                  child: _EditorialPhotoFrame(
-                    slide: slide,
-                    delta: delta,
-                  ),
+                  child: _EditorialPhotoFrame(slide: slide, delta: delta),
                 ),
                 const SizedBox(height: OrnivaSpacing.xl),
                 _SlideCopy(
@@ -380,10 +368,7 @@ class _WideSlideLayout extends StatelessWidget {
                 ),
                 child: AspectRatio(
                   aspectRatio: 3 / 4,
-                  child: _EditorialPhotoFrame(
-                    slide: slide,
-                    delta: delta,
-                  ),
+                  child: _EditorialPhotoFrame(slide: slide, delta: delta),
                 ),
               ),
             ),
@@ -393,11 +378,7 @@ class _WideSlideLayout extends StatelessWidget {
             flex: 5,
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              child: _SlideCopy(
-                slide: slide,
-                centered: false,
-                compact: false,
-              ),
+              child: _SlideCopy(slide: slide, centered: false, compact: false),
             ),
           ),
         ],
@@ -409,10 +390,7 @@ class _WideSlideLayout extends StatelessWidget {
 /// Arched luxury gallery photo frame with champagne hairline border, subtle
 /// swipe parallax, bottom tonal vignette, and hallmark badge overlay.
 class _EditorialPhotoFrame extends StatelessWidget {
-  const _EditorialPhotoFrame({
-    required this.slide,
-    required this.delta,
-  });
+  const _EditorialPhotoFrame({required this.slide, required this.delta});
 
   final _OnboardingSlide slide;
   final double delta;
@@ -492,8 +470,9 @@ class _EditorialPhotoFrame extends StatelessWidget {
                         bottom: Radius.circular(OrnivaRadius.lg),
                       ),
                       border: Border.all(
-                        color: OrnivaColors.champagneLight
-                            .withValues(alpha: 0.35),
+                        color: OrnivaColors.champagneLight.withValues(
+                          alpha: 0.35,
+                        ),
                         width: OrnivaBorder.hairline,
                       ),
                     ),
@@ -515,8 +494,9 @@ class _EditorialPhotoFrame extends StatelessWidget {
                         color: OrnivaColors.espresso.withValues(alpha: 0.72),
                         borderRadius: OrnivaRadius.chip,
                         border: Border.all(
-                          color: OrnivaColors.champagneLight
-                              .withValues(alpha: 0.45),
+                          color: OrnivaColors.champagneLight.withValues(
+                            alpha: 0.45,
+                          ),
                           width: OrnivaBorder.hairline,
                         ),
                       ),
@@ -563,7 +543,9 @@ class _SlideCopy extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ext = context.ornivaColors;
-    final align = centered ? CrossAxisAlignment.center : CrossAxisAlignment.start;
+    final align = centered
+        ? CrossAxisAlignment.center
+        : CrossAxisAlignment.start;
     final textAlign = centered ? TextAlign.center : TextAlign.start;
 
     return Column(
@@ -579,10 +561,11 @@ class _SlideCopy extends StatelessWidget {
         Text(
           slide.title,
           textAlign: textAlign,
-          style: (compact
-                  ? context.textTheme.headlineMedium
-                  : context.textTheme.displaySmall)
-              ?.copyWith(height: 1.12),
+          style:
+              (compact
+                      ? context.textTheme.headlineMedium
+                      : context.textTheme.displaySmall)
+                  ?.copyWith(height: 1.12),
         ),
         SizedBox(
           width: centered ? 120 : 140,
@@ -680,10 +663,7 @@ class _FooterControls extends StatelessWidget {
             ),
             const SizedBox(width: OrnivaSpacing.md),
           ],
-          SizedBox(
-            width: 220,
-            child: actionButton,
-          ),
+          SizedBox(width: 220, child: actionButton),
         ],
       );
     }

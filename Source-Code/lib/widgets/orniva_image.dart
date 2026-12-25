@@ -74,10 +74,7 @@ class OrnivaJewelleryImage extends StatelessWidget {
     }
 
     if (borderRadius != null) {
-      return ClipRRect(
-        borderRadius: borderRadius!,
-        child: content,
-      );
+      return ClipRRect(borderRadius: borderRadius!, child: content);
     }
     return content;
   }

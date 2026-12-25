@@ -36,8 +36,9 @@ class _JewelleryFactsScreenState extends State<JewelleryFactsScreen> {
 
   Future<void> _shareFact(BuildContext btnContext, JewelleryFact fact) async {
     final box = btnContext.findRenderObject() as RenderBox?;
-    final origin =
-        box != null ? box.localToGlobal(Offset.zero) & box.size : null;
+    final origin = box != null
+        ? box.localToGlobal(Offset.zero) & box.size
+        : null;
     try {
       await SharePlus.instance.share(
         ShareParams(
@@ -85,12 +86,12 @@ class _JewelleryFactsScreenState extends State<JewelleryFactsScreen> {
     final filter = _filters[_selectedFilter];
     final facts = switch (filter) {
       'All' => OrnivaCatalogue.dailyFacts,
-      'Saved' => OrnivaCatalogue.dailyFacts
-          .where((f) => savedIds.contains(f.stableId))
-          .toList(),
-      _ => OrnivaCatalogue.dailyFacts
-          .where((f) => f.category == filter)
-          .toList(),
+      'Saved' =>
+        OrnivaCatalogue.dailyFacts
+            .where((f) => savedIds.contains(f.stableId))
+            .toList(),
+      _ =>
+        OrnivaCatalogue.dailyFacts.where((f) => f.category == filter).toList(),
     };
 
     return Scaffold(
@@ -159,11 +160,7 @@ class _JewelleryFactsScreenState extends State<JewelleryFactsScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    Icon(
-                      OrnivaIcons.wishlist,
-                      size: 42,
-                      color: ext.mutedText,
-                    ),
+                    Icon(OrnivaIcons.wishlist, size: 42, color: ext.mutedText),
                     const SizedBox(height: OrnivaSpacing.md),
                     Text(
                       'No Saved Facts Yet',
@@ -173,7 +170,9 @@ class _JewelleryFactsScreenState extends State<JewelleryFactsScreen> {
                     Text(
                       'Tap the heart icon on any heritage fact to bookmark and revisit it offline anytime.',
                       textAlign: TextAlign.center,
-                      style: context.textTheme.bodyMedium?.copyWith(height: 1.5),
+                      style: context.textTheme.bodyMedium?.copyWith(
+                        height: 1.5,
+                      ),
                     ),
                   ],
                 ),
@@ -295,7 +294,9 @@ class _FactEditorialCard extends StatelessWidget {
                       icon: isSaved
                           ? OrnivaIcons.wishlistFilled
                           : OrnivaIcons.wishlist,
-                      iconColor: isSaved ? OrnivaColors.rubyError : ext.goldText,
+                      iconColor: isSaved
+                          ? OrnivaColors.rubyError
+                          : ext.goldText,
                       onPressed: onToggleSave,
                       tooltip: isSaved ? 'Remove saved fact' : 'Save fact',
                     ),
@@ -312,10 +313,7 @@ class _FactEditorialCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: OrnivaSpacing.sm),
-                Text(
-                  fact.title,
-                  style: context.textTheme.headlineSmall,
-                ),
+                Text(fact.title, style: context.textTheme.headlineSmall),
                 const SizedBox(height: 6),
                 Text(
                   fact.body,

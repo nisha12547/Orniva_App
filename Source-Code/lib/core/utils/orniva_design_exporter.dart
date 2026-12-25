@@ -77,29 +77,35 @@ class ResolvedDesignProps {
       }
     }
 
-    int metalIdx =
-        OrnivaTemplates.metals.indexWhere((m) => m.name == design.metalName);
+    int metalIdx = OrnivaTemplates.metals.indexWhere(
+      (m) => m.name == design.metalName,
+    );
     if (metalIdx < 0) metalIdx = template.metalIndex;
 
-    int enamelIdx = OrnivaTemplates.enamelAccents
-        .indexWhere((e) => e.name == design.enamelName);
+    int enamelIdx = OrnivaTemplates.enamelAccents.indexWhere(
+      (e) => e.name == design.enamelName,
+    );
     if (enamelIdx < 0) enamelIdx = 0;
 
-    int stoneIdx =
-        OrnivaTemplates.stones.indexWhere((s) => s.name == design.stoneName);
+    int stoneIdx = OrnivaTemplates.stones.indexWhere(
+      (s) => s.name == design.stoneName,
+    );
     if (stoneIdx < 0) stoneIdx = template.stoneIndex;
 
     final shades = OrnivaTemplates.stones[stoneIdx].shades;
-    int shadeIdx =
-        shades.indexWhere((sh) => sh.label == design.stoneShadeLabel);
+    int shadeIdx = shades.indexWhere(
+      (sh) => sh.label == design.stoneShadeLabel,
+    );
     if (shadeIdx < 0) shadeIdx = 0;
 
-    int placementIdx =
-        OrnivaTemplates.stonePlacements.indexOf(design.stonePlacement);
+    int placementIdx = OrnivaTemplates.stonePlacements.indexOf(
+      design.stonePlacement,
+    );
     if (placementIdx < 0) placementIdx = 0;
 
-    int sizeIdx = OrnivaTemplates.stoneSizes
-        .indexWhere((sz) => sz.label == design.stoneSizeLabel);
+    int sizeIdx = OrnivaTemplates.stoneSizes.indexWhere(
+      (sz) => sz.label == design.stoneSizeLabel,
+    );
     if (sizeIdx < 0) sizeIdx = 1; // Classic
 
     int patternIdx = OrnivaTemplates.patterns.indexOf(design.pattern);
@@ -173,7 +179,9 @@ abstract final class OrnivaDesignExporter {
     SharePlus? shareClient,
   }) async {
     final box = context.findRenderObject() as RenderBox?;
-    final origin = box != null ? box.localToGlobal(Offset.zero) & box.size : null;
+    final origin = box != null
+        ? box.localToGlobal(Offset.zero) & box.size
+        : null;
 
     final pngBytes = await captureBoundaryAsPng(
       boundaryKey,
@@ -191,11 +199,7 @@ abstract final class OrnivaDesignExporter {
     return client.share(
       ShareParams(
         files: <XFile>[
-          XFile.fromData(
-            pngBytes,
-            mimeType: 'image/png',
-            name: fileName,
-          ),
+          XFile.fromData(pngBytes, mimeType: 'image/png', name: fileName),
         ],
         fileNameOverrides: <String>[fileName],
         subject: 'ORNIVA Bespoke Design — $title',

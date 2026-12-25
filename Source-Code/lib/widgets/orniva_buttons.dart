@@ -84,8 +84,9 @@ class OrnivaGoldButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !isLoading;
-    final fgColor =
-        enabled ? OrnivaColors.espresso : context.ornivaColors.mutedText;
+    final fgColor = enabled
+        ? OrnivaColors.espresso
+        : context.ornivaColors.mutedText;
 
     final button = OrnivaScaleTap(
       onTap: enabled ? onPressed : null,

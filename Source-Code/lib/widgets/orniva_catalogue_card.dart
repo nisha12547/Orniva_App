@@ -69,8 +69,9 @@ class OrnivaCatalogueCard extends StatelessWidget {
                     iconColor: isSaved
                         ? OrnivaColors.rubyError
                         : OrnivaColors.espresso,
-                    backgroundColor:
-                        OrnivaColors.pureIvory.withValues(alpha: 0.90),
+                    backgroundColor: OrnivaColors.pureIvory.withValues(
+                      alpha: 0.90,
+                    ),
                     tooltip: isSaved ? 'Remove from saved' : 'Save piece',
                     onPressed: onWishlistTap,
                   ),
@@ -85,10 +86,8 @@ class OrnivaCatalogueCard extends StatelessWidget {
             item.category.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: OrnivaTypography.hallmark(color: ext.goldText).copyWith(
-              fontSize: 8.8,
-              letterSpacing: 1.3,
-            ),
+            style: OrnivaTypography.hallmark(color: ext.goldText)
+                .copyWith(fontSize: 8.8, letterSpacing: 1.3),
           ),
           const SizedBox(height: 3),
 
@@ -107,11 +106,7 @@ class OrnivaCatalogueCard extends StatelessWidget {
           // Region / origin line
           Row(
             children: <Widget>[
-              Icon(
-                Icons.location_on_outlined,
-                size: 12,
-                color: ext.goldText,
-              ),
+              Icon(Icons.location_on_outlined, size: 12, color: ext.goldText),
               const SizedBox(width: 3),
               Expanded(
                 child: Text(
@@ -157,11 +152,7 @@ class OrnivaCatalogueCard extends StatelessWidget {
                   ).copyWith(fontSize: 13.5),
                 ),
               ),
-              Icon(
-                OrnivaIcons.arrowRight,
-                size: 14,
-                color: ext.goldText,
-              ),
+              Icon(OrnivaIcons.arrowRight, size: 14, color: ext.goldText),
             ],
           ),
         ],

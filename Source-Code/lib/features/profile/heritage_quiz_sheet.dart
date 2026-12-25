@@ -9,9 +9,6 @@ import '../splash/splash_screen.dart';
 ///
 /// Returns the achieved score (`int`) when completed, or `null` if dismissed.
 Future<int?> showHeritageQuizSheet(BuildContext context) {
-  return Navigator.of(context).push<int>(
-    ornivaSilkRoute<int>(
-      const JewelleryQuizScreen(),
-    ),
-  );
+  return Navigator.of(context)
+      .push<int>(ornivaSilkRoute<int>(const JewelleryQuizScreen()));
 }

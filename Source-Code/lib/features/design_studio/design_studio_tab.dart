@@ -147,24 +147,24 @@ class _EditorSnapshot {
 
   @override
   int get hashCode => Object.hash(
-        typeIndex,
-        template.id,
-        metalIndex,
-        enamelIndex,
-        stoneIndex,
-        stoneShadeIndex,
-        stonePlacementIndex,
-        stoneSizeIndex,
-        patternIndex,
-        finishIndex,
-        accentDrops,
-        dropCount,
-        filigreeTrim,
-        kundanBeads,
-        (ornateness * 1000).round(),
-        backdrop,
-        customName,
-      );
+    typeIndex,
+    template.id,
+    metalIndex,
+    enamelIndex,
+    stoneIndex,
+    stoneShadeIndex,
+    stonePlacementIndex,
+    stoneSizeIndex,
+    patternIndex,
+    finishIndex,
+    accentDrops,
+    dropCount,
+    filigreeTrim,
+    kundanBeads,
+    (ornateness * 1000).round(),
+    backdrop,
+    customName,
+  );
 }
 
 /// Signature highlight feature of **ORNIVA**: **CREATE YOUR OWN JEWELLERY**.
@@ -296,7 +296,8 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
       'Anklets' => 0.65,
       _ => 1.0,
     };
-    final raw = (OrnivaTemplates.metals[_state.metalIndex].baseInr +
+    final raw =
+        (OrnivaTemplates.metals[_state.metalIndex].baseInr +
             OrnivaTemplates.enamelAccents[_state.enamelIndex].addInr +
             OrnivaTemplates.stones[_state.stoneIndex].addInr +
             OrnivaTemplates.stoneSizes[_state.stoneSizeIndex].addInr +
@@ -380,12 +381,7 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
   }
 
   void _loadTemplate(JewelleryTemplate tpl) {
-    _commit(
-      _EditorSnapshot.fromTemplate(
-        tpl,
-        backdrop: _state.backdrop,
-      ),
-    );
+    _commit(_EditorSnapshot.fromTemplate(tpl, backdrop: _state.backdrop));
   }
 
   void _selectType(int index) {
@@ -416,10 +412,12 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
         metalIndex: _random.nextInt(OrnivaTemplates.metals.length),
         enamelIndex: _random.nextInt(OrnivaTemplates.enamelAccents.length),
         stoneIndex: stoneIdx,
-        stoneShadeIndex:
-            _random.nextInt(OrnivaTemplates.stones[stoneIdx].shades.length),
-        stonePlacementIndex:
-            _random.nextInt(OrnivaTemplates.stonePlacements.length),
+        stoneShadeIndex: _random.nextInt(
+          OrnivaTemplates.stones[stoneIdx].shades.length,
+        ),
+        stonePlacementIndex: _random.nextInt(
+          OrnivaTemplates.stonePlacements.length,
+        ),
         stoneSizeIndex: _random.nextInt(OrnivaTemplates.stoneSizes.length),
         patternIndex: _random.nextInt(OrnivaTemplates.patterns.length),
         finishIndex: _random.nextInt(OrnivaTemplates.finishes.length),
@@ -511,10 +509,7 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          duration: const Duration(seconds: 2),
-        ),
+        SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
       );
   }
 
@@ -617,10 +612,7 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                         ),
                       ),
                     ),
-                    OrnivaTextButton(
-                      label: 'New',
-                      onPressed: _startNewDesign,
-                    ),
+                    OrnivaTextButton(label: 'New', onPressed: _startNewDesign),
                   ],
                 ),
               ),
@@ -839,8 +831,7 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                       onTap: () => _loadTemplate(tpl),
                       padding: const EdgeInsets.all(OrnivaSpacing.xs + 2),
                       backgroundColor: active ? ext.goldTint : ext.cardSurface,
-                      borderColor:
-                          active ? ext.goldAccent : ext.hairlineBorder,
+                      borderColor: active ? ext.goldAccent : ext.hairlineBorder,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
@@ -851,7 +842,8 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                               metalColor:
                                   OrnivaTemplates.metals[tpl.metalIndex].swatch,
                               metalHighlight: OrnivaTemplates
-                                  .metals[tpl.metalIndex].highlight,
+                                  .metals[tpl.metalIndex]
+                                  .highlight,
                               metalShadow:
                                   OrnivaTemplates.metals[tpl.metalIndex].shadow,
                               stoneColor:
@@ -875,8 +867,9 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
                             overflow: TextOverflow.ellipsis,
                             style: context.textTheme.labelSmall?.copyWith(
                               color: context.colorScheme.onSurface,
-                              fontWeight:
-                                  active ? FontWeight.w700 : FontWeight.w600,
+                              fontWeight: active
+                                  ? FontWeight.w700
+                                  : FontWeight.w600,
                               letterSpacing: 0.1,
                             ),
                           ),
@@ -917,78 +910,75 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             Wrap(
               spacing: OrnivaSpacing.sm,
               runSpacing: OrnivaSpacing.sm,
-              children: List<Widget>.generate(
-                OrnivaTemplates.metals.length,
-                (index) {
-                  final item = OrnivaTemplates.metals[index];
-                  final active = index == _state.metalIndex;
-                  return OrnivaScaleTap(
-                    onTap: () => _commit(_state.copyWith(metalIndex: index)),
-                    child: AnimatedContainer(
-                      duration: OrnivaMotion.quick,
-                      width: 102,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: OrnivaSpacing.sm + 2,
-                        horizontal: OrnivaSpacing.xs + 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: active ? ext.goldTint : ext.cardSurface,
-                        borderRadius: OrnivaRadius.input,
-                        border: Border.all(
-                          color: active ? ext.goldAccent : ext.hairlineBorder,
-                          width: active
-                              ? OrnivaBorder.medium
-                              : OrnivaBorder.hairline,
-                        ),
-                      ),
-                      child: Column(
-                        children: <Widget>[
-                          Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: <Color>[
-                                  item.highlight,
-                                  item.swatch,
-                                  item.shadow,
-                                ],
-                              ),
-                              border: Border.all(
-                                color: active
-                                    ? ext.goldAccent
-                                    : Colors.black12,
-                                width: active ? 1.2 : 0.7,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: OrnivaSpacing.xs),
-                          Text(
-                            item.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: context.textTheme.labelSmall?.copyWith(
-                              color: context.colorScheme.onSurface,
-                              letterSpacing: 0.1,
-                              fontSize: 10,
-                            ),
-                          ),
-                          Text(
-                            item.purity,
-                            style: context.textTheme.bodySmall?.copyWith(
-                              fontSize: 9.2,
-                            ),
-                          ),
-                        ],
+              children: List<Widget>.generate(OrnivaTemplates.metals.length, (
+                index,
+              ) {
+                final item = OrnivaTemplates.metals[index];
+                final active = index == _state.metalIndex;
+                return OrnivaScaleTap(
+                  onTap: () => _commit(_state.copyWith(metalIndex: index)),
+                  child: AnimatedContainer(
+                    duration: OrnivaMotion.quick,
+                    width: 102,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: OrnivaSpacing.sm + 2,
+                      horizontal: OrnivaSpacing.xs + 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: active ? ext.goldTint : ext.cardSurface,
+                      borderRadius: OrnivaRadius.input,
+                      border: Border.all(
+                        color: active ? ext.goldAccent : ext.hairlineBorder,
+                        width: active
+                            ? OrnivaBorder.medium
+                            : OrnivaBorder.hairline,
                       ),
                     ),
-                  );
-                },
-              ),
+                    child: Column(
+                      children: <Widget>[
+                        Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: <Color>[
+                                item.highlight,
+                                item.swatch,
+                                item.shadow,
+                              ],
+                            ),
+                            border: Border.all(
+                              color: active ? ext.goldAccent : Colors.black12,
+                              width: active ? 1.2 : 0.7,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: OrnivaSpacing.xs),
+                        Text(
+                          item.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.labelSmall?.copyWith(
+                            color: context.colorScheme.onSurface,
+                            letterSpacing: 0.1,
+                            fontSize: 10,
+                          ),
+                        ),
+                        Text(
+                          item.purity,
+                          style: context.textTheme.bodySmall?.copyWith(
+                            fontSize: 9.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
             ),
             const SizedBox(height: OrnivaSpacing.md),
 
@@ -1088,64 +1078,60 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             Wrap(
               spacing: OrnivaSpacing.sm,
               runSpacing: OrnivaSpacing.sm,
-              children: List<Widget>.generate(
-                OrnivaTemplates.stones.length,
-                (index) {
-                  final item = OrnivaTemplates.stones[index];
-                  final active = index == _state.stoneIndex;
-                  return OrnivaScaleTap(
-                    onTap: () => _commit(
-                      _state.copyWith(
-                        stoneIndex: index,
-                        stoneShadeIndex: 0,
+              children: List<Widget>.generate(OrnivaTemplates.stones.length, (
+                index,
+              ) {
+                final item = OrnivaTemplates.stones[index];
+                final active = index == _state.stoneIndex;
+                return OrnivaScaleTap(
+                  onTap: () => _commit(
+                    _state.copyWith(stoneIndex: index, stoneShadeIndex: 0),
+                  ),
+                  child: AnimatedContainer(
+                    duration: OrnivaMotion.quick,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 13,
+                      vertical: 9,
+                    ),
+                    decoration: BoxDecoration(
+                      color: active ? ext.goldTint : ext.cardSurface,
+                      borderRadius: OrnivaRadius.chip,
+                      border: Border.all(
+                        color: active ? ext.goldAccent : ext.hairlineBorder,
+                        width: active
+                            ? OrnivaBorder.medium
+                            : OrnivaBorder.hairline,
                       ),
                     ),
-                    child: AnimatedContainer(
-                      duration: OrnivaMotion.quick,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 13,
-                        vertical: 9,
-                      ),
-                      decoration: BoxDecoration(
-                        color: active ? ext.goldTint : ext.cardSurface,
-                        borderRadius: OrnivaRadius.chip,
-                        border: Border.all(
-                          color: active ? ext.goldAccent : ext.hairlineBorder,
-                          width: active
-                              ? OrnivaBorder.medium
-                              : OrnivaBorder.hairline,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Container(
+                          width: 13,
+                          height: 13,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: item.swatch,
+                            border: Border.all(
+                              color: Colors.black26,
+                              width: 0.7,
+                            ),
+                          ),
                         ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Container(
-                            width: 13,
-                            height: 13,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: item.swatch,
-                              border: Border.all(
-                                color: Colors.black26,
-                                width: 0.7,
-                              ),
-                            ),
+                        const SizedBox(width: 7),
+                        Text(
+                          item.name,
+                          style: context.textTheme.labelMedium?.copyWith(
+                            color: active
+                                ? ext.goldText
+                                : context.colorScheme.onSurface,
                           ),
-                          const SizedBox(width: 7),
-                          Text(
-                            item.name,
-                            style: context.textTheme.labelMedium?.copyWith(
-                              color: active
-                                  ? ext.goldText
-                                  : context.colorScheme.onSurface,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  );
-                },
-              ),
+                  ),
+                );
+              }),
             ),
             const SizedBox(height: OrnivaSpacing.md),
 
@@ -1158,60 +1144,56 @@ class _DesignStudioTabState extends State<DesignStudioTab> {
             Wrap(
               spacing: OrnivaSpacing.sm,
               runSpacing: OrnivaSpacing.sm,
-              children: List<Widget>.generate(
-                stone.shades.length,
-                (idx) {
-                  final shade = stone.shades[idx];
-                  final active = idx == _state.stoneShadeIndex;
-                  return OrnivaScaleTap(
-                    onTap: () =>
-                        _commit(_state.copyWith(stoneShadeIndex: idx)),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: active ? ext.goldTint : ext.cardSurface,
-                        borderRadius: OrnivaRadius.chip,
-                        border: Border.all(
-                          color: active ? ext.goldAccent : ext.hairlineBorder,
-                          width: active
-                              ? OrnivaBorder.medium
-                              : OrnivaBorder.hairline,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Container(
-                            width: 11,
-                            height: 11,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: shade.color,
-                              border: Border.all(
-                                color: Colors.black26,
-                                width: 0.6,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            shade.label,
-                            style: context.textTheme.labelSmall?.copyWith(
-                              color: active
-                                  ? ext.goldText
-                                  : context.colorScheme.onSurface,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                        ],
+              children: List<Widget>.generate(stone.shades.length, (idx) {
+                final shade = stone.shades[idx];
+                final active = idx == _state.stoneShadeIndex;
+                return OrnivaScaleTap(
+                  onTap: () => _commit(_state.copyWith(stoneShadeIndex: idx)),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: active ? ext.goldTint : ext.cardSurface,
+                      borderRadius: OrnivaRadius.chip,
+                      border: Border.all(
+                        color: active ? ext.goldAccent : ext.hairlineBorder,
+                        width: active
+                            ? OrnivaBorder.medium
+                            : OrnivaBorder.hairline,
                       ),
                     ),
-                  );
-                },
-              ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Container(
+                          width: 11,
+                          height: 11,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: shade.color,
+                            border: Border.all(
+                              color: Colors.black26,
+                              width: 0.6,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          shade.label,
+                          style: context.textTheme.labelSmall?.copyWith(
+                            color: active
+                                ? ext.goldText
+                                : context.colorScheme.onSurface,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
             ),
             const SizedBox(height: OrnivaSpacing.md),
 

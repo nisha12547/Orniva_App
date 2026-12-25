@@ -39,10 +39,7 @@ class _DesignSystemShowcaseScreenState
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          duration: const Duration(seconds: 2),
-        ),
+        SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
       );
   }
 
@@ -139,11 +136,9 @@ class _DesignSystemShowcaseScreenState
               child: OrnivaFeatureCard(
                 overline: 'Signature Collection • 2026',
                 title: 'The Royal Polki Edit',
-                description:
-                    'Hand-set uncut diamonds framed in champagne gold and heirloom ivory enamel.',
+                description: 'Hand-set uncut diamonds framed in champagne gold and heirloom ivory enamel.',
                 ctaLabel: 'Explore Collection',
-                onPressed: () =>
-                    _showFeedback('Opening The Royal Polki Edit…'),
+                onPressed: () => _showFeedback('Opening The Royal Polki Edit…'),
               ),
             ),
             const SizedBox(height: OrnivaSpacing.xxxl),
@@ -226,8 +221,7 @@ class _DesignSystemShowcaseScreenState
                   OrnivaPrimaryButton(
                     label: 'Book Private Viewing',
                     icon: OrnivaIcons.appointment,
-                    onPressed: () =>
-                        _showFeedback('Primary button pressed'),
+                    onPressed: () => _showFeedback('Primary button pressed'),
                   ),
                   const SizedBox(height: OrnivaSpacing.md),
                   OrnivaGoldButton(
@@ -239,8 +233,7 @@ class _DesignSystemShowcaseScreenState
                   OrnivaSecondaryButton(
                     label: 'Request Custom Sizing',
                     icon: OrnivaIcons.sizing,
-                    onPressed: () =>
-                        _showFeedback('Secondary button pressed'),
+                    onPressed: () => _showFeedback('Secondary button pressed'),
                   ),
                   const SizedBox(height: OrnivaSpacing.lg),
                   Row(
@@ -249,8 +242,7 @@ class _DesignSystemShowcaseScreenState
                       OrnivaTextButton(
                         label: 'View Hallmark Guide',
                         trailingIcon: OrnivaIcons.arrowRight,
-                        onPressed: () =>
-                            _showFeedback('Editorial link tapped'),
+                        onPressed: () => _showFeedback('Editorial link tapped'),
                       ),
                       Row(
                         children: <Widget>[
@@ -322,10 +314,7 @@ class _DesignSystemShowcaseScreenState
                   icon: OrnivaIcons.certificate,
                   tone: OrnivaBadgeTone.emerald,
                 ),
-                OrnivaBadge(
-                  label: 'Bridal',
-                  tone: OrnivaBadgeTone.ruby,
-                ),
+                OrnivaBadge(label: 'Bridal', tone: OrnivaBadgeTone.ruby),
                 OrnivaBadge(
                   label: 'Handcrafted',
                   tone: OrnivaBadgeTone.neutral,
@@ -343,9 +332,8 @@ class _DesignSystemShowcaseScreenState
                     weightLabel: '42.6 g',
                     hallmark: '22K BIS',
                     isWishlisted: _wishlistedFirst,
-                    onWishlistTap: () => setState(
-                      () => _wishlistedFirst = !_wishlistedFirst,
-                    ),
+                    onWishlistTap: () =>
+                        setState(() => _wishlistedFirst = !_wishlistedFirst),
                     onTap: () => _showFeedback('Opened Maharani Haar'),
                   ),
                 ),
@@ -358,9 +346,8 @@ class _DesignSystemShowcaseScreenState
                     weightLabel: '18.2 g',
                     hallmark: '18K GOLD',
                     isWishlisted: _wishlistedSecond,
-                    onWishlistTap: () => setState(
-                      () => _wishlistedSecond = !_wishlistedSecond,
-                    ),
+                    onWishlistTap: () =>
+                        setState(() => _wishlistedSecond = !_wishlistedSecond),
                     onTap: () => _showFeedback('Opened Noor Jhumkas'),
                   ),
                 ),
@@ -466,13 +453,17 @@ class _PaletteGrid extends StatelessWidget {
 
   static const List<({String name, String hex, Color color})> _swatches =
       <({String name, String hex, Color color})>[
-    (name: 'Champagne Gold', hex: '#C9A96E', color: OrnivaColors.champagneGold),
-    (name: 'Antique Gold', hex: '#8C682F', color: OrnivaColors.antiqueGold),
-    (name: 'Ivory', hex: '#FCF9F2', color: OrnivaColors.ivory),
-    (name: 'Cream', hex: '#F5EFE2', color: OrnivaColors.cream),
-    (name: 'Warm Beige', hex: '#E9DFCD', color: OrnivaColors.warmBeige),
-    (name: 'Espresso Brown', hex: '#2C1E16', color: OrnivaColors.espresso),
-  ];
+        (
+          name: 'Champagne Gold',
+          hex: '#C9A96E',
+          color: OrnivaColors.champagneGold,
+        ),
+        (name: 'Antique Gold', hex: '#8C682F', color: OrnivaColors.antiqueGold),
+        (name: 'Ivory', hex: '#FCF9F2', color: OrnivaColors.ivory),
+        (name: 'Cream', hex: '#F5EFE2', color: OrnivaColors.cream),
+        (name: 'Warm Beige', hex: '#E9DFCD', color: OrnivaColors.warmBeige),
+        (name: 'Espresso Brown', hex: '#2C1E16', color: OrnivaColors.espresso),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -500,8 +491,9 @@ class _PaletteGrid extends StatelessWidget {
                     color: swatch.color,
                     borderRadius: BorderRadius.circular(OrnivaRadius.sm),
                     border: Border.all(
-                      color: context.ornivaColors.hairlineBorder
-                          .withValues(alpha: 0.7),
+                      color: context.ornivaColors.hairlineBorder.withValues(
+                        alpha: 0.7,
+                      ),
                       width: OrnivaBorder.hairline,
                     ),
                   ),

@@ -44,10 +44,7 @@ class OrnivaBrandWordmark extends StatelessWidget {
         ],
         Text(
           'ORNIVA',
-          style: OrnivaTypography.brandWordmark(
-            fontSize: fontSize,
-            color: ink,
-          ),
+          style: OrnivaTypography.brandWordmark(fontSize: fontSize, color: ink),
         ),
         if (subtitle != null && subtitle!.isNotEmpty) ...<Widget>[
           const SizedBox(height: OrnivaSpacing.xs),
@@ -200,34 +197,34 @@ class OrnivaBadge extends StatelessWidget {
     final ext = context.ornivaColors;
     final (bg, fg, border) = switch (tone) {
       OrnivaBadgeTone.champagne => (
-          ext.goldTint,
-          ext.goldText,
-          ext.goldAccent.withValues(alpha: 0.45),
-        ),
+        ext.goldTint,
+        ext.goldText,
+        ext.goldAccent.withValues(alpha: 0.45),
+      ),
       OrnivaBadgeTone.espresso => (
-          context.isDarkMode
-              ? OrnivaColors.darkSurfaceElevated
-              : OrnivaColors.richBrown,
-          context.isDarkMode
-              ? OrnivaColors.darkIvoryText
-              : OrnivaColors.pureIvory,
-          Colors.transparent,
-        ),
+        context.isDarkMode
+            ? OrnivaColors.darkSurfaceElevated
+            : OrnivaColors.richBrown,
+        context.isDarkMode
+            ? OrnivaColors.darkIvoryText
+            : OrnivaColors.pureIvory,
+        Colors.transparent,
+      ),
       OrnivaBadgeTone.emerald => (
-          ext.successContainer,
-          ext.success,
-          ext.success.withValues(alpha: 0.3),
-        ),
+        ext.successContainer,
+        ext.success,
+        ext.success.withValues(alpha: 0.3),
+      ),
       OrnivaBadgeTone.ruby => (
-          context.colorScheme.errorContainer,
-          context.colorScheme.error,
-          context.colorScheme.error.withValues(alpha: 0.3),
-        ),
+        context.colorScheme.errorContainer,
+        context.colorScheme.error,
+        context.colorScheme.error.withValues(alpha: 0.3),
+      ),
       OrnivaBadgeTone.neutral => (
-          ext.subtleSurface,
-          ext.secondaryText,
-          ext.hairlineBorder,
-        ),
+        ext.subtleSurface,
+        ext.secondaryText,
+        ext.hairlineBorder,
+      ),
     };
 
     return Container(
@@ -259,10 +256,7 @@ class OrnivaBadge extends StatelessWidget {
 }
 
 class _DiamondMotif extends StatelessWidget {
-  const _DiamondMotif({
-    required this.size,
-    required this.color,
-  });
+  const _DiamondMotif({required this.size, required this.color});
 
   final double size;
   final Color color;
@@ -271,11 +265,7 @@ class _DiamondMotif extends StatelessWidget {
   Widget build(BuildContext context) {
     return Transform.rotate(
       angle: math.pi / 4,
-      child: Container(
-        width: size,
-        height: size,
-        color: color,
-      ),
+      child: Container(width: size, height: size, color: color),
     );
   }
 }

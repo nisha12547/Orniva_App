@@ -14,10 +14,7 @@ enum SearchScope {
 
 /// One matched ornament together with the primary field that matched.
 class SearchResult {
-  const SearchResult({
-    required this.item,
-    required this.matchedField,
-  });
+  const SearchResult({required this.item, required this.matchedField});
 
   final JewelleryItem item;
 
@@ -111,10 +108,7 @@ abstract final class OrnivaSearch {
   }
 
   /// Builds ranked autocomplete suggestions from local catalogue metadata.
-  static List<SearchSuggestion> suggestionsFor(
-    String query, {
-    int limit = 6,
-  }) {
+  static List<SearchSuggestion> suggestionsFor(String query, {int limit = 6}) {
     final normalized = query.trim().toLowerCase();
     if (normalized.isEmpty) {
       return popularQueries

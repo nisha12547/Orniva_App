@@ -144,7 +144,8 @@ class _ProfileTabState extends State<ProfileTab> {
   }
 
   void _openPhotoOptions() {
-    final hasPhoto = widget.profilePhotoBase64 != null &&
+    final hasPhoto =
+        widget.profilePhotoBase64 != null &&
         widget.profilePhotoBase64!.isNotEmpty;
     showModalBottomSheet<void>(
       context: context,
@@ -228,11 +229,8 @@ class _ProfileTabState extends State<ProfileTab> {
   }
 
   void _launchGuessGame() {
-    Navigator.of(context).push(
-      ornivaSilkRoute<int>(
-        const GuessJewelleryScreen(),
-      ),
-    );
+    Navigator.of(context)
+        .push(ornivaSilkRoute<int>(const GuessJewelleryScreen()));
   }
 
   Future<void> _replayWelcomeFlow() async {
@@ -659,24 +657,27 @@ class _ProfileTabState extends State<ProfileTab> {
                     label: 'PREFERRED STYLE',
                     options: OrnivaUserPreferences.styleOptions,
                     selected: prefs.preferredStyle,
-                    onSelected: (val) => widget.onUpdateUserPreferences
-                        ?.call(prefs.copyWith(preferredStyle: val)),
+                    onSelected: (val) => widget.onUpdateUserPreferences?.call(
+                      prefs.copyWith(preferredStyle: val),
+                    ),
                   ),
                   const SizedBox(height: OrnivaSpacing.lg),
                   _PrefSelector(
                     label: 'FAVOURITE REGION',
                     options: OrnivaUserPreferences.regionOptions,
                     selected: prefs.preferredRegion,
-                    onSelected: (val) => widget.onUpdateUserPreferences
-                        ?.call(prefs.copyWith(preferredRegion: val)),
+                    onSelected: (val) => widget.onUpdateUserPreferences?.call(
+                      prefs.copyWith(preferredRegion: val),
+                    ),
                   ),
                   const SizedBox(height: OrnivaSpacing.lg),
                   _PrefSelector(
                     label: 'PREFERRED METAL TONE',
                     options: OrnivaUserPreferences.metalOptions,
                     selected: prefs.preferredMetal,
-                    onSelected: (val) => widget.onUpdateUserPreferences
-                        ?.call(prefs.copyWith(preferredMetal: val)),
+                    onSelected: (val) => widget.onUpdateUserPreferences?.call(
+                      prefs.copyWith(preferredMetal: val),
+                    ),
                   ),
                 ],
               ),
@@ -757,8 +758,7 @@ class _ProfileTabState extends State<ProfileTab> {
             const OrnivaInfoTile(
               icon: OrnivaIcons.lock,
               title: '100% Offline Support',
-              subtitle:
-                  'Catalogue, facts, theme, favourites, collections, quiz scores & custom designs work without internet.',
+              subtitle: 'Catalogue, facts, theme, favourites, collections, quiz scores & custom designs work without internet.',
             ),
           ],
         ),
@@ -830,10 +830,7 @@ class _PrefSelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          label,
-          style: OrnivaTypography.hallmark(color: ext.goldText),
-        ),
+        Text(label, style: OrnivaTypography.hallmark(color: ext.goldText)),
         const SizedBox(height: OrnivaSpacing.sm),
         Wrap(
           spacing: OrnivaSpacing.xs + 2,
@@ -852,8 +849,8 @@ class _PrefSelector extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: active
                       ? (context.isDarkMode
-                          ? OrnivaColors.darkChampagne
-                          : OrnivaColors.richBrown)
+                            ? OrnivaColors.darkChampagne
+                            : OrnivaColors.richBrown)
                       : ext.subtleSurface,
                   borderRadius: OrnivaRadius.chip,
                   border: Border.all(
@@ -866,8 +863,8 @@ class _PrefSelector extends StatelessWidget {
                   style: context.textTheme.labelSmall?.copyWith(
                     color: active
                         ? (context.isDarkMode
-                            ? OrnivaColors.espresso
-                            : OrnivaColors.pureIvory)
+                              ? OrnivaColors.espresso
+                              : OrnivaColors.pureIvory)
                         : ext.secondaryText,
                     letterSpacing: 0.2,
                   ),

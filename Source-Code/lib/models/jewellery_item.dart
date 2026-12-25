@@ -131,8 +131,7 @@ abstract final class OrnivaCatalogue {
     JewelleryCategory(
       id: 'necklaces',
       name: 'Necklaces',
-      description:
-          'Regal Kundan chokers, Mughal hanslis, Lakshmi temple haars, and jasmine-bud collars.',
+      description: 'Regal Kundan chokers, Mughal hanslis, Lakshmi temple haars, and jasmine-bud collars.',
       tagline: 'SIGNATURE HAARS',
       originHint: 'Jaipur • Thanjavur • Bikaner',
       imageAsset: 'assets/images/jewellery/kundan_necklace.jpg',
@@ -140,8 +139,7 @@ abstract final class OrnivaCatalogue {
     JewelleryCategory(
       id: 'earrings',
       name: 'Earrings',
-      description:
-          'Bell-shaped Dogri gold jhumkas, delicate pearl drops, and heirloom festive studs.',
+      description: 'Bell-shaped Dogri gold jhumkas, delicate pearl drops, and heirloom festive studs.',
       tagline: 'JADAU & JHUMKAS',
       originHint: 'Jammu • Hyderabad • Jaipur',
       imageAsset: 'assets/images/jewellery/gold_jhumka.jpg',
@@ -149,8 +147,7 @@ abstract final class OrnivaCatalogue {
     JewelleryCategory(
       id: 'bangles',
       name: 'Bangles',
-      description:
-          'Hallmarked 22K carved gold bangles and ceremonial kadas shaped for rhythmic grace.',
+      description: 'Hallmarked 22K carved gold bangles and ceremonial kadas shaped for rhythmic grace.',
       tagline: '916 GOLD STACKS',
       originHint: 'Kerala • Tamil Nadu • Gujarat',
       imageAsset: 'assets/images/jewellery/antique_bangle.jpg',
@@ -158,8 +155,7 @@ abstract final class OrnivaCatalogue {
     JewelleryCategory(
       id: 'rings',
       name: 'Rings',
-      description:
-          'Mughal-inspired emerald, ruby, and uncut gemstone rings forged in brushed gold.',
+      description: 'Mughal-inspired emerald, ruby, and uncut gemstone rings forged in brushed gold.',
       tagline: 'COURT HEIRLOOMS',
       originHint: 'Delhi • Agra • Jaipur',
       imageAsset: 'assets/images/jewellery/mughal_ring.jpg',
@@ -167,8 +163,7 @@ abstract final class OrnivaCatalogue {
     JewelleryCategory(
       id: 'anklets',
       name: 'Anklets',
-      description:
-          'Sculpted heritage payals and gold-washed ceremonial anklets with intricate repoussé.',
+      description: 'Sculpted heritage payals and gold-washed ceremonial anklets with intricate repoussé.',
       tagline: 'TRADITIONAL PAYALS',
       originHint: 'Rajasthan • Odisha • Bengal',
       imageAsset: 'assets/images/jewellery/gold_anklet.jpg',
@@ -176,8 +171,7 @@ abstract final class OrnivaCatalogue {
     JewelleryCategory(
       id: 'nose-rings',
       name: 'Nose Rings',
-      description:
-          'Ornate bridal naths framed in delicate pearls, rubies, emeralds, and Meenakari enamel.',
+      description: 'Ornate bridal naths framed in delicate pearls, rubies, emeralds, and Meenakari enamel.',
       tagline: 'BRIDAL NATHS',
       originHint: 'Garhwal • Jaipur • Maharashtra',
       imageAsset: 'assets/images/jewellery/nath_nose_ring.jpg',
@@ -185,8 +179,7 @@ abstract final class OrnivaCatalogue {
     JewelleryCategory(
       id: 'maang-tikka',
       name: 'Maang Tikka',
-      description:
-          'Graceful gold jhelas, mathapattis, and forehead pendants crowning every celebration.',
+      description: 'Graceful gold jhelas, mathapattis, and forehead pendants crowning every celebration.',
       tagline: 'HEAD ORNAMENTS',
       originHint: 'Rajasthan • Lucknow • Punjab',
       imageAsset: 'assets/images/jewellery/maang_tikka.jpg',
@@ -194,8 +187,7 @@ abstract final class OrnivaCatalogue {
     JewelleryCategory(
       id: 'waist-belts',
       name: 'Waist Belts',
-      description:
-          'Articulated kamarbandhs and ceremonial antique linked belts sculpted to frame silk drapes.',
+      description: 'Articulated kamarbandhs and ceremonial antique linked belts sculpted to frame silk drapes.',
       tagline: 'KAMARBANDH ARCHIVE',
       originHint: 'South India • Rajasthan',
       imageAsset: 'assets/images/jewellery/waist_belt.jpg',
@@ -203,8 +195,7 @@ abstract final class OrnivaCatalogue {
     JewelleryCategory(
       id: 'bridal-jewellery',
       name: 'Bridal Jewellery',
-      description:
-          'Museum-inspired wedding trousseaus uniting Meenakari, ruby haars, and royal gold sets.',
+      description: 'Museum-inspired wedding trousseaus uniting Meenakari, ruby haars, and royal gold sets.',
       tagline: 'ROYAL TROUSSEAU',
       originHint: 'Pan-India Heritage',
       imageAsset: 'assets/images/onboarding/traditional.jpg',
@@ -225,12 +216,9 @@ abstract final class OrnivaCatalogue {
       region: 'North-West India',
       material: '22K Gold, Kundan Foil, Uncut Polki Diamonds, Natural Pearls, Emerald Drop',
       craftTechnique: 'Kundan & Uncut Polki',
-      description:
-          'A regal bridal choker meticulously framed in 22K gold foil with hand-strung ivory pearls and a luminous emerald drop.',
-      history:
-          'Kundan setting flourished in the royal courts of Rajasthan and Gujarat between the 16th and 19th centuries, blending Mughal gemstone opulence with indigenous goldsmithing. Master artisans perfected the art of inserting flat-cut diamonds into hollow gold collets without prongs.',
-      culturalSignificance:
-          'Traditionally regarded as an emblem of royal grace, prosperity, and marital blessing, a Kundan choker with pearl strands anchors the bridal silhouette and is passed down across generations as a family heirloom.',
+      description: 'A regal bridal choker meticulously framed in 22K gold foil with hand-strung ivory pearls and a luminous emerald drop.',
+      history: 'Kundan setting flourished in the royal courts of Rajasthan and Gujarat between the 16th and 19th centuries, blending Mughal gemstone opulence with indigenous goldsmithing. Master artisans perfected the art of inserting flat-cut diamonds into hollow gold collets without prongs.',
+      culturalSignificance: 'Traditionally regarded as an emblem of royal grace, prosperity, and marital blessing, a Kundan choker with pearl strands anchors the bridal silhouette and is passed down across generations as a family heirloom.',
       traditionalUses: <String>[
         'Wedding Pheras',
         'Sangeet & Reception',
@@ -256,14 +244,12 @@ abstract final class OrnivaCatalogue {
       hallmark: '22K BIS',
       origin: 'Coimbatore, Tamil Nadu (South Indian Temple Tradition)',
       region: 'South India',
-      material: '22K Antique Gold, Hand-Struck Lakshmi Coin Pendants, Gold Beads',
+      material:
+          '22K Antique Gold, Hand-Struck Lakshmi Coin Pendants, Gold Beads',
       craftTechnique: 'Lakshmi Coin Nakshi',
-      description:
-          'An heirloom temple necklace showcasing hand-sculpted Lakshmi coin motifs linked across warm 22K antique gold beads.',
-      history:
-          'Inspired by Chola and Pandya temple sculpture, sacred coin necklaces—known locally as Kasumala or Lakshmi Haar—originated as ceremonial adornments offered to deities in South Indian temples before becoming treasured bridal ornaments.',
-      culturalSignificance:
-          'Goddess Lakshmi embodies wealth, abundance, and auspicious beginnings. Wearing her likeness near the heart invokes divine protection and generational well-being during life milestones.',
+      description: 'An heirloom temple necklace showcasing hand-sculpted Lakshmi coin motifs linked across warm 22K antique gold beads.',
+      history: 'Inspired by Chola and Pandya temple sculpture, sacred coin necklaces—known locally as Kasumala or Lakshmi Haar—originated as ceremonial adornments offered to deities in South Indian temples before becoming treasured bridal ornaments.',
+      culturalSignificance: 'Goddess Lakshmi embodies wealth, abundance, and auspicious beginnings. Wearing her likeness near the heart invokes divine protection and generational well-being during life milestones.',
       traditionalUses: <String>[
         'Muhurtham Ceremonies',
         'Bharatanatyam Recitals',
@@ -290,14 +276,12 @@ abstract final class OrnivaCatalogue {
       hallmark: '22K BIS',
       origin: 'Bikaner, Rajasthan (18th Century Mughal Court)',
       region: 'Rajasthan, North-West India',
-      material: '22K Gold, Uncut Diamonds, Seed Pearls, Polychrome Meenakari Enamel',
+      material:
+          '22K Gold, Uncut Diamonds, Seed Pearls, Polychrome Meenakari Enamel',
       craftTechnique: 'Reversible Meenakari & Polki',
-      description:
-          'Inspired by 18th-century Bikaner court jewellery, uniting luminous uncut Polki facets with hidden hand-painted Meenakari enamel.',
-      history:
-          'The rigid crescent torque known as a Hansli originated from ancient collar ornaments across Rajasthan and Madhya Pradesh and reached extraordinary refinement in 18th-century Mughal workshops featuring hinged clasps and enamelled backs.',
-      culturalSignificance:
-          'A Hansli frames the collarbone like a protective golden halo, uniting bold sculptural authority with intimate artistry meant to be admired closely by the wearer.',
+      description: 'Inspired by 18th-century Bikaner court jewellery, uniting luminous uncut Polki facets with hidden hand-painted Meenakari enamel.',
+      history: 'The rigid crescent torque known as a Hansli originated from ancient collar ornaments across Rajasthan and Madhya Pradesh and reached extraordinary refinement in 18th-century Mughal workshops featuring hinged clasps and enamelled backs.',
+      culturalSignificance: 'A Hansli frames the collarbone like a protective golden halo, uniting bold sculptural authority with intimate artistry meant to be admired closely by the wearer.',
       traditionalUses: <String>[
         'Royal Weddings',
         'Heritage Portraits',
@@ -325,12 +309,9 @@ abstract final class OrnivaCatalogue {
       region: 'South India',
       material: '22K Gold, Red Semiprecious Cabochon Accents, Woven Gold Links',
       craftTechnique: 'Mullai Mottu Gold Craft',
-      description:
-          'An iconic jasmine-bud collar radiating golden petals accented by fine crimson stones in timeless South Indian tradition.',
-      history:
-          'Known traditionally as Mullai Mottu Malai, this celebrated South Indian design emerged in the late 19th century as a poetic gold interpretation of fresh jasmine garlands woven for weddings and temple festivals.',
-      culturalSignificance:
-          'Jasmine symbolizes purity, devotion, and fragrant joy in South Indian culture. Rendering delicate buds in eternal gold preserves the fleeting beauty of ceremonial blossoms forever.',
+      description: 'An iconic jasmine-bud collar radiating golden petals accented by fine crimson stones in timeless South Indian tradition.',
+      history: 'Known traditionally as Mullai Mottu Malai, this celebrated South Indian design emerged in the late 19th century as a poetic gold interpretation of fresh jasmine garlands woven for weddings and temple festivals.',
+      culturalSignificance: 'Jasmine symbolizes purity, devotion, and fragrant joy in South Indian culture. Rendering delicate buds in eternal gold preserves the fleeting beauty of ceremonial blossoms forever.',
       traditionalUses: <String>[
         'Bridal Silk Pairing',
         'Temple Festivals',
@@ -358,12 +339,9 @@ abstract final class OrnivaCatalogue {
       region: 'Jammu & Northern Foothills',
       material: '22K Gold, Ruby Accents, Seed Pearl Drops, Filigree Wirework',
       craftTechnique: 'Handcrafted Filigree Jhumka',
-      description:
-          'Traditional bell-shaped gold jhumkas with delicate ruby accents and dainty pearl droplets rooted in Dogra heritage.',
-      history:
-          'Bell-shaped jhumkas evolved from Chola temple sculptures into beloved northern ornaments across Jammu, Punjab, and Rajasthan. Dogra karigars distinguish their pieces through airy floral tops and softly chiming pearl fringes.',
-      culturalSignificance:
-          'Jhumkas frame the face with gentle rhythmic motion, symbolizing festive joy, hospitality, and regional cultural identity handed from mothers to daughters.',
+      description: 'Traditional bell-shaped gold jhumkas with delicate ruby accents and dainty pearl droplets rooted in Dogra heritage.',
+      history: 'Bell-shaped jhumkas evolved from Chola temple sculptures into beloved northern ornaments across Jammu, Punjab, and Rajasthan. Dogra karigars distinguish their pieces through airy floral tops and softly chiming pearl fringes.',
+      culturalSignificance: 'Jhumkas frame the face with gentle rhythmic motion, symbolizing festive joy, hospitality, and regional cultural identity handed from mothers to daughters.',
       traditionalUses: <String>[
         'Wedding Festivities',
         'Lohri & Karwa Chauth',
@@ -394,12 +372,9 @@ abstract final class OrnivaCatalogue {
       region: 'South India',
       material: '22K BIS 916 Hallmarked Gold, Diamond-Cut Surface Facets',
       craftTechnique: 'Carved 916 Gold Finish',
-      description:
-          'A radiant stack of hallmarked 22K gold bangles sculpted with rhythmic floral filigree for festive poise and everyday warmth.',
-      history:
-          'Bangles have adorned Indian wrists since the Indus Valley Civilization over 4,000 years ago, evolving from terracotta and shell hoops into meticulously diamond-cut 22K gold stacks crafted across Kerala and Tamil Nadu.',
-      culturalSignificance:
-          'In Indian custom, gold bangles represent auspicious continuity, warmth, and marital grace—their soft metallic chime announcing presence during celebrations and household rituals.',
+      description: 'A radiant stack of hallmarked 22K gold bangles sculpted with rhythmic floral filigree for festive poise and everyday warmth.',
+      history: 'Bangles have adorned Indian wrists since the Indus Valley Civilization over 4,000 years ago, evolving from terracotta and shell hoops into meticulously diamond-cut 22K gold stacks crafted across Kerala and Tamil Nadu.',
+      culturalSignificance: 'In Indian custom, gold bangles represent auspicious continuity, warmth, and marital grace—their soft metallic chime announcing presence during celebrations and household rituals.',
       traditionalUses: <String>[
         'Daily Gold Wear',
         'Bridal Chooda Stacks',
@@ -429,12 +404,9 @@ abstract final class OrnivaCatalogue {
       region: 'North India',
       material: 'High-Karat Gold, Octagonal Emerald, Cabochon Ruby Shoulders',
       craftTechnique: 'Mughal Table-Cut Setting',
-      description:
-          'An octagonal emerald crown flanked by cabochon ruby shoulders echoing 18th-century imperial court rings.',
-      history:
-          'Mughal emperors amassed prized emeralds from the Americas via maritime trade routes, commissioning imperial lapidaries to shape calm octagonal stones framed in warm gold bands accented with vibrant rubies.',
-      culturalSignificance:
-          'Emerald-and-ruby rings were treasured as personal talismans signifying wisdom, eloquence, vitality, and sovereign elegance in historic Indian courts.',
+      description: 'An octagonal emerald crown flanked by cabochon ruby shoulders echoing 18th-century imperial court rings.',
+      history: 'Mughal emperors amassed prized emeralds from the Americas via maritime trade routes, commissioning imperial lapidaries to shape calm octagonal stones framed in warm gold bands accented with vibrant rubies.',
+      culturalSignificance: 'Emerald-and-ruby rings were treasured as personal talismans signifying wisdom, eloquence, vitality, and sovereign elegance in historic Indian courts.',
       traditionalUses: <String>[
         'Engagement Keepsakes',
         'Formal Eveningwear',
@@ -463,12 +435,9 @@ abstract final class OrnivaCatalogue {
       region: 'Western & Northern India',
       material: 'Sterling Silver Core with Traditional 22K Gold Wash, Repoussé Floral Relief',
       craftTechnique: 'Sculpted Floral Repoussé',
-      description:
-          'A bold ceremonial anklet cast in silver with warm heritage gold wash and hand-chased lotus finials.',
-      history:
-          'Heavy sculpted anklets—known as Kada Payal or Toda—were crafted across 19th-century Rajasthan, Gujarat, and Odisha using thick silver cores finished with rich gold wash to honor traditional reverence for feet.',
-      culturalSignificance:
-          'In many Indian traditions, gold is reserved above the waist while silver grounds energy at the feet; gold-washed anklets gracefully bridge both customs during bridal blessings.',
+      description: 'A bold ceremonial anklet cast in silver with warm heritage gold wash and hand-chased lotus finials.',
+      history: 'Heavy sculpted anklets—known as Kada Payal or Toda—were crafted across 19th-century Rajasthan, Gujarat, and Odisha using thick silver cores finished with rich gold wash to honor traditional reverence for feet.',
+      culturalSignificance: 'In many Indian traditions, gold is reserved above the waist while silver grounds energy at the feet; gold-washed anklets gracefully bridge both customs during bridal blessings.',
       traditionalUses: <String>[
         'Bridal Entrance Rituals',
         'Griha Pravesh',
@@ -493,14 +462,12 @@ abstract final class OrnivaCatalogue {
       hallmark: '22K BIS',
       origin: 'Northern India (Early 20th Century Heritage)',
       region: 'North India & Himalayan Belt',
-      material: '22K Gold, Uncut Diamonds, Rubies, Emeralds, Natural Pearls, Enamel',
+      material:
+          '22K Gold, Uncut Diamonds, Rubies, Emeralds, Natural Pearls, Enamel',
       craftTechnique: 'Peacock Enamel & Pearl',
-      description:
-          'An intricate circular nath uniting ruby-eyed peacock motifs, uncut Polki diamonds, and cascading seed pearl drops.',
-      history:
-          'Elaborate bridal naths became iconic across Rajput, Garhwali, Maharashtrian, and Mughal traditions from the 16th century onward, evolving into miniature canvases for peacock motifs and delicate enamel.',
-      culturalSignificance:
-          'Worn prominently during weddings, the nath marks a bride’s transition into auspicious married life and honors the sacred peacock motif of beauty, grace, and rain-blessed abundance.',
+      description: 'An intricate circular nath uniting ruby-eyed peacock motifs, uncut Polki diamonds, and cascading seed pearl drops.',
+      history: 'Elaborate bridal naths became iconic across Rajput, Garhwali, Maharashtrian, and Mughal traditions from the 16th century onward, evolving into miniature canvases for peacock motifs and delicate enamel.',
+      culturalSignificance: 'Worn prominently during weddings, the nath marks a bride’s transition into auspicious married life and honors the sacred peacock motif of beauty, grace, and rain-blessed abundance.',
       traditionalUses: <String>[
         'Wedding Ceremonies',
         'Bridal Portraits',
@@ -528,12 +495,9 @@ abstract final class OrnivaCatalogue {
       region: 'North India',
       material: '22K Gold, Uncut Diamond Crown, Hand-Strung Gold Bead Strands, Jhumka Drops',
       craftTechnique: 'Cascading Gold Granulation',
-      description:
-          'A regal forehead ornament draped in shimmering gold bead strands leading into delicately fringed temple jhumkas.',
-      history:
-          'Known historically as a Jhela or Mathapatti, multi-strand head ornaments evolved from ancient forehead jewels worn by noblewomen to frame hair partings with symmetric golden drapery.',
-      culturalSignificance:
-          'Resting near the ajna (third eye) chakra, the maang tikka honors clarity, calm wisdom, and auspicious union between bride and groom.',
+      description: 'A regal forehead ornament draped in shimmering gold bead strands leading into delicately fringed temple jhumkas.',
+      history: 'Known historically as a Jhela or Mathapatti, multi-strand head ornaments evolved from ancient forehead jewels worn by noblewomen to frame hair partings with symmetric golden drapery.',
+      culturalSignificance: 'Resting near the ajna (third eye) chakra, the maang tikka honors clarity, calm wisdom, and auspicious union between bride and groom.',
       traditionalUses: <String>[
         'Bridal Hair Styling',
         'Roka & Engagement',
@@ -561,12 +525,9 @@ abstract final class OrnivaCatalogue {
       region: 'Deccan & Rajasthan',
       material: 'Antique Metal Alloy, Engraved Floral Panels, Multi-Strand Linked Chains',
       craftTechnique: 'Articulated Chain Links',
-      description:
-          'An antique ceremonial waist belt featuring engraved rectangular panels woven between supple multi-strand chains.',
-      history:
-          'From ancient Mauryan and Gupta sculptures to royal courts of Rajasthan and the Deccan, ornate waist belts—called Kamarbandh or Oddiyanam—have anchored ceremonial textiles for over two millennia.',
-      culturalSignificance:
-          'Practical yet regal, a kamarbandh secures heavy heirloom sarees and lehengas during celebrations while symbolizing poise, dignity, and prosperity.',
+      description: 'An antique ceremonial waist belt featuring engraved rectangular panels woven between supple multi-strand chains.',
+      history: 'From ancient Mauryan and Gupta sculptures to royal courts of Rajasthan and the Deccan, ornate waist belts—called Kamarbandh or Oddiyanam—have anchored ceremonial textiles for over two millennia.',
+      culturalSignificance: 'Practical yet regal, a kamarbandh secures heavy heirloom sarees and lehengas during celebrations while symbolizing poise, dignity, and prosperity.',
       traditionalUses: <String>[
         'Bridal Saree Draping',
         'Classical Dance Attire',
@@ -594,12 +555,9 @@ abstract final class OrnivaCatalogue {
       region: 'North-West India',
       material: '22K Gold, Rubies, Emeralds, Clear Stones, Seed Pearls, Polychrome Enamel',
       craftTechnique: 'Peacock Meenakari & Pearl',
-      description:
-          'A museum-worthy 19th-century inspired bridal choker with crimson floral enamel, emerald trims, and lush pearl fringe.',
-      history:
-          'Modeled after 19th-century Indian museum examples of Arya chokers, this design showcases the pinnacle of Jaipur’s enamel workshops, where paired peacocks dance amid crimson blossoms framed in seed pearl tassels.',
-      culturalSignificance:
-          'Peacocks facing one another celebrate eternal devotion and harmony, making this richly enamelled collar an unforgettable centerpiece for heirloom bridal trousseaus.',
+      description: 'A museum-worthy 19th-century inspired bridal choker with crimson floral enamel, emerald trims, and lush pearl fringe.',
+      history: 'Modeled after 19th-century Indian museum examples of Arya chokers, this design showcases the pinnacle of Jaipur’s enamel workshops, where paired peacocks dance amid crimson blossoms framed in seed pearl tassels.',
+      culturalSignificance: 'Peacocks facing one another celebrate eternal devotion and harmony, making this richly enamelled collar an unforgettable centerpiece for heirloom bridal trousseaus.',
       traditionalUses: <String>[
         'Wedding Trousseau',
         'Bridal Reception',
@@ -625,14 +583,12 @@ abstract final class OrnivaCatalogue {
       hallmark: '22K BIS',
       origin: 'Thanjavur, Tamil Nadu (1800s Royal Archive)',
       region: 'South India',
-      material: '22K Gold, Multi-Strand Natural Pearls, Rubies, Diamonds, Emeralds',
+      material:
+          '22K Gold, Multi-Strand Natural Pearls, Rubies, Diamonds, Emeralds',
       craftTechnique: 'Ruby Cabochon & Pearl Cord',
-      description:
-          'A multi-strand pearl heirloom suspending an ornate ruby-studded gold pendant ringed with gleaming golden bells.',
-      history:
-          'Crafted in the celebrated heritage style of 19th-century Thanjavur—once the artistic seat of Chola and Nayak patronage—this regal necklace pairs luminous multi-strand pearls with richly set crimson cabochons.',
-      culturalSignificance:
-          'Golden spheres suspended along the lower pendant recall auspicious temple bells, symbolizing sacred blessings, rhythmic celebration, and enduring lineage.',
+      description: 'A multi-strand pearl heirloom suspending an ornate ruby-studded gold pendant ringed with gleaming golden bells.',
+      history: 'Crafted in the celebrated heritage style of 19th-century Thanjavur—once the artistic seat of Chola and Nayak patronage—this regal necklace pairs luminous multi-strand pearls with richly set crimson cabochons.',
+      culturalSignificance: 'Golden spheres suspended along the lower pendant recall auspicious temple bells, symbolizing sacred blessings, rhythmic celebration, and enduring lineage.',
       traditionalUses: <String>[
         'South Indian Weddings',
         'Kanjeevaram Silk Styling',
@@ -650,41 +606,40 @@ abstract final class OrnivaCatalogue {
 
   static const List<JewelleryCollection> trendingCollections =
       <JewelleryCollection>[
-    JewelleryCollection(
-      id: 'royal-polki',
-      title: 'The Royal Polki Edit',
-      subtitle: 'Uncut brilliance in warm ivory gold',
-      categoryName: 'Necklaces',
-      pieceCount: 4,
-      imageAsset: 'assets/images/jewellery/kundan_necklace.jpg',
-      badge: 'TRENDING',
-    ),
-    JewelleryCollection(
-      id: 'temple-archive',
-      title: 'Royal Bridal Trousseau',
-      subtitle: 'Museum-inspired wedding heirlooms',
-      categoryName: 'Bridal Jewellery',
-      pieceCount: 9,
-      imageAsset: 'assets/images/onboarding/heritage.jpg',
-      badge: 'HERITAGE',
-    ),
-    JewelleryCollection(
-      id: 'festive-kadas',
-      title: 'Ornate Maang Tikka',
-      subtitle: 'Graceful golden forehead ornaments',
-      categoryName: 'Maang Tikka',
-      pieceCount: 1,
-      imageAsset: 'assets/images/jewellery/maang_tikka.jpg',
-      badge: 'NEW EDIT',
-    ),
-  ];
+        JewelleryCollection(
+          id: 'royal-polki',
+          title: 'The Royal Polki Edit',
+          subtitle: 'Uncut brilliance in warm ivory gold',
+          categoryName: 'Necklaces',
+          pieceCount: 4,
+          imageAsset: 'assets/images/jewellery/kundan_necklace.jpg',
+          badge: 'TRENDING',
+        ),
+        JewelleryCollection(
+          id: 'temple-archive',
+          title: 'Royal Bridal Trousseau',
+          subtitle: 'Museum-inspired wedding heirlooms',
+          categoryName: 'Bridal Jewellery',
+          pieceCount: 9,
+          imageAsset: 'assets/images/onboarding/heritage.jpg',
+          badge: 'HERITAGE',
+        ),
+        JewelleryCollection(
+          id: 'festive-kadas',
+          title: 'Ornate Maang Tikka',
+          subtitle: 'Graceful golden forehead ornaments',
+          categoryName: 'Maang Tikka',
+          pieceCount: 1,
+          imageAsset: 'assets/images/jewellery/maang_tikka.jpg',
+          badge: 'NEW EDIT',
+        ),
+      ];
 
   static const List<JewelleryFact> dailyFacts = <JewelleryFact>[
     JewelleryFact(
       id: 'fact-polki-glow',
       title: 'Why Polki Glows Softly',
-      body:
-          'Unlike modern faceted diamonds, uncut Polki diamonds retain their natural flat cleavage, catching candlelight with a warm, velvety radiance treasured by Rajput royalty.',
+      body: 'Unlike modern faceted diamonds, uncut Polki diamonds retain their natural flat cleavage, catching candlelight with a warm, velvety radiance treasured by Rajput royalty.',
       origin: 'Rajasthan • 16th Century',
       tag: 'GEM LORE',
       category: 'Materials',
@@ -694,8 +649,7 @@ abstract final class OrnivaCatalogue {
     JewelleryFact(
       id: 'fact-kundan-foil',
       title: 'The Secret of Kundan Foil',
-      body:
-          'Traditional Kundan sets stones without prongs by hand-burnishing hyper-pure 24K gold foil between each gem and its frame until both fuse seamlessly.',
+      body: 'Traditional Kundan sets stones without prongs by hand-burnishing hyper-pure 24K gold foil between each gem and its frame until both fuse seamlessly.',
       origin: 'Jaipur & Bikaner',
       tag: 'CRAFTSMANSHIP',
       category: 'Craftsmanship',
@@ -705,8 +659,7 @@ abstract final class OrnivaCatalogue {
     JewelleryFact(
       id: 'fact-bis-916',
       title: 'What BIS 916 Guarantees',
-      body:
-          'The 916 hallmark verifies 91.6% pure gold — 22 karats — paired with a unique 6-digit HUID laser code so every heirloom piece stays authentically traceable.',
+      body: 'The 916 hallmark verifies 91.6% pure gold — 22 karats — paired with a unique 6-digit HUID laser code so every heirloom piece stays authentically traceable.',
       origin: 'Indian Hallmark Standard',
       tag: 'PURITY GUIDE',
       category: 'Materials',
@@ -716,8 +669,7 @@ abstract final class OrnivaCatalogue {
     JewelleryFact(
       id: 'fact-hidden-meenakari',
       title: 'Hidden Meenakari Artistry',
-      body:
-          'Master karigars often enamel the reverse side of bridal necklaces in jewel-toned Meenakari, making the hidden craftsmanship as poetic as the front.',
+      body: 'Master karigars often enamel the reverse side of bridal necklaces in jewel-toned Meenakari, making the hidden craftsmanship as poetic as the front.',
       origin: 'Varanasi & Jaipur',
       tag: 'HERITAGE NOTE',
       category: 'History',
@@ -727,8 +679,7 @@ abstract final class OrnivaCatalogue {
     JewelleryFact(
       id: 'fact-kasumala-coins',
       title: 'Temple Gold Coin Garlands',
-      body:
-          'South Indian Kasumala necklaces overlap hand-struck gold coins depicting Goddess Lakshmi, historically presented as offerings in Chola and Pandya temples.',
+      body: 'South Indian Kasumala necklaces overlap hand-struck gold coins depicting Goddess Lakshmi, historically presented as offerings in Chola and Pandya temples.',
       origin: 'Tamil Nadu & Kerala',
       tag: 'TEMPLE HERITAGE',
       category: 'Cultural Significance',
@@ -738,8 +689,7 @@ abstract final class OrnivaCatalogue {
     JewelleryFact(
       id: 'fact-shakha-pola',
       title: 'Bengal’s Auspicious Shakha-Pola',
-      body:
-          'Paired white conch-shell Shakha bangles and crimson Pola bangles mark a Bengali bride’s marital blessing, uniting maritime purity with vibrant ceremonial colour.',
+      body: 'Paired white conch-shell Shakha bangles and crimson Pola bangles mark a Bengali bride’s marital blessing, uniting maritime purity with vibrant ceremonial colour.',
       origin: 'West Bengal',
       tag: 'BRIDAL SYMBOLISM',
       category: 'Cultural Significance',
@@ -749,8 +699,7 @@ abstract final class OrnivaCatalogue {
     JewelleryFact(
       id: 'fact-jhumka-origins',
       title: 'The Bell Architecture of Jhumkas',
-      body:
-          'Derived from Chola temple sculptures, suspended dome Jhumkas evolved across Mughal and Dogri courts to sway musically with every movement.',
+      body: 'Derived from Chola temple sculptures, suspended dome Jhumkas evolved across Mughal and Dogri courts to sway musically with every movement.',
       origin: 'Tamil Nadu & Jammu',
       tag: 'DESIGN HISTORY',
       category: 'History',
@@ -760,8 +709,7 @@ abstract final class OrnivaCatalogue {
     JewelleryFact(
       id: 'fact-nath-tradition',
       title: 'Royal Crescent Bridal Naths',
-      body:
-          'First popularized in 16th-century royal courts, the pearl-framed bridal Nath became a cherished emblem of regional identity from Garhwal to Maharashtra.',
+      body: 'First popularized in 16th-century royal courts, the pearl-framed bridal Nath became a cherished emblem of regional identity from Garhwal to Maharashtra.',
       origin: 'Garhwal & Maharashtra',
       tag: 'REGIONAL ICON',
       category: 'Cultural Significance',
@@ -771,8 +719,7 @@ abstract final class OrnivaCatalogue {
     JewelleryFact(
       id: 'fact-mughal-emeralds',
       title: 'Mughal Love for Cabochon Emeralds',
-      body:
-          'Mughal emperors prized un-faceted cabochon emeralds carved with florals and inscriptions as symbols of paradise, renewal, and tranquil authority.',
+      body: 'Mughal emperors prized un-faceted cabochon emeralds carved with florals and inscriptions as symbols of paradise, renewal, and tranquil authority.',
       origin: 'Delhi & Agra • 17th Century',
       tag: 'GEM LORE',
       category: 'History',
@@ -782,8 +729,7 @@ abstract final class OrnivaCatalogue {
     JewelleryFact(
       id: 'fact-maang-tikka-chakra',
       title: 'Meaning of the Maang Tikka',
-      body:
-          'Resting over the centre of the forehead — traditionally linked to the Ajna chakra — the Maang Tikka symbolizes intuition, grace, and equilibrium.',
+      body: 'Resting over the centre of the forehead — traditionally linked to the Ajna chakra — the Maang Tikka symbolizes intuition, grace, and equilibrium.',
       origin: 'Pan-India Bridal Tradition',
       tag: 'SYMBOLISM',
       category: 'Cultural Significance',
@@ -793,8 +739,7 @@ abstract final class OrnivaCatalogue {
     JewelleryFact(
       id: 'fact-kamarbandh-drape',
       title: 'Sculpted Utility of the Kamarbandh',
-      body:
-          'Beyond ornament, articulated waist belts historically anchored silk bridal pleats cleanly while balancing movement during temple rituals and classical dance.',
+      body: 'Beyond ornament, articulated waist belts historically anchored silk bridal pleats cleanly while balancing movement during temple rituals and classical dance.',
       origin: 'South India & Rajasthan',
       tag: 'CRAFTSMANSHIP',
       category: 'Craftsmanship',
@@ -804,8 +749,7 @@ abstract final class OrnivaCatalogue {
     JewelleryFact(
       id: 'fact-payal-chime',
       title: 'Rhythmic Ghungroos on Payals',
-      body:
-          'Tiny hollow silver and gold ankle bells (ghungroos) are cast with a minuscule pebble inside so each step carries a gentle, celebratory melody.',
+      body: 'Tiny hollow silver and gold ankle bells (ghungroos) are cast with a minuscule pebble inside so each step carries a gentle, celebratory melody.',
       origin: 'Rajasthan & Odisha',
       tag: 'CRAFT NOTE',
       category: 'Materials',
@@ -818,7 +762,9 @@ abstract final class OrnivaCatalogue {
   static List<JewelleryItem> itemsForCategory(String categoryName) {
     if (categoryName == 'All') return items;
     if (categoryName == 'Bridal Jewellery') {
-      return items.where((i) => i.isBridal || i.category == categoryName).toList();
+      return items
+          .where((i) => i.isBridal || i.category == categoryName)
+          .toList();
     }
     return items.where((i) => i.category == categoryName).toList();
   }
@@ -826,7 +772,9 @@ abstract final class OrnivaCatalogue {
   /// Complementary ornaments from *other* categories to pair into an ensemble.
   static List<JewelleryItem> relatedJewelleryFor(JewelleryItem item) {
     return items
-        .where((other) => other.id != item.id && other.category != item.category)
+        .where(
+          (other) => other.id != item.id && other.category != item.category,
+        )
         .where((other) => !item.isBridal || other.isBridal)
         .take(5)
         .toList();
@@ -835,7 +783,9 @@ abstract final class OrnivaCatalogue {
   /// Stylistically similar creations sharing category, region, or bridal tier.
   static List<JewelleryItem> similarDesignsFor(JewelleryItem item) {
     final sameCategory = items
-        .where((other) => other.id != item.id && other.category == item.category)
+        .where(
+          (other) => other.id != item.id && other.category == item.category,
+        )
         .toList();
     if (sameCategory.length >= 2) {
       return sameCategory.take(4).toList();

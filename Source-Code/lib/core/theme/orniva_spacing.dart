@@ -15,12 +15,16 @@ abstract final class OrnivaSpacing {
   static const double hero = 56;
 
   // ── Standard Screen Insets ──────────────────────────────────────────────────
-  static const EdgeInsets screenPadding =
-      EdgeInsets.symmetric(horizontal: xl, vertical: lg);
+  static const EdgeInsets screenPadding = EdgeInsets.symmetric(
+    horizontal: xl,
+    vertical: lg,
+  );
   static const EdgeInsets cardPadding = EdgeInsets.all(lg);
   static const EdgeInsets cardPaddingLarge = EdgeInsets.all(xl);
-  static const EdgeInsets compactPadding =
-      EdgeInsets.symmetric(horizontal: md, vertical: sm);
+  static const EdgeInsets compactPadding = EdgeInsets.symmetric(
+    horizontal: md,
+    vertical: sm,
+  );
 }
 
 /// Rounded corner tokens giving ORNIVA a calm, sculptural silhouette.

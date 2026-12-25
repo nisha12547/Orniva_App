@@ -210,10 +210,7 @@ class _NavTabItem extends StatelessWidget {
                                   color: context.isDarkMode
                                       ? OrnivaColors.espresso
                                       : OrnivaColors.pureIvory,
-                                ).copyWith(
-                                  fontSize: 8.5,
-                                  letterSpacing: 0,
-                                ),
+                                ).copyWith(fontSize: 8.5, letterSpacing: 0),
                               ),
                             ),
                           ),
@@ -226,18 +223,17 @@ class _NavTabItem extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: AnimatedDefaultTextStyle(
                   duration: OrnivaMotion.quick,
-                  style: OrnivaTypography.hallmark(
-                    color: selected ? activeColor : inactiveColor,
-                  ).copyWith(
-                    fontSize: destination.isFeatured ? 8.8 : 9.3,
-                    letterSpacing: destination.isFeatured ? 0.45 : 0.65,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                  child: Text(
-                    destination.label,
-                    maxLines: 1,
-                    softWrap: false,
-                  ),
+                  style:
+                      OrnivaTypography.hallmark(
+                        color: selected ? activeColor : inactiveColor,
+                      ).copyWith(
+                        fontSize: destination.isFeatured ? 8.8 : 9.3,
+                        letterSpacing: destination.isFeatured ? 0.45 : 0.65,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
+                  child: Text(destination.label, maxLines: 1, softWrap: false),
                 ),
               ),
               const SizedBox(height: 2),
@@ -260,10 +256,7 @@ class _NavTabItem extends StatelessWidget {
 }
 
 class _FeaturedStudioIcon extends StatelessWidget {
-  const _FeaturedStudioIcon({
-    required this.selected,
-    required this.icon,
-  });
+  const _FeaturedStudioIcon({required this.selected, required this.icon});
 
   final bool selected;
   final IconData icon;

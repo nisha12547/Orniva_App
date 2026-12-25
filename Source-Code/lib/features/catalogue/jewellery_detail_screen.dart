@@ -176,8 +176,7 @@ class _JewelleryDetailScreenState extends State<JewelleryDetailScreen> {
               child: OrnivaIconButton(
                 size: 38,
                 icon: OrnivaIcons.arrowBack,
-                backgroundColor:
-                    OrnivaColors.pureIvory.withValues(alpha: 0.92),
+                backgroundColor: OrnivaColors.pureIvory.withValues(alpha: 0.92),
                 iconColor: OrnivaColors.espresso,
                 tooltip: 'Back',
                 onPressed: () => Navigator.of(context).pop(),
@@ -194,8 +193,9 @@ class _JewelleryDetailScreenState extends State<JewelleryDetailScreen> {
                   child: OrnivaIconButton(
                     size: 38,
                     icon: Icons.collections_bookmark_outlined,
-                    backgroundColor:
-                        OrnivaColors.pureIvory.withValues(alpha: 0.92),
+                    backgroundColor: OrnivaColors.pureIvory.withValues(
+                      alpha: 0.92,
+                    ),
                     iconColor: OrnivaColors.espresso,
                     tooltip: 'Add to collection',
                     onPressed: () => widget.onAddToCollection!(item),
@@ -211,8 +211,9 @@ class _JewelleryDetailScreenState extends State<JewelleryDetailScreen> {
                   child: OrnivaIconButton(
                     size: 38,
                     icon: Icons.compare_arrows_rounded,
-                    backgroundColor:
-                        OrnivaColors.pureIvory.withValues(alpha: 0.92),
+                    backgroundColor: OrnivaColors.pureIvory.withValues(
+                      alpha: 0.92,
+                    ),
                     iconColor: OrnivaColors.espresso,
                     tooltip: 'Compare piece',
                     onPressed: () => widget.onCompare!(item),
@@ -223,8 +224,9 @@ class _JewelleryDetailScreenState extends State<JewelleryDetailScreen> {
                 child: OrnivaIconButton(
                   size: 38,
                   icon: OrnivaIcons.share,
-                  backgroundColor:
-                      OrnivaColors.pureIvory.withValues(alpha: 0.92),
+                  backgroundColor: OrnivaColors.pureIvory.withValues(
+                    alpha: 0.92,
+                  ),
                   iconColor: OrnivaColors.espresso,
                   tooltip: 'Share piece',
                   onPressed: _sharePiece,
@@ -242,12 +244,15 @@ class _JewelleryDetailScreenState extends State<JewelleryDetailScreen> {
                   icon: _saved
                       ? OrnivaIcons.wishlistFilled
                       : OrnivaIcons.wishlist,
-                  backgroundColor:
-                      OrnivaColors.pureIvory.withValues(alpha: 0.92),
-                  iconColor:
-                      _saved ? OrnivaColors.rubyError : OrnivaColors.espresso,
-                  tooltip:
-                      _saved ? 'Remove from favourites' : 'Add to favourites',
+                  backgroundColor: OrnivaColors.pureIvory.withValues(
+                    alpha: 0.92,
+                  ),
+                  iconColor: _saved
+                      ? OrnivaColors.rubyError
+                      : OrnivaColors.espresso,
+                  tooltip: _saved
+                      ? 'Remove from favourites'
+                      : 'Add to favourites',
                   onPressed: _toggleSave,
                 ),
               ),
@@ -296,8 +301,9 @@ class _JewelleryDetailScreenState extends State<JewelleryDetailScreen> {
                           color: OrnivaColors.espresso.withValues(alpha: 0.68),
                           borderRadius: OrnivaRadius.chip,
                           border: Border.all(
-                            color: OrnivaColors.champagneLight
-                                .withValues(alpha: 0.4),
+                            color: OrnivaColors.champagneLight.withValues(
+                              alpha: 0.4,
+                            ),
                             width: OrnivaBorder.hairline,
                           ),
                         ),
@@ -345,8 +351,9 @@ class _JewelleryDetailScreenState extends State<JewelleryDetailScreen> {
                         children: <Widget>[
                           Text(
                             item.category.toUpperCase(),
-                            style:
-                                OrnivaTypography.overline(color: ext.goldText),
+                            style: OrnivaTypography.overline(
+                              color: ext.goldText,
+                            ),
                           ),
                           if (item.isBridal) ...<Widget>[
                             const SizedBox(width: OrnivaSpacing.sm),
@@ -522,8 +529,9 @@ class _JewelleryDetailScreenState extends State<JewelleryDetailScreen> {
                                   shape: BoxShape.circle,
                                   color: ext.goldTint,
                                   border: Border.all(
-                                    color: ext.goldAccent
-                                        .withValues(alpha: 0.45),
+                                    color: ext.goldAccent.withValues(
+                                      alpha: 0.45,
+                                    ),
                                     width: OrnivaBorder.hairline,
                                   ),
                                 ),
@@ -596,8 +604,9 @@ class _JewelleryDetailScreenState extends State<JewelleryDetailScreen> {
                       crossAxisCount: 2,
                       mainAxisSpacing: OrnivaSpacing.md,
                       crossAxisSpacing: OrnivaSpacing.md,
-                      childAspectRatio:
-                          MediaQuery.sizeOf(context).width < 400 ? 0.50 : 0.56,
+                      childAspectRatio: MediaQuery.sizeOf(context).width < 400
+                          ? 0.50
+                          : 0.56,
                     ),
                     itemBuilder: (context, index) {
                       final other = similar[index];
@@ -746,8 +755,7 @@ class _NarrativeCard extends StatelessWidget {
     return OrnivaCard(
       padding: OrnivaSpacing.cardPaddingLarge,
       gradient: highlighted ? ext.heroGradient : null,
-      borderColor:
-          highlighted ? ext.goldAccent.withValues(alpha: 0.45) : null,
+      borderColor: highlighted ? ext.goldAccent.withValues(alpha: 0.45) : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -776,10 +784,7 @@ class _NarrativeCard extends StatelessWidget {
 }
 
 class _CompactPieceCard extends StatelessWidget {
-  const _CompactPieceCard({
-    required this.item,
-    required this.onTap,
-  });
+  const _CompactPieceCard({required this.item, required this.onTap});
 
   final JewelleryItem item;
   final VoidCallback onTap;

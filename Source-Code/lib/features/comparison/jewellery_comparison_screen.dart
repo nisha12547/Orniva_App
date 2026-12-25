@@ -36,9 +36,10 @@ class _JewelleryComparisonScreenState extends State<JewelleryComparisonScreen> {
   @override
   void initState() {
     super.initState();
-    _first = widget.initialFirstItem ??
-        OrnivaCatalogue.findById('maharani-haar');
-    _second = widget.initialSecondItem ??
+    _first =
+        widget.initialFirstItem ?? OrnivaCatalogue.findById('maharani-haar');
+    _second =
+        widget.initialSecondItem ??
         (widget.initialFirstItem == null
             ? OrnivaCatalogue.findById('devika-temple-set')
             : null);
@@ -111,10 +112,7 @@ class _JewelleryComparisonScreenState extends State<JewelleryComparisonScreen> {
             Padding(
               padding: const EdgeInsets.only(right: OrnivaSpacing.md),
               child: Center(
-                child: OrnivaTextButton(
-                  label: 'Clear',
-                  onPressed: _clearBoth,
-                ),
+                child: OrnivaTextButton(label: 'Clear', onPressed: _clearBoth),
               ),
             ),
         ],
@@ -401,8 +399,9 @@ class _ComparisonSlotCard extends StatelessWidget {
                     child: OrnivaIconButton(
                       size: 28,
                       icon: OrnivaIcons.close,
-                      backgroundColor:
-                          OrnivaColors.pureIvory.withValues(alpha: 0.92),
+                      backgroundColor: OrnivaColors.pureIvory.withValues(
+                        alpha: 0.92,
+                      ),
                       iconColor: OrnivaColors.espresso,
                       tooltip: 'Remove $slotLabel',
                       onPressed: onRemove,
@@ -427,10 +426,7 @@ class _ComparisonSlotCard extends StatelessWidget {
             style: context.textTheme.headlineSmall?.copyWith(fontSize: 16.5),
           ),
           const SizedBox(height: 6),
-          OrnivaTextButton(
-            label: 'Change',
-            onPressed: onSelect,
-          ),
+          OrnivaTextButton(label: 'Change', onPressed: onSelect),
         ],
       ),
     );
@@ -458,8 +454,7 @@ class _ComparisonRowCard extends StatelessWidget {
     return OrnivaCard(
       padding: OrnivaSpacing.cardPadding,
       gradient: highlighted ? ext.heroGradient : null,
-      borderColor:
-          highlighted ? ext.goldAccent.withValues(alpha: 0.45) : null,
+      borderColor: highlighted ? ext.goldAccent.withValues(alpha: 0.45) : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

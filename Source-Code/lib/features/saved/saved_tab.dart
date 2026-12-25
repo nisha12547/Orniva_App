@@ -149,8 +149,10 @@ class _SavedTabState extends State<SavedTab> {
     final savedItems = OrnivaCatalogue.items
         .where((item) => widget.savedIds.contains(item.id))
         .toList();
-    final totalInr =
-        savedItems.fold<int>(0, (sum, item) => sum + item.priceInr);
+    final totalInr = savedItems.fold<int>(
+      0,
+      (sum, item) => sum + item.priceInr,
+    );
     final width = MediaQuery.sizeOf(context).width;
     final cardAspectRatio = width < 400 ? 0.50 : 0.56;
 
@@ -355,23 +357,20 @@ class _SavedTabState extends State<SavedTab> {
                       crossAxisSpacing: OrnivaSpacing.md,
                       childAspectRatio: cardAspectRatio,
                     ),
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final item = savedItems[index];
-                        const prefix = 'saved_grid';
-                        return OrnivaCatalogueCard(
-                          item: item,
-                          heroPrefix: prefix,
-                          isSaved: true,
-                          onWishlistTap: () => _removeWithUndo(item),
-                          onTap: () => widget.onOpenItem(
-                            item,
-                            heroTag: '${prefix}_${item.id}',
-                          ),
-                        );
-                      },
-                      childCount: savedItems.length,
-                    ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final item = savedItems[index];
+                      const prefix = 'saved_grid';
+                      return OrnivaCatalogueCard(
+                        item: item,
+                        heroPrefix: prefix,
+                        isSaved: true,
+                        onWishlistTap: () => _removeWithUndo(item),
+                        onTap: () => widget.onOpenItem(
+                          item,
+                          heroTag: '${prefix}_${item.id}',
+                        ),
+                      );
+                    }, childCount: savedItems.length),
                   ),
                 )
               else
@@ -646,8 +645,8 @@ class _SectionPill extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected
                 ? (context.isDarkMode
-                    ? OrnivaColors.darkChampagne
-                    : OrnivaColors.richBrown)
+                      ? OrnivaColors.darkChampagne
+                      : OrnivaColors.richBrown)
                 : Colors.transparent,
             borderRadius: OrnivaRadius.button,
           ),
@@ -661,10 +660,9 @@ class _SectionPill extends StatelessWidget {
                   label.toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: OrnivaTypography.hallmark(color: fg).copyWith(
-                    fontSize: compact ? 9.5 : 9.2,
-                    letterSpacing: 0.7,
-                  ),
+                  style: OrnivaTypography.hallmark(
+                    color: fg,
+                  ).copyWith(fontSize: compact ? 9.5 : 9.2, letterSpacing: 0.7),
                 ),
               ),
             ],
@@ -712,11 +710,7 @@ class _EmptyFavouritesView extends StatelessWidget {
                     size: 66,
                     color: ext.goldAccent.withValues(alpha: 0.35),
                   ),
-                  Icon(
-                    OrnivaIcons.wishlist,
-                    size: 32,
-                    color: ext.goldText,
-                  ),
+                  Icon(OrnivaIcons.wishlist, size: 32, color: ext.goldText),
                 ],
               ),
             ),

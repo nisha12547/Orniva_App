@@ -147,10 +147,7 @@ class _MyDesignsGalleryScreenState extends State<MyDesignsGalleryScreen> {
                     style: OrnivaTypography.overline(color: ext.goldText),
                   ),
                   const SizedBox(height: OrnivaSpacing.xs),
-                  Text(
-                    'My Designs',
-                    style: context.textTheme.headlineLarge,
-                  ),
+                  Text('My Designs', style: context.textTheme.headlineLarge),
                   const SizedBox(height: 4),
                   Text(
                     'Reopen saved pieces in the Design Studio, delete drafts, or export high-resolution PNG images to share.',
@@ -206,7 +203,9 @@ class _MyDesignsGalleryScreenState extends State<MyDesignsGalleryScreen> {
                           ? 'Craft your first bespoke Indian ornament in the Design Studio and save it locally here.'
                           : 'Try another category filter or create a new $filter design in the Studio.',
                       textAlign: TextAlign.center,
-                      style: context.textTheme.bodyMedium?.copyWith(height: 1.5),
+                      style: context.textTheme.bodyMedium?.copyWith(
+                        height: 1.5,
+                      ),
                     ),
                     const SizedBox(height: OrnivaSpacing.xl),
                     OrnivaGoldButton(
@@ -237,21 +236,18 @@ class _MyDesignsGalleryScreenState extends State<MyDesignsGalleryScreen> {
                   crossAxisSpacing: OrnivaSpacing.md,
                   childAspectRatio: aspectRatio,
                 ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final design = designs[index];
-                    return _SavedDesignCard(
-                      design: design,
-                      onView: () => _openPreviewSheet(design),
-                      onEdit: () {
-                        Navigator.of(context).pop();
-                        widget.onEditDesign(design);
-                      },
-                      onDelete: () => _confirmDelete(design),
-                    );
-                  },
-                  childCount: designs.length,
-                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final design = designs[index];
+                  return _SavedDesignCard(
+                    design: design,
+                    onView: () => _openPreviewSheet(design),
+                    onEdit: () {
+                      Navigator.of(context).pop();
+                      widget.onEditDesign(design);
+                    },
+                    onDelete: () => _confirmDelete(design),
+                  );
+                }, childCount: designs.length),
               ),
             ),
         ],
@@ -355,7 +351,11 @@ class _SavedDesignCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        Icon(Icons.edit_outlined, size: 13, color: ext.goldText),
+                        Icon(
+                          Icons.edit_outlined,
+                          size: 13,
+                          color: ext.goldText,
+                        ),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
@@ -472,10 +472,7 @@ class _DesignExportSheetState extends State<_DesignExportSheet> {
               style: OrnivaTypography.overline(color: ext.goldText),
             ),
             const SizedBox(height: OrnivaSpacing.xs),
-            Text(
-              design.title,
-              style: context.textTheme.headlineMedium,
-            ),
+            Text(design.title, style: context.textTheme.headlineMedium),
             const SizedBox(height: OrnivaSpacing.md),
             // High-resolution RepaintBoundary captured at 3.0x for PNG export
             RepaintBoundary(

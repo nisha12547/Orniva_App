@@ -55,11 +55,7 @@ class OrnivaCard extends StatelessWidget {
     );
 
     if (onTap == null) return card;
-    return OrnivaScaleTap(
-      onTap: onTap,
-      borderRadius: radius,
-      child: card,
-    );
+    return OrnivaScaleTap(onTap: onTap, borderRadius: radius, child: card);
   }
 }
 
@@ -222,7 +218,8 @@ class OrnivaJewelleryCard extends StatelessWidget {
               child: Stack(
                 children: <Widget>[
                   Center(
-                    child: artwork ??
+                    child:
+                        artwork ??
                         Column(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
@@ -274,10 +271,8 @@ class OrnivaJewelleryCard extends StatelessWidget {
           const SizedBox(height: OrnivaSpacing.md),
           Text(
             category.toUpperCase(),
-            style: OrnivaTypography.overline(color: ext.goldText).copyWith(
-              fontSize: 9.5,
-              letterSpacing: 1.6,
-            ),
+            style: OrnivaTypography.overline(color: ext.goldText)
+                .copyWith(fontSize: 9.5, letterSpacing: 1.6),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -302,10 +297,7 @@ class OrnivaJewelleryCard extends StatelessWidget {
                 ),
               ),
               if (weightLabel != null)
-                Text(
-                  weightLabel!,
-                  style: context.textTheme.bodySmall,
-                ),
+                Text(weightLabel!, style: context.textTheme.bodySmall),
             ],
           ),
         ],
@@ -369,11 +361,7 @@ class OrnivaInfoTile extends StatelessWidget {
           if (trailing != null)
             trailing!
           else if (onTap != null)
-            Icon(
-              OrnivaIcons.chevronRight,
-              size: 20,
-              color: ext.mutedText,
-            ),
+            Icon(OrnivaIcons.chevronRight, size: 20, color: ext.mutedText),
         ],
       ),
     );

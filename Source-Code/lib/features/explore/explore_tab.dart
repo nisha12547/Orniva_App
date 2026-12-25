@@ -66,8 +66,9 @@ class _ExploreTabState extends State<ExploreTab> {
     final normalized = _query.trim();
     var base = OrnivaCatalogue.itemsForCategory(quickCategory);
     if (normalized.isNotEmpty) {
-      final matchedIds =
-          OrnivaSearch.search(normalized).map((r) => r.item.id).toSet();
+      final matchedIds = OrnivaSearch.search(normalized)
+          .map((r) => r.item.id)
+          .toSet();
       base = base.where((item) => matchedIds.contains(item.id)).toList();
     }
     return state.apply(base);
@@ -85,7 +86,9 @@ class _ExploreTabState extends State<ExploreTab> {
   void _cycleSort() {
     const options = OrnivaSortOption.values;
     final nextIdx = (options.indexOf(_filterState.sort) + 1) % options.length;
-    setState(() => _filterState = _filterState.copyWith(sort: options[nextIdx]));
+    setState(
+      () => _filterState = _filterState.copyWith(sort: options[nextIdx]),
+    );
   }
 
   void _clearAllSelections() {
@@ -112,9 +115,7 @@ class _ExploreTabState extends State<ExploreTab> {
     final activeChipEntries = _buildActiveChips();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('EXPLORE'),
-      ),
+      appBar: AppBar(title: const Text('EXPLORE')),
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: <Widget>[
@@ -333,8 +334,8 @@ class _ExploreTabState extends State<ExploreTab> {
                     const SizedBox(height: OrnivaSpacing.md),
                 itemBuilder: (context, index) {
                   final cat = OrnivaCatalogue.categories[index];
-                  final count =
-                      OrnivaCatalogue.itemsForCategory(cat.name).length;
+                  final count = OrnivaCatalogue.itemsForCategory(cat.name)
+                      .length;
                   return _CategoryShowcaseCard(
                     category: cat,
                     pieceCount: count,
@@ -396,23 +397,20 @@ class _ExploreTabState extends State<ExploreTab> {
                   crossAxisSpacing: OrnivaSpacing.md,
                   childAspectRatio: cardAspectRatio,
                 ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final item = items[index];
-                    const prefix = 'explore_cat';
-                    return OrnivaCatalogueCard(
-                      item: item,
-                      heroPrefix: prefix,
-                      isSaved: widget.savedIds.contains(item.id),
-                      onWishlistTap: () => widget.onToggleSave(item.id),
-                      onTap: () => widget.onOpenItem(
-                        item,
-                        heroTag: '${prefix}_${item.id}',
-                      ),
-                    );
-                  },
-                  childCount: items.length,
-                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final item = items[index];
+                  const prefix = 'explore_cat';
+                  return OrnivaCatalogueCard(
+                    item: item,
+                    heroPrefix: prefix,
+                    isSaved: widget.savedIds.contains(item.id),
+                    onWishlistTap: () => widget.onToggleSave(item.id),
+                    onTap: () => widget.onOpenItem(
+                      item,
+                      heroTag: '${prefix}_${item.id}',
+                    ),
+                  );
+                }, childCount: items.length),
               ),
             ),
         ],
@@ -516,8 +514,8 @@ class _ModePill extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected
                 ? (context.isDarkMode
-                    ? OrnivaColors.darkChampagne
-                    : OrnivaColors.richBrown)
+                      ? OrnivaColors.darkChampagne
+                      : OrnivaColors.richBrown)
                 : Colors.transparent,
             borderRadius: OrnivaRadius.button,
           ),
@@ -528,10 +526,8 @@ class _ModePill extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 label.toUpperCase(),
-                style: OrnivaTypography.hallmark(color: fg).copyWith(
-                  fontSize: 10.5,
-                  letterSpacing: 1.0,
-                ),
+                style: OrnivaTypography.hallmark(color: fg)
+                    .copyWith(fontSize: 10.5, letterSpacing: 1.0),
               ),
             ],
           ),
@@ -613,11 +609,7 @@ class _CategoryShowcaseCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: OrnivaSpacing.xs),
-          Icon(
-            OrnivaIcons.chevronRight,
-            size: 20,
-            color: ext.goldText,
-          ),
+          Icon(OrnivaIcons.chevronRight, size: 20, color: ext.goldText),
         ],
       ),
     );

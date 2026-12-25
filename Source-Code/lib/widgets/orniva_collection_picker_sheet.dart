@@ -79,10 +79,7 @@ class _CollectionNameDialogState extends State<_CollectionNameDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancel'),
         ),
-        TextButton(
-          onPressed: _submit,
-          child: Text(widget.confirmLabel),
-        ),
+        TextButton(onPressed: _submit, child: Text(widget.confirmLabel)),
       ],
     );
   }
@@ -312,10 +309,7 @@ class _AddToCollectionSheetState extends State<_AddToCollectionSheet> {
                       ],
                     ),
                   ),
-                  OrnivaTextButton(
-                    label: '+ New',
-                    onPressed: _createNew,
-                  ),
+                  OrnivaTextButton(label: '+ New', onPressed: _createNew),
                 ],
               ),
               const SizedBox(height: OrnivaSpacing.md),
