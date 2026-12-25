@@ -2045,4 +2045,53 @@ void main() {
     expect(OrnivaCatalogue.items.length, 13);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+      'Full 5-tab smoke test in Dark Mode at 360x640 reports zero runtime or overflow errors',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'orniva_favourite_ids': <String>['maharani-haar', 'devika-temple-set'],
+      'orniva_recently_viewed_ids': <String>['kaveri-kadas'],
+      'orniva_quiz_completed_count': 1,
+      'orniva_quiz_best_score': 4,
+    });
+    final prefs = OrnivaPreferences();
+
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.dark,
+        home: MainShellScreen(
+          preferences: prefs,
+          isDarkMode: true,
+          onToggleTheme: () {},
+          initialIndex: 0,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.takeException(), isNull);
+
+    // Visit every single bottom navigation tab on narrow 360x640 phone
+    for (final tab in <String>[
+      'Explore',
+      'Design Studio',
+      'Saved',
+      'Profile',
+      'Home',
+    ]) {
+      await tester.tap(find.text(tab).last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'Unexpected error or overflow on $tab tab (360x640 dark mode)',
+      );
+    }
+  });
 }

@@ -114,55 +114,13 @@ class _HomeTabState extends State<HomeTab> {
   }
 
   Future<void> _openNameEditor() async {
-    final controller = TextEditingController(
-      text: widget.patronName == 'Guest' ? '' : widget.patronName,
-    );
     final updated = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) {
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            OrnivaSpacing.xl,
-            OrnivaSpacing.sm,
-            OrnivaSpacing.xl,
-            MediaQuery.viewInsetsOf(sheetContext).bottom + OrnivaSpacing.xxl,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                'PERSONALIZE GREETING',
-                style: OrnivaTypography.overline(
-                  color: sheetContext.ornivaColors.goldText,
-                ),
-              ),
-              const SizedBox(height: OrnivaSpacing.xs),
-              Text(
-                'How may we address you?',
-                style: sheetContext.textTheme.headlineSmall,
-              ),
-              const SizedBox(height: OrnivaSpacing.lg),
-              OrnivaTextField(
-                controller: controller,
-                label: 'Display Name',
-                hintText: 'e.g. Ananya',
-                prefixIcon: OrnivaIcons.profile,
-              ),
-              const SizedBox(height: OrnivaSpacing.lg),
-              OrnivaGoldButton(
-                label: 'Save Greeting',
-                onPressed: () => Navigator.of(sheetContext).pop(
-                  controller.text.trim(),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+      builder: (_) => _NameEditorSheet(
+        initialName: widget.patronName == 'Guest' ? '' : widget.patronName,
+      ),
     );
-    controller.dispose();
     if (updated != null && mounted) {
       widget.onUpdatePatronName(updated.isEmpty ? 'Guest' : updated);
     }
@@ -1346,6 +1304,69 @@ class _RecentlyViewedCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _NameEditorSheet extends StatefulWidget {
+  const _NameEditorSheet({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_NameEditorSheet> createState() => _NameEditorSheetState();
+}
+
+class _NameEditorSheetState extends State<_NameEditorSheet> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialName,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        OrnivaSpacing.xl,
+        OrnivaSpacing.sm,
+        OrnivaSpacing.xl,
+        MediaQuery.viewInsetsOf(context).bottom + OrnivaSpacing.xxl,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            'PERSONALIZE GREETING',
+            style: OrnivaTypography.overline(
+              color: context.ornivaColors.goldText,
+            ),
+          ),
+          const SizedBox(height: OrnivaSpacing.xs),
+          Text(
+            'How may we address you?',
+            style: context.textTheme.headlineSmall,
+          ),
+          const SizedBox(height: OrnivaSpacing.lg),
+          OrnivaTextField(
+            controller: _controller,
+            label: 'Display Name',
+            hintText: 'e.g. Ananya',
+            prefixIcon: OrnivaIcons.profile,
+          ),
+          const SizedBox(height: OrnivaSpacing.lg),
+          OrnivaGoldButton(
+            label: 'Save Greeting',
+            onPressed: () =>
+                Navigator.of(context).pop(_controller.text.trim()),
+          ),
+        ],
       ),
     );
   }

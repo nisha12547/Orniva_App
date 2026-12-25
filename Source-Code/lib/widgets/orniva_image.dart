@@ -46,6 +46,7 @@ class OrnivaJewelleryImage extends StatelessWidget {
         fit: fit,
         alignment: alignment,
         semanticLabel: semanticLabel,
+        gaplessPlayback: true,
         filterQuality: FilterQuality.medium,
         frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
           if (wasSynchronouslyLoaded || frame != null) {
