@@ -780,4 +780,98 @@ void main() {
     expect(find.text('EXPLORE CATALOGUE'), findsOneWidget);
     expect(find.text('BROWSE BY INDIAN STATE'), findsOneWidget);
   });
+
+  testWidgets(
+      'Personal collections support create, add, remove, rename, delete and local persistence',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final prefs = OrnivaPreferences();
+
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OrnivaTheme.light,
+        home: MainShellScreen(
+          preferences: prefs,
+          isDarkMode: false,
+          onToggleTheme: () {},
+          initialIndex: 3,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Switch to Collections section inside Saved
+    await tester.tap(find.textContaining('COLLECTIONS ('));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Personal Collections'), findsOneWidget);
+    expect(find.text('Bridal Trousseau'), findsOneWidget);
+    expect(find.text('3 ITEMS'), findsOneWidget);
+
+    // 1. Create a new collection
+    await tester.tap(find.text('CREATE NEW COLLECTION'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.enterText(find.byType(TextField), 'Diwali Classics');
+    await tester.tap(find.text('Create'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    expect(find.text('Diwali Classics'), findsOneWidget);
+    expect(find.text('0 ITEMS'), findsOneWidget);
+    var stored = await prefs.getPersonalCollections();
+    expect(stored!.any((c) => c.name == 'Diwali Classics'), isTrue);
+
+    // 2. Open collection & Add Jewellery
+    await tester.tap(find.text('Diwali Classics'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.text('This collection is empty'), findsOneWidget);
+
+    await tester.tap(find.text('ADD JEWELLERY'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    await tester.tap(find.text('Maharani Kundan Haar'));
+    await tester.pump(const Duration(milliseconds: 250));
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Maharani Kundan Haar'), findsOneWidget);
+    stored = await prefs.getPersonalCollections();
+    expect(
+      stored!.firstWhere((c) => c.name == 'Diwali Classics').itemIds,
+      contains('maharani-haar'),
+    );
+
+    // 3. Rename collection
+    await tester.tap(find.byTooltip('Rename collection'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.enterText(find.byType(TextField), 'Diwali Heirlooms');
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('Diwali Heirlooms'), findsOneWidget);
+
+    // 4. Remove item from collection
+    await tester.tap(find.byTooltip('Remove from collection'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('This collection is empty'), findsOneWidget);
+
+    // 5. Delete collection
+    await tester.tap(find.byTooltip('Delete collection'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.tap(find.text('Delete'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    stored = await prefs.getPersonalCollections();
+    expect(stored!.any((c) => c.name == 'Diwali Heirlooms'), isFalse);
+  });
 }

@@ -24,6 +24,7 @@ class JewelleryDetailScreen extends StatefulWidget {
     required this.onCustomizeInStudio,
     required this.onOpenRelated,
     this.onCompare,
+    this.onAddToCollection,
     this.heroTag,
   });
 
@@ -34,6 +35,7 @@ class JewelleryDetailScreen extends StatefulWidget {
   final VoidCallback onCustomizeInStudio;
   final ValueChanged<JewelleryItem> onOpenRelated;
   final ValueChanged<JewelleryItem>? onCompare;
+  final ValueChanged<JewelleryItem>? onAddToCollection;
   final String? heroTag;
 
   @override
@@ -139,6 +141,7 @@ class _JewelleryDetailScreenState extends State<JewelleryDetailScreen> {
           onCustomizeInStudio: widget.onCustomizeInStudio,
           onOpenRelated: widget.onOpenRelated,
           onCompare: widget.onCompare,
+          onAddToCollection: widget.onAddToCollection,
         ),
       ),
     );
@@ -181,6 +184,23 @@ class _JewelleryDetailScreenState extends State<JewelleryDetailScreen> {
               ),
             ),
             actions: <Widget>[
+              if (widget.onAddToCollection != null)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: OrnivaSpacing.sm,
+                    bottom: OrnivaSpacing.sm,
+                    right: OrnivaSpacing.xs,
+                  ),
+                  child: OrnivaIconButton(
+                    size: 38,
+                    icon: Icons.collections_bookmark_outlined,
+                    backgroundColor:
+                        OrnivaColors.pureIvory.withValues(alpha: 0.92),
+                    iconColor: OrnivaColors.espresso,
+                    tooltip: 'Add to collection',
+                    onPressed: () => widget.onAddToCollection!(item),
+                  ),
+                ),
               if (widget.onCompare != null)
                 Padding(
                   padding: const EdgeInsets.only(

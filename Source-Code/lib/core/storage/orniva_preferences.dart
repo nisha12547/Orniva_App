@@ -1,4 +1,8 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../models/personal_collection.dart';
 
 /// Local, offline-first persistence for **ORNIVA** app preferences.
 ///
@@ -12,6 +16,7 @@ class OrnivaPreferences {
   static const String _recentlyViewedKey = 'orniva_recently_viewed_ids';
   static const String _recentSearchesKey = 'orniva_recent_searches';
   static const String _favouritesKey = 'orniva_favourite_ids';
+  static const String _collectionsKey = 'orniva_personal_collections';
 
   SharedPreferences? _prefs;
 
@@ -80,5 +85,31 @@ class OrnivaPreferences {
   Future<void> setFavouriteIds(List<String> ids) async {
     final prefs = await _instance();
     await prefs.setStringList(_favouritesKey, ids);
+  }
+
+  /// Returns saved personal jewellery collections, or `null` if never stored.
+  Future<List<PersonalCollection>?> getPersonalCollections() async {
+    final prefs = await _instance();
+    final raw = prefs.getString(_collectionsKey);
+    if (raw == null) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return null;
+      return decoded
+          .whereType<Map<String, dynamic>>()
+          .map(PersonalCollection.fromJson)
+          .toList();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Saves all personal jewellery collections locally as JSON.
+  Future<void> setPersonalCollections(
+    List<PersonalCollection> collections,
+  ) async {
+    final prefs = await _instance();
+    final encoded = jsonEncode(collections.map((c) => c.toJson()).toList());
+    await prefs.setString(_collectionsKey, encoded);
   }
 }

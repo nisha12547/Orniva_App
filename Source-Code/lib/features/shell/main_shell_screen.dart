@@ -3,8 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/design_system.dart';
 import '../../core/storage/orniva_preferences.dart';
 import '../../models/jewellery_item.dart';
+import '../../models/personal_collection.dart';
+import '../../widgets/orniva_collection_picker_sheet.dart';
 import '../catalogue/jewellery_detail_screen.dart';
 import '../categories/category_collection_screen.dart';
+import '../collections/personal_collection_detail_screen.dart';
 import '../comparison/jewellery_comparison_screen.dart';
 import '../design_studio/design_studio_tab.dart';
 import '../explore/explore_tab.dart';
@@ -43,6 +46,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
   // Shared offline state persisted locally & synced across all tabs.
   Set<String> _savedIds = <String>{'maharani-haar'};
+  List<PersonalCollection> _collections =
+      PersonalCollection.starterCollections;
   List<String> _recentlyViewedIds = <String>[
     'noor-polki-pendant',
     'rajwada-choker',
@@ -64,6 +69,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
     final name = await widget.preferences.getPatronName();
     final recent = await widget.preferences.getRecentlyViewedIds();
     final favourites = await widget.preferences.getFavouriteIds();
+    final collections = await widget.preferences.getPersonalCollections();
     if (!mounted) return;
     setState(() {
       _patronName = name;
@@ -73,7 +79,81 @@ class _MainShellScreenState extends State<MainShellScreen> {
       if (favourites != null) {
         _savedIds = favourites.toSet();
       }
+      if (collections != null) {
+        _collections = collections;
+      }
     });
+  }
+
+  void _saveCollections(List<PersonalCollection> next) {
+    setState(() => _collections = next);
+    widget.preferences.setPersonalCollections(next);
+  }
+
+  void _createCollection(String name) {
+    final id = 'col_${DateTime.now().microsecondsSinceEpoch}';
+    final created = PersonalCollection(
+      id: id,
+      name: name.trim(),
+      itemIds: const <String>[],
+      createdAtIso: DateTime.now().toIso8601String(),
+    );
+    _saveCollections(<PersonalCollection>[created, ..._collections]);
+  }
+
+  void _renameCollection(String id, String newName) {
+    final updated = _collections
+        .map((c) => c.id == id ? c.copyWith(name: newName.trim()) : c)
+        .toList();
+    _saveCollections(updated);
+  }
+
+  void _deleteCollection(String id) {
+    _saveCollections(_collections.where((c) => c.id != id).toList());
+  }
+
+  void _toggleItemInCollection(String collectionId, String itemId) {
+    final updated = _collections.map((c) {
+      if (c.id != collectionId) return c;
+      final ids = List<String>.from(c.itemIds);
+      if (!ids.remove(itemId)) {
+        ids.insert(0, itemId);
+      }
+      return c.copyWith(itemIds: ids);
+    }).toList();
+    _saveCollections(updated);
+  }
+
+  PersonalCollection? _findCollection(String id) {
+    for (final col in _collections) {
+      if (col.id == id) return col;
+    }
+    return null;
+  }
+
+  void _openPersonalCollection(PersonalCollection col) {
+    Navigator.of(context).push(
+      ornivaSilkRoute<void>(
+        PersonalCollectionDetailScreen(
+          collectionId: col.id,
+          getCollection: _findCollection,
+          onRename: _renameCollection,
+          onDelete: _deleteCollection,
+          onToggleItem: _toggleItemInCollection,
+          onOpenItem: _openItemDetail,
+        ),
+      ),
+    );
+  }
+
+  void _openAddToCollectionSheet(JewelleryItem item) {
+    showAddToCollectionSheet(
+      context: context,
+      item: item,
+      getCollections: () => _collections,
+      onCreateCollection: _createCollection,
+      onToggleMembership: _toggleItemInCollection,
+    );
   }
 
   void _selectTab(int index) {
@@ -127,6 +207,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           onCustomizeInStudio: () => _selectTab(2),
           onOpenRelated: (other) => _recordRecentlyViewed(other.id),
           onCompare: _openComparison,
+          onAddToCollection: _openAddToCollectionSheet,
           heroTag: heroTag,
         ),
       ),
@@ -232,10 +313,15 @@ class _MainShellScreenState extends State<MainShellScreen> {
           const DesignStudioTab(),
           SavedTab(
             savedIds: _savedIds,
+            collections: _collections,
             onToggleSave: _toggleSaved,
             onClearAll: _clearAllSaved,
             onOpenItem: _openItemDetail,
             onOpenExplore: () => _selectTab(1),
+            onCreateCollection: _createCollection,
+            onRenameCollection: _renameCollection,
+            onDeleteCollection: _deleteCollection,
+            onOpenCollection: _openPersonalCollection,
             onOpenRegional: _openRegionalExplorer,
             onComparePair: (first, second) => _openComparison(first, second),
           ),
